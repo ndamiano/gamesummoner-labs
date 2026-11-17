@@ -94,12 +94,16 @@ def last_activity(run):
     return row[0] or time.time()
 
 
-def up(url):
+def up(url, timeout=3):
     try:
-        urllib.request.urlopen(url, timeout=3)
+        urllib.request.urlopen(url, timeout=timeout)
         return True
     except Exception:
         return False
+
+
+def down(url):
+    return not any(up(url, 10) for _ in range(3))
 
 
 class Services:
@@ -107,7 +111,7 @@ class Services:
         self.out, self.runner, self.plane = out, None, None
 
     def ensure(self):
-        if not up("http://localhost:8000/docs"):
+        if down("http://localhost:8000/docs"):
             log("control plane is down, starting it")
             self.plane = subprocess.Popen([PYTHON, "run.py"], cwd=REPO, stdout=open(self.out / "control-plane.log", "a"),
                                           stderr=subprocess.STDOUT)

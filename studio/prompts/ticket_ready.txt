@@ -1,0 +1,5 @@
+The {lead} lead says ticket {id} ({title}) is ready:
+
+{report}
+
+Finished when: {done}

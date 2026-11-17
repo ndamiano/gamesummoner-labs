@@ -1,0 +1,3 @@
+The director sent ticket {id} ({title}) back:
+
+{why}

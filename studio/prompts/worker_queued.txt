@@ -1,0 +1,1 @@
+A worker of yours is still on ticket {id}. This one is queued for ticket {ticket} and starts when that one ends.

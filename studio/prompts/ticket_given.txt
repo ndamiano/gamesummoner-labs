@@ -1,0 +1,5 @@
+The director has given you ticket {id}: {title}
+
+{what}
+
+Finished when: {done}

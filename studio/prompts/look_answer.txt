@@ -1,0 +1,3 @@
+Someone who knows nothing about the game was shown this screen and asked "{question}" They said:
+
+{answer}

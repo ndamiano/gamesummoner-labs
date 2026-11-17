@@ -1,0 +1,5 @@
+You stopped, and this is still with you:
+
+{lines}
+
+If it is waiting on someone else, reply without a tool call again and your next turn comes when something arrives.

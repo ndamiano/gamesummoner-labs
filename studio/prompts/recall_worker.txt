@@ -1,0 +1,5 @@
+[Earlier turns were trimmed. Your ticket, as your lead gave it:]
+
+Ticket {id}: {title}
+
+{brief}

@@ -1,0 +1,1 @@
+The screen was taken, but the first-time player could not be asked: {error}

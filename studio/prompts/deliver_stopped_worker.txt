@@ -1,0 +1,1 @@
+Your worker on ticket {id} was still running and has been stopped; what it had not yet written is not coming.

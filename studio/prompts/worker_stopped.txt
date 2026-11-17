@@ -1,0 +1,1 @@
+That reply carried no tool call, and ticket {id} has no report yet. Carry on with one tool call, or call finish with your report. A second reply without a tool call ends your work on the ticket with no report.

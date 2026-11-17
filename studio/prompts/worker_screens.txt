@@ -1,0 +1,1 @@
+You write what a screen holds, in design/ux/, in the file your brief names: each thing on the screen, where it is, how large, and what it is for, with places and sizes as numbers engineering can build from. You can look at the running game with screenshot.

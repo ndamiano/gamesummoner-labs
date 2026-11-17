@@ -1,0 +1,1 @@
+The worker on ticket {id} ({title}) used all {turns} of its turns without finishing. What it left is in the files.

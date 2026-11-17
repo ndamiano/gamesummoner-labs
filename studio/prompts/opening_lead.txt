@@ -1,0 +1,5 @@
+A user asked for a browser game:
+
+{ask}
+
+The studio starts now.

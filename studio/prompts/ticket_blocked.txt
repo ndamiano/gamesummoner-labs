@@ -1,0 +1,1 @@
+Ticket {id} comes after {after}, which the director has not accepted yet. It starts when they are.

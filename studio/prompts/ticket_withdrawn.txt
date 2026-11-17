@@ -1,0 +1,3 @@
+The director withdrew ticket {id} ({title}). It is no longer yours:
+
+{why}

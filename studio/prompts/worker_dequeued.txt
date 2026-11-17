@@ -1,0 +1,1 @@
+Your queued worker has started on ticket {ticket}.
