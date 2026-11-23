@@ -1,0 +1,3 @@
+The {lead} lead stopped without answering your question:
+
+{question}

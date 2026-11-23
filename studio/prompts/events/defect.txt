@@ -1,0 +1,3 @@
+The {lead} lead reports a defect in {path}, which {owner} owns:
+
+{what}

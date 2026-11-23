@@ -1399,6 +1399,146 @@ reason to put the close off. Cut from `events/milestone_question.txt` and
 `events/milestone_last.txt` on Nick's go. It stays in the lead's `events/milestone_closed.txt`,
 the one moment a lead can act on it.
 
+### 2026-11-23: where `potion-shop-5`'s $5.97 went, by turn
+
+Nick's target is the whole game inside $3, not milestone one. Measured from `turns/*.jsonl`:
+
+| Group | Turns | Uncached | Cached | Output | of which thinking | Total |
+|---|---|---|---|---|---|---|
+| 24 workers | 1,761 | $0.89 | $0.85 | $1.83 | $0.92 | $3.57 |
+| Engineering lead | 310 | $0.09 | $0.45 | $0.31 | $0.10 | $0.85 |
+| Creative lead | 287 | $0.13 | $0.26 | $0.27 | $0.11 | $0.66 |
+| ux lead | 197 | $0.13 | $0.20 | $0.27 | $0.10 | $0.60 |
+| Director | 163 | $0.07 | $0.10 | $0.12 | $0.05 | $0.29 |
+
+- 2,718 turns in all, about $0.0022 each. The run is priced by its turn count.
+- A worker ticket is 73 turns and $0.149 on average, and climbs from a 4K to a 100-200K context.
+- Worker turns by what the program did: 765 only read ($1.14), 443 only played or looked ($0.94),
+  383 wrote something ($1.21). Median worker output is 404 tokens a turn.
+- Lead and director turns that only called `wait`: 147, $0.24.
+- E2, "the loop spine: a whole day end to end", cost $0.20. E3 to E7, which rebuilt each screen of
+  that day as "final", cost $1.01. The audit and verdict tickets (U2, U3, C4, C6, U4) cost $0.78,
+  and the fix tickets they raised (E9 to E12, E15, U5, C5) another $0.75.
+
+From here the lab is committed at each run start, so a run can be tied to the code and prompts it
+ran on. Earlier runs cannot be: the lab was committed once at the cats run and once today, with
+every potion-shop run in between.
+
+### 2026-11-23: wait-only turns: accepted notices no longer wake a lead, and `wait` is reworded
+
+`potion-shop-5` had 141 lead and director turns that did nothing but call `wait`, about $0.24.
+
+- About 60 were a seat woken by mail it had nothing to do about: 31 messages from another lead, 8
+  "the director created a ticket", 5 "the director accepted ticket".
+- About 80 were `wait()` in a program of its own, after the program that did the work. The
+  engineering lead put `wait()` at the end of a working program 85 times and alone 26 times; the
+  creative lead 10 and 55.
+
+Changed, on Nick's word:
+
+- "The director accepted ticket" is held and delivered with the lead's next message. It takes no
+  turn of its own (asserted in the first test; the assertion fails with the change reverted).
+- `calls/wait.txt` gains "Call it on the last line of the program that finishes your work, not in
+  a program of its own." Claude's draft.
+
+Not built: resting a seat mechanically after a program that ends on a hand-off call. After such
+programs seats kept working 40 times and waited 14, so the rule would stall them.
+
+**A claim retracted.** I told Nick the 20,000-character cap on a program's output
+(`MAX_STDOUT`, `src/maestro/codegen/pyexec/runner.py`) was forcing workers to page files. It is
+not: 15 of 1,761 worker results reached the cap, the median read-only result is 3,000 characters,
+and 8 of 301 re-reads followed a capped read. Workers read one to three files a turn by choice.
+The cut is still silent, which is a small fault of its own.
+
+### 2026-11-23: every notice that asks nothing of a lead now waits for its next message; how workers read
+
+Nick's rule: a turn that does no work is a cost, so nothing wakes a seat to tell it there is
+nothing to do. Two more notices now ride the lead's next message, like "accepted" before them:
+
+- "The worker on ticket T has finished... you do not need to": 18 wakes in `potion-shop-5`, $0.10.
+  The lead went on to do something in 14 of them, on a message that asked for nothing.
+- "The director withdrew ticket T. It is no longer yours."
+
+The first test asserts no lead turn is told only notices; it fails with either change reverted.
+
+What woke a lead in `potion-shop-5`, when one kind of message arrived alone, and the cost of
+everything the lead did before its next mail:
+
+| Message | Wakes | Cost | Did nothing | Message only | Worked |
+|---|---|---|---|---|---|
+| From another lead or the director | 240 | $1.28 | 30 | 15 | 195 |
+| Ticket created for another lead | 33 | $0.12 | 16 | 2 | 15 |
+| Worker finished | 18 | $0.10 | 4 | 0 | 14 |
+| Art landed | 15 | $0.09 | 1 | 9 | 5 |
+| Accepted | 10 | $0.03 | 6 | 0 | 4 |
+| Meeting answers | 9 | $0.13 | 2 | 0 | 7 |
+
+Messages between seats start $1.28 of the leads' $2.11. Still waking: "ticket created for another
+lead", which asks for an objection and got none 16 times of 33.
+
+**How workers read.** Of 604 read-only worker turns that call `read_file`, 489 read exactly one
+file. The median worker takes 31 turns before its first write, and the 24 workers took 752 turns
+before their first writes, 43% of all worker turns. `system/worker.txt` says "read everything you
+need in one program, not a file a turn"; `system/acting.txt` says "Tokens are expensive, so try to
+limit yourself to what you explicitly need" and "only print exactly what you need". The workers
+follow the second. An avoided read turn saves about $0.001 (its output and the cached re-read of
+the context; the file's own tokens are paid either way), so collapsing 600 of them is worth about
+$0.60 of a $6 run. No wording changed yet.
+
+### 2026-11-23: leads no longer message each other; a defect goes to the director and a question gets one answer
+
+`potion-shop-5` had 206 lead-to-lead messages, 322K characters. They woke leads 240 times and
+what followed cost $1.28 of the leads' $2.11. From a sample of 14 they were contracts copied out
+of files, status, defects and relayed test results. Only the defects needed anyone to act. Nick:
+"If we had a billion dollars we'd leave this in there. However, we have $3."
+
+Built, on his go:
+
+- `alert_defect(path, what)`: to the director, with the owner of the path named by the harness.
+  The director decides whether it is ticketed now. Logged in `defects.jsonl`.
+- `request_information(lead, question)`: straight to that lead, one answer, which is the lead's
+  next reply in words with no call. A lead that stops without answering closes the question and
+  the asker is told. One question at a time per asked lead; the rest queue. `questions.jsonl`.
+- `send_message` from a lead to another lead is not refused, which would waste the turn: it is
+  delivered to the director marked "written to <lead>", and the sender is told.
+- "The director created ticket T for another lead" is now a notice that rides the next message.
+- Work another lead should do goes through `propose`, as before.
+
+Wording, all Claude's drafts: `calls/alert_defect.txt`, `calls/request_information.txt`,
+`calls/send_message.txt`, `events/defect.txt`, `events/question.txt`, `events/answer.txt`,
+`events/unanswered.txt`, `events/message_redirected.txt`, the messaging paragraph and one clause of
+the data paragraph in `system/studio.txt`, and one clause in `system/lead_engineering.txt`.
+
+Also applied, Nick's wording with one sentence tightened by Claude: the "Tokens are expensive"
+paragraph in `system/acting.txt`; Claude's duplicate sentence was cut from `system/worker.txt`.
+
+What to watch on the next run: design documents going stale now that leads are not told of each
+other's changes, and `request_information` being used as chat.
+
+6 of 6 tests pass, ten runs in a row. An intermittent 60 s stall in the close test was a race in
+the test script written this morning, fixed.
+
+### 2026-11-23: `potion-shop-6` planned: same ask, $3 cap, everything since `potion-shop-5`
+
+Nick's go: "let's try it". Same ask, low thinking, `usd_cap` 3. One run.
+
+**Changed since `potion-shop-5`** (all in the entries above): the close restarts each lead after
+its notes turn; the closing question rides the last ready message; four quiet notices; `wait` and
+tokens wording; leads reach each other only through `alert_defect` and `request_information`.
+Wording is Claude's draft except the tokens paragraph, which is Nick's. Nick on the drafts: "probably
+fine", not sold on `send_message`'s.
+
+**Not in this run.** Planning to the budget. Nick: the budget is far below the 48 hours the
+director knows and would jump on it suddenly; a meter of some kind needs thinking through first.
+
+**Hypothesis (Claude's draft).** At $3 the build is further along than `potion-shop-5` was at
+$3.09 (9 of 12 milestone-one tickets). It fails if stale design documents or missing lead-to-lead
+talk cost more rework than the $1.28 the messages cost.
+
+**Measured.** Tickets accepted and milestone state at $3; lead and wait-only turn spend against
+`potion-shop-5` at the same dollar; defects and questions logged, and what the director did with
+each; worker read turns before first write; the build at $3, played.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

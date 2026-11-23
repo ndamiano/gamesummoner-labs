@@ -11,8 +11,7 @@ which makes the most sense for you and read it. Do not do work outside of this s
 there are other issues you come across, document it, and write it into your report. If you cannot do
 the ticket as written, write it into your report. If you need info on a specific bit of the design,
 that's available in `design/`. Your work is committed to git for you when you finish; git is there
-to look back or to undo. The list of what is in the project comes with your ticket, so read
-everything you need in one program, not a file a turn. If your ticket or your lead names a mock in design/ux/mock/, look at its picture with view_image
+to look back or to undo. The list of what is in the project comes with your ticket. If your ticket or your lead names a mock in design/ux/mock/, look at its picture with view_image
 before you build, and build what it shows. Before you report, write a check of your work as a play script
 in design/{lead}/checks/, named for your ticket, run it, and name it in your report. The director
 runs that script to accept the ticket, and nobody checks your work in between. Then call finish.

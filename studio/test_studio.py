@@ -189,7 +189,8 @@ def test_a_meeting_becomes_tickets_that_fresh_workers_pick_up_and_leads_carry_to
                                           "There is no ticket T9, so nothing was made.",
                                           "; its lead has not delivered it, and has been told you want to accept it."))
     assert "The director tried to accept ticket T1 (A page that runs), but you have not delivered it." in said(team, "engineering")
-    assert "Ticket T5 is withdrawn." in director and "The director withdrew ticket T5 (Oops). It is no longer yours:\n\nMine by mistake." in said(team, "ux")
+    assert "Ticket T5 is withdrawn." in director
+    assert team.seats["ux"].notices == ["The director withdrew ticket T5 (Oops). It is no longer yours:\n\nMine by mistake."]
     assert "The worker on ticket T1 (A page that runs), for the engineering lead, has finished and reports:\n\npage written" in director
     assert "The engineering lead says ticket T1 (A page that runs) is ready:\n\nwave is on state now" in director
     assert "Finished when: state.wave reads 1\n\n[0.0 of the studio's 48 hours are used.]" in director
@@ -200,7 +201,7 @@ def test_a_meeting_becomes_tickets_that_fresh_workers_pick_up_and_leads_carry_to
     waited = next(i for i, row in enumerate(turns) if "print(wait())" in json.dumps(row["added"]))
     assert "art is under way" in "".join(turns[waited + 1]["told"])
 
-    engineering = said(team, "engineering")
+    engineering = said(team, "engineering") + "\n\n".join(team.seats["engineering"].notices)
     assert "What should milestone one hold?" in engineering
     assert "creative:\nThe docks at night." in engineering
     assert ("Message from engineering-T1-1:\nHey, I picked up ticket T1 (A page that runs), what do I need to know "
@@ -210,6 +211,15 @@ def test_a_meeting_becomes_tickets_that_fresh_workers_pick_up_and_leads_carry_to
     assert "The director sent ticket T1 (A page that runs) back:\n\nThere is no wave on state." in engineering
     assert "'result': 1" in engineering
     assert "The director accepted ticket T1 (A page that runs)." in engineering
+    told = [json.loads(line)["told"] for line in (team.out / "turns" / "engineering.jsonl").read_text().splitlines()]
+    notices = ("The director accepted ticket T1 (A page that runs).",
+               "The worker on ticket T1 (A page that runs) has finished. Its report has gone to the director, who checks "
+               "it; you do not need to:\n\npage written")
+    for words in told:
+        left = "\n\n".join(words)
+        for notice in notices:
+            left = left.replace(notice, "")
+        assert not words or left.strip()
     pictures = [m for m in team.seats["engineering"].cursor.history if "image" in m]
     assert [m["content"] for m in pictures] == ["What screenshot shows:"] * 2
     assert len({m["image"] for m in pictures}) == 2 and all(Path(m["image"]).exists() for m in pictures)
@@ -397,7 +407,7 @@ def test_a_closed_milestone_restarts_each_lead_after_its_notes_turn_and_asks_the
             ("Build the page.", python('print(create_ticket("engineering", "A page", "index.html.", "it loads"))\n'
                                        'print(create_ticket("ux", "A title", "design/ux/title.md.", "it is written"))\n'
                                        'print(close_milestone("too early"))')),
-            ("title written", held_until(lambda: "page written" in said(box["team"], "director"), python(
+            ("title written", held_until(lambda: all(box["team"].ticket(t)["status"] == "ready" for t in ("T1", "T2")), python(
                 'print(accept("T1"))\nprint(accept("T2"))\n'
                 'print(create_ticket("engineering", "A sound", "A click.", "it plays"))'))),
             ("sound written", python('print(accept("T3"))\nprint(close_milestone("The page runs. Next: cats."))\n'
@@ -441,3 +451,51 @@ def test_a_closed_milestone_restarts_each_lead_after_its_notes_turn_and_asks_the
         assert f"{seat} remembers the page." in last and "What does milestone two hold?" in last
         assert f"{seat} has a late word." in json.dumps(model.seen["director"][-1])
     assert "Milestone 2 starts now. Start it with a meeting." in json.dumps(model.seen["director"][-1])
+
+
+def test_leads_reach_each_other_only_through_a_defect_for_the_director_or_one_question_with_one_answer(tmp_path, monkeypatch):
+    monkeypatch.setattr(lab, "TICK", 0.2)
+    box = {}
+    team, model = make(tmp_path, {
+        "director": [
+            ("", do("meeting", about="What next?")),
+            ("reports a defect", held_until(lambda: "stopped without answering" in said(box["team"], "ux"), python(
+                'print(create_ticket("engineering", "A page", "index.html.", "it loads"))\n'
+                'print(end_run("asked and answered"))'))),
+        ],
+        "ux": [
+            ("What next?", do("propose", text="Bigger buttons.")),
+            ("Your team responded", python('print(alert_defect("index.html", "The title overlaps."))\n'
+                                           'print(alert_defect("data/cats.json", "No cats."))\n'
+                                           'print(alert_defect("index.html", ""))\n'
+                                           'print(request_information("creative", "What colour is the cat?"))\n'
+                                           'print(request_information("ux", "Who am I?"))\n'
+                                           'print(send_message("engineering", "hello"))')),
+            ("answers your question", do("request_information", lead="engineering", question="Where is the HUD?")),
+        ],
+        "creative": [("What next?", do("propose", text="Cats.")), ("asks you one question", "Orange.")],
+        "engineering": [("What next?", do("propose", text="A page.")), ("asks you one question", python("print(wait())"))],
+    })
+    box["team"] = team
+    late = deadline(team)
+    team.work(lambda: (late(), team.tick()))
+    assert team.ended == {"by": "director", "summary": "asked and answered"}
+    posts = [json.loads(line) for line in (team.out / "messages.jsonl").read_text().splitlines()]
+    sent = lambda a, b: [m["text"] for m in posts if (m["from"], m["to"]) == (a, b)]
+    assert sent("ux", "director") == [
+        "The ux lead reports a defect in index.html, which engineering owns:\n\nThe title overlaps.",
+        "The ux lead reports a defect in data/cats.json, which every lead owns:\n\nNo cats.",
+        "Message from ux, written to engineering:\nhello"]
+    assert sent("ux", "creative") == ["The ux lead asks you one question. Answer in words, with no tool call, and your "
+                                      "answer goes back to them:\n\nWhat colour is the cat?"]
+    assert sent("creative", "ux") == ["The creative lead answers your question:\n\nOrange."]
+    assert [m[:38] for m in sent("ux", "engineering")] == ["The ux lead asks you one question. Ans"]
+    assert sent("engineering", "ux") == ["The engineering lead stopped without answering your question:\n\nWhere is the HUD?"]
+    ux = said(team, "ux")
+    assert "A defect needs the file it is in and what you saw. Nothing was sent." in ux
+    assert "There is no other lead called 'ux'." in ux
+    assert "Leads do not message each other. This went to the director, who decides what engineering is asked to do." in ux
+    assert team.book["questions"] == []
+    created = "The director created ticket T1 for engineering: A page"
+    assert [n[:len(created)] for n in team.seats["creative"].notices] == [created]
+    assert [n[:len(created)] for n in team.seats["ux"].notices] == [created]

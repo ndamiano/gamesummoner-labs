@@ -1,0 +1,3 @@
+request_information(lead, question)
+    Ask another lead one question that only they can answer and no file answers. They answer once,
+    and the answer comes back to you. For work another lead should do, use propose.

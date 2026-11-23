@@ -17,7 +17,9 @@ achieve everything you need in your current turn. Failed tools (invalid edits, r
 don't exist, etc.) will give you a failure log, but the program will continue going. Uncaught
 exceptions will halt and you will get a traceback.
 
-Tokens are expensive, so try to limit yourself to what you explicitly need.
+Tokens are expensive. Everything you have read and written is paid for again on every turn. Given
+this, when possible, it makes the most sense to read all of the files you need in a single program.
+A single turn to read 20 files costs less than 20 turns to read those same files, one at a time.
 
 Each program starts fresh. If you need something for later, add it to a file. The standard libraries
 that you can import are: json, math, random, re, itertools, collections, statistics, string,

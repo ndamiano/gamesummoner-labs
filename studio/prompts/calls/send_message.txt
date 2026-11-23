@@ -1,3 +1,3 @@
 send_message(to, text)
-    Send a message to the director, a lead, or a worker of yours by the name it wrote to you
-    under. They read it before their next turn.
+    Send a message to the director, or to a worker of yours by the name it wrote to you under. The
+    director can also write to a lead. They read it before their next turn.

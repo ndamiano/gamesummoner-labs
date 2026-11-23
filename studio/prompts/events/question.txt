@@ -1,0 +1,3 @@
+The {lead} lead asks you one question. Answer in words, with no tool call, and your answer goes back to them:
+
+{question}

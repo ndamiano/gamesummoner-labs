@@ -60,8 +60,9 @@ SAID = {"send_message": ("to", "text"), "tickets": (), "git": ("args",), "wait":
         "create_ticket": ("to", "title", "what", "done", "after"), "accept": ("ticket",),
         "reject": ("ticket", "why"), "meeting": ("about",), "end_run": ("summary",), "propose": ("text",),
         "deliver": ("ticket", "report"), "finish": ("report",), "screenshot": ("js",), "view_image": ("path",),
-        "blind_test": ("js", "new_player"), "look_test": ("js",), "mock": ("path",), "close_milestone": ("note",)}
-LEAD_PROGRAM = ["send_message", "propose", "deliver", "tickets", "screenshot", "view_image", "git", "wait"]
+        "blind_test": ("js", "new_player"), "look_test": ("js",), "mock": ("path",), "close_milestone": ("note",),
+        "alert_defect": ("path", "what"), "request_information": ("lead", "question")}
+LEAD_PROGRAM = ["send_message", "alert_defect", "request_information", "propose", "deliver", "tickets", "screenshot", "view_image", "git", "wait"]
 PROGRAM = {
     DIRECTOR: ["send_message", "meeting", "create_ticket", "tickets", "accept", "reject", "screenshot",
                "view_image", "blind_test", "look_test", "git", "wait", "close_milestone", "end_run"],
@@ -107,6 +108,8 @@ def text(name, **slots):
 
 def owner(path):
     parts = Path(os.path.normpath(path)).parts
+    if parts[:1] == ("data",):
+        return "every lead"
     if len(parts) > 1 and parts[0] == "design" and parts[1] in SEATS:
         return parts[1]
     return "engineering"
@@ -116,7 +119,7 @@ def owned_tools(tools, who):
     def owned(fn):
         def call(**kw):
             path = str(kw.get("path") or "")
-            if Path(os.path.normpath(path)).parts[0] == "data":
+            if owner(path) == "every lead":
                 if who not in LEADS:
                     return {"ok": False, "error": text("events/data_is_leads", path=path)}
                 if not path.endswith(".json"):
@@ -182,6 +185,7 @@ class Agent:
         self.calls = WORKER_PROGRAM[self.lead] if job else PROGRAM[name]
         self.cursor = BuildCursor(build_id=team.build, max_steps=10 ** 9)
         self.inbox, self.waiting, self.told, self.report = [], True, [], None
+        self.notices = []
         self.rendering, self.reminded, self.dismissed, self.rest = [], None, False, False
         self.inside, self.shown, self.after = False, [], []
         self.mail = threading.Condition()
@@ -191,6 +195,7 @@ class Agent:
             state = json.loads(self.saved.read_text(encoding="utf-8"))
             self.cursor = BuildCursor(**state["cursor"])
             self.inbox, self.waiting = state["inbox"], state["waiting"]
+            self.notices = state.get("notices") or []
             self.rendering, self.reminded = state["rendering"], state["reminded"]
 
     def spoken(self, name):
@@ -209,19 +214,19 @@ class Agent:
     def save(self):
         self.saved.parent.mkdir(parents=True, exist_ok=True)
         with self.mail:
-            state = {"cursor": asdict(self.cursor), "inbox": list(self.inbox), "waiting": self.waiting,
+            state = {"cursor": asdict(self.cursor), "inbox": list(self.inbox), "notices": list(self.notices), "waiting": self.waiting,
                      "rendering": list(self.rendering), "reminded": self.reminded}
         fresh = self.saved.with_suffix(".tmp")
         fresh.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         os.replace(fresh, self.saved)
 
-    def receive(self, body):
+    def receive(self, body, wakes=True):
         with self.mail:
-            self.inbox.append(body)
+            (self.inbox if wakes else self.notices).append(body)
             self.mail.notify_all()
 
     def drain(self):
-        got, self.inbox[:] = "\n\n".join(self.inbox), []
+        got, self.inbox[:], self.notices[:] = "\n\n".join([*self.notices, *self.inbox]), [], []
         return got
 
     def say(self, body, image=None):
@@ -331,7 +336,7 @@ class Agent:
             c.history.append(reply)
             if content.strip() and self.team.owed(self.name):
                 self.team.proposed(self.name, content.strip())
-            else:
+            elif not (content.strip() and self.team.answered(self.name, content.strip())):
                 answer = content.strip()
             if self.job and c.no_call_streak == 1:
                 self.say(text("events/worker_stopped", **self.job))
@@ -349,6 +354,7 @@ class Agent:
                 self.say(text("events/one_call", n=len(calls) - 1))
         if self.waiting is True and not self.job:
             self.team.brief(self.name, answer)
+            self.team.answered(self.name, "")
         self.told = []
         self.team.record(self.name, c.turn, usage, told, c.history[sent:])
         if noting:
@@ -403,8 +409,22 @@ class Agent:
             return f"There is nobody called {to!r} to send to. The others are {others}.", None
         if not body:
             return "The message had no text, so nothing was sent.", None
+        if self.name in LEADS and to in LEADS:
+            self.team.post(self.name, DIRECTOR, f"Message from {self.name}, written to {to}:\n{body}")
+            return text("events/message_redirected", to=to), None
         self.team.post(self.name, to, f"Message from {self.name}:\n{body}")
         return f"Sent to {to}.", None
+
+    def alert_defect(self, args):
+        path, what = str(args.get("path") or "").strip(), str(args.get("what") or "").strip()
+        if not path or not what:
+            return "A defect needs the file it is in and what you saw. Nothing was sent.", None
+        self.team.append("defects.jsonl", {"at": time.time(), "from": self.name, "path": path, "what": what})
+        self.team.post(self.name, DIRECTOR, text("events/defect", lead=self.name, path=path, owner=owner(path), what=what))
+        return "The director has it.", None
+
+    def request_information(self, args):
+        return self.team.question(self.name, args.get("lead"), str(args.get("question") or "").strip()), None
 
     def meeting(self, args):
         about = str(args.get("about") or "").strip()
@@ -566,7 +586,8 @@ class Team:
         self.tools = build_tools(state, build)
         kept = out / "book.json"
         self.book = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {
-            "tickets": [], "workers": {}, "queued": [], "meeting": None, "hired": 0, "premise": "wanted", "early": [], "review": None}
+            "tickets": [], "workers": {}, "queued": [], "meeting": None, "hired": 0, "premise": "wanted", "early": [], "review": None,
+            "questions": []}
         self.seats = {name: Agent(self, name) for name in SEATS}
         self.workers = {name: Agent(self, name, job) for name, job in self.book["workers"].items()}
 
@@ -590,7 +611,7 @@ class Team:
             with agent.mail:
                 agent.mail.notify_all()
 
-    def post(self, sender, to, body):
+    def post(self, sender, to, body, wakes=True):
         self.append("messages.jsonl", {"at": time.time(), "from": sender, "to": to, "text": body})
         tiers.log(f"{sender} -> {to}: {body}")
         with self.booking:
@@ -602,7 +623,7 @@ class Team:
             body = "\n\n".join(part for part in (body, clock) if part)
         agent = self.seats.get(to) or self.workers.get(to)
         if agent:
-            agent.receive(body)
+            agent.receive(body, wakes)
 
     def git(self, who, commands):
         env = {**os.environ, "GIT_DIR": str(Path(self.run_dir) / snapshots.REPO_DIR),
@@ -676,7 +697,7 @@ class Team:
                 self.give(t)
             for lead in LEADS:
                 if lead != to:
-                    self.post("harness", lead, text("events/ticket_created", **t))
+                    self.post("harness", lead, text("events/ticket_created", **t), wakes=False)
             self.keep()
         tiers.log(f"ticket {t['id']} for {to}: {t['title']} [{t['status']}]")
         if open_after:
@@ -707,7 +728,7 @@ class Team:
                 t["status"], t["closed"] = "withdrawn", round(self.elapsed)
                 self.dismiss(t)
                 self.book["queued"] = [q for q in self.book["queued"] if q["ticket"] != t["id"]]
-                self.post("harness", t["lead"], text("events/ticket_withdrawn", **t, why=note))
+                self.post("harness", t["lead"], text("events/ticket_withdrawn", **t, why=note), wakes=False)
                 self.release()
                 answer = f"Ticket {t['id']} is withdrawn." + self.settled(who, t)
             elif t["status"] != "ready":
@@ -725,7 +746,7 @@ class Team:
             else:
                 t["status"], t["closed"] = "accepted", round(self.elapsed)
                 self.dismiss(t)
-                self.post("harness", t["lead"], text("events/ticket_accepted", **t))
+                self.post("harness", t["lead"], text("events/ticket_accepted", **t), wakes=False)
                 self.release()
                 answer = f"Ticket {t['id']} is accepted." + self.settled(who, t)
             self.keep()
@@ -864,7 +885,7 @@ class Team:
             self.post(worker.name, job["lead"], text("events/worker_spent", **job, turns=worker.cursor.turn))
         else:
             self.move(job["lead"], job["id"], "ready", worker.report, worker=worker.name)
-            self.post(worker.name, job["lead"], text("events/worker_report", **job, report=worker.report))
+            self.post(worker.name, job["lead"], text("events/worker_report", **job, report=worker.report), wakes=False)
         self.drain()
 
     def meet(self, about, premise=None):
@@ -898,6 +919,34 @@ class Team:
         with self.booking:
             self.book["premise"] = "settled" if written else "writing"
             self.keep()
+        return True
+
+    def question(self, asker, lead, question):
+        if lead not in LEADS or lead == asker:
+            return f"There is no other lead called {lead!r}. The leads are {', '.join(LEADS)}."
+        if not question:
+            return "There was no question, so nothing was asked."
+        with self.booking:
+            waiting = [q for q in self.book["questions"] if q["to"] == lead]
+            self.book["questions"].append({"from": asker, "to": lead, "question": question})
+            self.keep()
+        if not waiting:
+            self.post(asker, lead, text("events/question", lead=asker, question=question))
+        return f"Asked {lead}. The answer comes back to you."
+
+    def answered(self, lead, answer):
+        with self.booking:
+            mine = [q for q in self.book["questions"] if q["to"] == lead]
+            if not mine:
+                return False
+            self.book["questions"].remove(mine[0])
+            self.keep()
+        q = mine[0]
+        self.append("questions.jsonl", {"at": time.time(), **q, "answer": answer})
+        self.post(lead, q["from"], text("events/answer", lead=lead, answer=answer) if answer
+                  else text("events/unanswered", lead=lead, question=q["question"]))
+        if mine[1:]:
+            self.post(mine[1]["from"], lead, text("events/question", lead=mine[1]["from"], question=mine[1]["question"]))
         return True
 
     def owed(self, lead):

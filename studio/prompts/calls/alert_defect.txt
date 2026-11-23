@@ -1,0 +1,3 @@
+alert_defect(path, what)
+    Tell the director that something another lead owns is wrong: the file it is in, and what you
+    saw. The director decides whether it is ticketed now.

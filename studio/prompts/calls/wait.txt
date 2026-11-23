@@ -1,2 +1,2 @@
 wait()
-    Stop here. Your next turn comes when a message, a ticket, a report or art arrives.
+    Stop here. Your next turn comes when a message, a ticket, a report or art arrives. Call it on the last line of the program that finishes your work, not in a program of its own.
