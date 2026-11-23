@@ -1,0 +1,11 @@
+What is in the project now (path, bytes):
+
+{files}
+
+The last commits:
+
+{log}
+
+Changed and not yet committed:
+
+{status}

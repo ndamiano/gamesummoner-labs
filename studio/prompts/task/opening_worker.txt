@@ -1,0 +1,9 @@
+Ticket {id}: {title}
+
+{what}
+
+Finished when: {done}{back}
+
+{map}
+
+You asked your lead what you need to know for it. The answer:

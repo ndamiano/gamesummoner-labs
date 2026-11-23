@@ -1,0 +1,1 @@
+design/creative/premise.md is not written yet, and nobody else starts until it is. Write it, then reply without a tool call.

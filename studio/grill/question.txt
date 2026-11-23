@@ -1,0 +1,13 @@
+The studio has not started yet. Before it does, an engineer is checking that every seat reads its job the same way. Do not call any tool.
+
+The game the studio will make: {ask}
+
+This comes up during the build:
+
+{situation}
+
+Answer with one JSON object and nothing else:
+
+{"decides": the seat that decides what this should be, "makes": the seat that makes it real in the game, "my_part": what part of this is yours in one sentence or "none", "first": the first thing you would do about it in one sentence}
+
+A seat is one of: director, creative, engineering, ux. Use "nobody" if no seat has it and "unsure" if you cannot tell.

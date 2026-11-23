@@ -1,0 +1,1 @@
+The milestone was not closed. Still open: {open}. Accept or withdraw every ticket first.

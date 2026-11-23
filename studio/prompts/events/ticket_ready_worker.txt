@@ -1,0 +1,5 @@
+The worker on ticket {id} ({title}), for the {lead} lead, has finished and reports:
+
+{report}
+
+Finished when: {done}

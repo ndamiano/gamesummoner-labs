@@ -1,0 +1,5 @@
+Based on the prompt, write a design which covers what the game is, what the player does, and why they keep playing. Include the gameplay loop, and some details about the major systems that will make the game.
+
+The design should live in `design/creative/premise.md`
+
+When you're finished with the premise, respond with a simple done, and no tool call.

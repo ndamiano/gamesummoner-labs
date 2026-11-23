@@ -1,0 +1,3 @@
+finish(report)
+    End your work on the ticket and report to your lead: what you made, where it is, how you
+    checked it, and anything you could not do. Nothing you do after it counts.

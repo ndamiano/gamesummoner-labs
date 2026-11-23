@@ -1,0 +1,1 @@
+Hey, I picked up ticket {id} ({title}), what do I need to know for it?

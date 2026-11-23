@@ -1,0 +1,2 @@
+wait()
+    Stop here. Your next turn comes when a message, a ticket, a report or art arrives.

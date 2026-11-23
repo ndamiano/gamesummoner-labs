@@ -24,8 +24,12 @@ def python(code):
     return call("python", code=code)
 
 
+def do(name, **args):
+    return python(f"print({name}(**{args!r}))")
+
+
 class Scripted:
-    """Each agent has steps in order, (trigger, call); the next step runs once its trigger is in what the agent has been shown, and until then the agent replies with no call. A step that is a function is called for its call, so it can hold the reply back."""
+    """Each agent has steps in order, (trigger, call); the next step runs once its trigger is in what the agent has been shown, and until then the agent replies with no call. A step that is a function is called for its call, so it can hold the reply back, and a step that is a string is a reply in words with no call."""
 
     def __init__(self, script):
         self.script, self.seen = script, {}
@@ -35,16 +39,25 @@ class Scripted:
         if who in COLD:
             return {"choices": [{"message": {"content": COLD[who]}}]}
         steps = self.script.get(who) or self.script.get(who.rsplit("-", 1)[0]) or []
+        words, calls = "", []
         if steps and steps[0][0] in json.dumps(messages):
             step = steps.pop(0)[1]
-            calls = [step() if callable(step) else step]
-        else:
-            calls = []
+            if isinstance(step, str):
+                words = step
+            else:
+                calls = [step() if callable(step) else step]
         size = sum(len(m["content"]) if isinstance(m["content"], str) else 3000 for m in messages)
-        return {"choices": [{"message": {"content": "", "tool_calls": calls}}], "usage": {"prompt_tokens": size // 3}}
+        return {"choices": [{"message": {"content": words, "tool_calls": calls}}], "usage": {"prompt_tokens": size // 3}}
+
+
+PREMISE = {"creative": [("is not written yet", python('print(write_file(path="design/creative/premise.md", content="Cats guard the stalls."))')),
+                        ("", do("send_message", to="director", text="The premise is in."))],
+           "engineering": [("Cats guard the stalls.", do("propose", text="A canvas page."))],
+           "ux": [("Cats guard the stalls.", do("propose", text="A title screen."))]}
 
 
 def make(tmp_path, script):
+    script = {who: [*PREMISE.get(who, []), *script.get(who, [])] for who in {*PREMISE, *script}}
     out = tmp_path / "label"
     out.mkdir(exist_ok=True)
     (out / "ask.txt").write_text("a tower defense game where cats defend a fish market\n")
@@ -76,74 +89,76 @@ def deadline(team, seconds=90):
     return lambda: time.time() > until and team.end("test", "the script never finished")
 
 
-def test_a_meeting_becomes_tickets_that_leads_and_fresh_workers_carry_to_an_accepted_game(tmp_path, monkeypatch):
+def test_a_meeting_becomes_tickets_that_fresh_workers_pick_up_and_leads_carry_to_an_accepted_game(tmp_path, monkeypatch):
     monkeypatch.setattr(lab, "TICK", 0.2)
     monkeypatch.setattr(lab, "WORKER_TURNS", 3)
     box = {}
+    live = lambda: {w.rsplit("-", 1)[0] for w in box["team"].workers}
     team, model = make(tmp_path, {
         "director": [
-            ("", call("meeting", about="What should milestone one hold?")),
-            ("", call("create_ticket", to="product", title="x", what="x", done="x")),
-            ("", call("create_ticket", to="engineering", title="A page that runs",
-                      what="index.html with window.__game.state.wave.", done="state.wave reads 1")),
-            ("", call("create_ticket", to="ux", title="The HUD", what="What is drawn over the play space.",
-                      done="design/ux/hud.md says where each thing sits", after=["T1"])),
-            ("", call("create_ticket", to="ux", title="x", what="x", done="x", after=["T9"])),
-            ("", call("accept", ticket="T1")),
-            ("index.html draws the page", call("reject", ticket="T1", why="There is no wave on state.")),
-            ("wave is on state now", call("accept", ticket="t1")),
-            ("", call("create_ticket", to="creative", title="Cat sprite", what="One cat.", done="it is in assets")),
-            ("", held_until(lambda: {"ux-T2", "creative-T3"} <= {w.rsplit("-", 1)[0] for w in box["team"].workers},
-                            call("send_message", to="ux", text="How is the HUD?"))),
-            ("", call("send_message", to="creative", text="How is the cat?")),
-            ("hud spec written", call("look_test", js="return window.__game.state.wave")),
-            ("", call("send_message", to="ux", text="Anything else?")),
-            ("", held_until(lambda: "no worker can start on it" in said(box["team"], "ux"), call("accept", ticket="T2"))),
-            ("", call("send_message", to="creative", text="And now?")),
-            ("art is under way", held_until(lambda: not any(w.startswith("ux") for w in box["team"].workers),
-                                            call("tickets"))),
-            ("", call("create_ticket", to="ux", title="Oops", what="Not ux work.", done="x")),
-            ("", call("reject", ticket="T4", why="Mine by mistake.")),
-            ("", call("end_run", summary="wave 1 is on the screen")),
+            ("", do("meeting", about="What should milestone one hold?")),
+            ("", python('print(create_ticket(to="product", title="x", what="x", done="x"))\n'
+                        'print(write_file(path="data/done.json", content="{}"))')),
+            ("", python('print(create_ticket(to="engineering", title="A page that runs", '
+                        'what="index.html with window.__game.state.wave.", done="state.wave reads 1"))\n'
+                        'print(create_ticket("ux", "The HUD", "What is drawn over the play space.", '
+                        '"design/ux/hud.md says where each thing sits", ["T1"]))\n'
+                        'print(create_ticket(to="ux", title="x", what="x", done="x", after="T9"))\n'
+                        'print(accept("T1"))')),
+            ("page written", do("reject", ticket="T1", why="There is no wave on state.")),
+            ("wave is on state now", do("accept", ticket="t1")),
+            ("", python('print(create_ticket("creative", "Cat sprite", "One cat.", "it is in assets"))\n'
+                        'print(create_ticket("creative", "Rat sprite", "One rat.", "it is in assets"))\n'
+                        'print(wait())')),
+            ("art is under way", held_until(lambda: "creative-T3" in live() and any(w.startswith("ux-T2") for w in box["model"].seen),
+                                            do("send_message", to="ux", text="How is the HUD?"))),
+            ("hud spec written", do("look_test", js="return window.__game.state.wave")),
+            ("", python('print(accept("T2"))\nprint(create_ticket("ux", "Oops", "Not ux work.", "x"))\n'
+                        'print(reject("T5", "Mine by mistake."))\nprint(tickets())')),
+            ("", held_until(lambda: not any(w.startswith("ux") for w in box["team"].workers),
+                            do("end_run", summary="wave 1 is on the screen"))),
         ],
         "engineering": [
-            ("milestone one", call("propose", text="One page, state on window.__game.")),
-            ("A page that runs", call("start_worker", ticket="T1", kind="art", brief="draw it")),
-            ("", call("start_worker", ticket="T1", kind="code", brief="Write index.html with a canvas.")),
-            ("page written", call("deliver", ticket="T1", report="index.html draws the page")),
-            ("no wave on state", call("start_worker", ticket="T1", kind="code", brief="Put wave on state.")),
+            ("milestone one", do("propose", text="One page, state on window.__game.")),
+            ("what do I need to know", do("send_message", to="engineering-T1-1", text="Write index.html with a canvas.")),
+            ("Message from engineering-T1-2", "Put wave on state."),
             ("used all 3 of its turns", python(f"print(write_file(path='index.html', content={PAGE!r}))\n"
-                                               "print(play(js='return window.__game.state.wave', seconds=5))")),
-            ("", call("deliver", ticket="T1", report="wave is on state now")),
-            ("", call("propose", text="Next, a second map.")),
+                                               "print(play(js='return window.__game.state.wave', seconds=5))\n"
+                                               "print(screenshot('return 1'), screenshot('return 2'))")),
+            ("", python('print(deliver("T1", "wave is on state now"))\nprint(propose("Next, a second map."))')),
         ],
         "engineering-T1-1": [
             ("", python('print(write_file(path="index.html", content="draft"))\n'
                         'print(write_file(path="design/creative/style.md", content="mine now"))\n'
-                        'print(generate_media(id="cat", kind="sprite", subject="a cat", style="flat"))')),
-            ("", call("finish", report="page written")),
+                        'print(generate_media(id="cat", kind="sprite", subject="a cat", style="flat"))\n'
+                        'print(git(\'add --all && git commit -m "the draft page"\'))')),
+            ("", do("finish", report="page written")),
         ],
         "engineering-T1-2": [("", python("print(list_files())"))] * 3,
         "ux": [
-            ("milestone one", call("propose", text="A HUD over the play space.")),
+            ("milestone one", do("propose", text="A HUD over the play space.")),
             ("The HUD", python('print(write_file(path="design/ux/hud.md", content="Lives top left."))\n'
-                               'print(write_file(path="index.html", content="mine now"))')),
-            ("", call("blind_test", js="")),
-            ("", call("start_worker", ticket="T2", kind="screens", brief="Check the HUD on the page.")),
-            ("", call("deliver", ticket="T2", report="hud spec written")),
-            ("Anything else?", call("start_worker", ticket="T2", kind="screens", brief="Check it again.")),
+                               'print(write_file(path="index.html", content="mine now"))\n'
+                               'print(write_file(path="design/ux/mock/hud.html", content="<body style=background:#234><b>LIVES 3</b>"))\n'
+                               'print(write_file(path="data/strings.json", content=\'{"hud.lives": "LIVES"}\'))\n'
+                               'print(write_file(path="data/strings.js", content="export default 1"))\n'
+                               'print(edit_file(path="data/cats.json", old_text="[]", new_text=\'["Biscuit"]\'))\n'
+                               'print(mock("design/ux/mock/hud.html"), mock("design/ux/mock/none.html"), mock("index.html"))')),
+            ("", do("blind_test", js="")),
+            ("", python("print(wait())")),
+            ("How is the HUD?", do("deliver", ticket="T2", report="hud spec written")),
         ],
         "ux-T2": [("", held_until(lambda: box["team"].ticket("T2")["status"] == "accepted"))],
-        "creative-T3": [("", held_until(lambda: box["team"].book["queued"], call("finish", report="cat drawn"))),
-                        ("", held_until(lambda: box["team"].over()))],
+        "creative-T3": [("", held_until(lambda: box["team"].over()))],
         "creative": [
-            ("milestone one", call("propose", text="The docks at night.")),
-            ("Cat sprite", call("start_worker", ticket="T3", kind="art", brief="One cat, flat colours.")),
-            ("", call("start_worker", ticket="T3", kind="art", brief="Another.")),
-            ("", call("send_message", to="director", text="art is under way")),
+            ("milestone one", python('print(write_file(path="data/cats.json", content="[]"))\n'
+                                     'print(propose("The docks at night."))')),
+            ("Message from creative-T3", python('print(send_message("creative-T3-4", "One cat, flat colours."))\n'
+                                                'print(send_message("ux-T2-9", "x"))\n'
+                                                'print(send_message("director", "art is under way"))')),
         ],
     })
-    box["team"] = team
+    box["team"], box["model"] = team, model
     team.work(deadline(team))
     root = game_dir(team.run_dir)
 
@@ -152,59 +167,115 @@ def test_a_meeting_becomes_tickets_that_leads_and_fresh_workers_carry_to_an_acce
     assert (root / "design/ux/hud.md").read_text() == "Lives top left."
     assert not (root / "design/creative/style.md").exists()
 
+    opened = model.seen["director"][0][1]["content"]
+    assert all(part in opened for part in ("cats defend a fish market", "Cats guard the stalls.", "engineering:\nA canvas page.",
+                                           "ux:\nA title screen.", "Message from creative:\nThe premise is in."))
+    assert "cats defend a fish market" in model.seen["creative"][0][1]["content"]
+    assert "A canvas page." not in said(team, "creative")
+    assert "Cats guard the stalls." in model.seen["ux"][0][1]["content"]
+    system = model.seen["director"][0][0]["content"]
+    assert "create_ticket(to, title, what, done, after=[])" in system and "{calls}" not in system
+    assert "deliver(ticket, report)" in model.seen["ux"][0][0]["content"]
+    assert "create_ticket" not in model.seen["ux"][0][0]["content"] and "blind_test(js, new_player=False)" in model.seen["ux"][0][0]["content"]
+    assert [s["function"]["name"] for s in lab.SCHEMAS] == ["python"]
+
     director = said(team, "director")
-    assert ("The meeting's answers:\n\ncreative:\nThe docks at night.\n\nengineering:\nOne page, state on "
+    turns = [json.loads(line) for line in (team.out / "turns" / "director.jsonl").read_text().splitlines()]
+    assert ("creative:\nThe docks at night.\n\nengineering:\nOne page, state on "
             "window.__game.\n\nux:\nA HUD over the play space.") in director
     assert "There is no lead called 'product'" in director
-    assert "Ticket T1 given to engineering." in director
-    assert "Ticket T2 comes after T1, which the director has not accepted yet." in director
-    assert "There is no ticket T9, so nothing was made." in director
-    assert "; its lead has not delivered it, and has been told you want to accept it." in director
+    batch = next(str(m["content"]) for row in turns for m in row["added"] if "Ticket T1 given to engineering." in str(m["content"]))
+    assert all(line in batch for line in ("Ticket T2 comes after T1, which the director has not accepted yet.",
+                                          "There is no ticket T9, so nothing was made.",
+                                          "; its lead has not delivered it, and has been told you want to accept it."))
     assert "The director tried to accept ticket T1 (A page that runs), but you have not delivered it." in said(team, "engineering")
-    assert "Ticket T4 is withdrawn." in director and "The director withdrew ticket T4 (Oops). It is no longer yours:\n\nMine by mistake." in said(team, "ux")
-    assert "The engineering lead says ticket T1 (A page that runs) is ready:\n\nindex.html draws the page" in director
+    assert "Ticket T5 is withdrawn." in director and "The director withdrew ticket T5 (Oops). It is no longer yours:\n\nMine by mistake." in said(team, "ux")
+    assert "The worker on ticket T1 (A page that runs), for the engineering lead, has finished and reports:\n\npage written" in director
+    assert "The engineering lead says ticket T1 (A page that runs) is ready:\n\nwave is on state now" in director
     assert "Finished when: state.wave reads 1\n\n[0.0 of the studio's 48 hours are used.]" in director
     assert "The engineering lead proposes:\n\nNext, a second map." in director
-    assert 'asked "This is my game. How can I make it look better?" They said:\n\nGive the route' in director
-    assert "T1 [accepted] engineering: A page that runs\nT2 [accepted] ux: The HUD (after T1)\nT3 [working] creative" in director
+    assert 'They said:\n\nGive the route' in director
+    assert ("T1 [accepted] engineering: A page that runs\nT2 [accepted] ux: The HUD (after T1)\nT3 [working] creative: Cat sprite\n"
+            "T4 [given] creative: Rat sprite\nT5 [withdrawn] ux: Oops") in director
+    waited = next(i for i, row in enumerate(turns) if "print(wait())" in json.dumps(row["added"]))
+    assert "art is under way" in "".join(turns[waited + 1]["told"])
 
     engineering = said(team, "engineering")
-    assert "The director has called a meeting and asks every lead:\n\nWhat should milestone one hold?" in engineering
-    assert "The meeting's answers:\n\ncreative:\nThe docks at night." in engineering
-    assert "Your workers are of kind code. No worker was started." in engineering
-    assert "The worker on ticket T1 (A page that runs) reports:\n\npage written" in engineering
+    assert "What should milestone one hold?" in engineering
+    assert "creative:\nThe docks at night." in engineering
+    assert ("Message from engineering-T1-1:\nHey, I picked up ticket T1 (A page that runs), what do I need to know "
+            "for it?") in engineering
+    assert ("The worker on ticket T1 (A page that runs) has finished. Its report has gone to the director, who checks "
+            "it; you do not need to:\n\npage written") in engineering
     assert "The director sent ticket T1 (A page that runs) back:\n\nThere is no wave on state." in engineering
     assert "'result': 1" in engineering
     assert "The director accepted ticket T1 (A page that runs)." in engineering
+    pictures = [m for m in team.seats["engineering"].cursor.history if "image" in m]
+    assert [m["content"] for m in pictures] == ["What screenshot shows:"] * 2
+    assert len({m["image"] for m in pictures}) == 2 and all(Path(m["image"]).exists() for m in pictures)
+    after = next(messages for messages in model.seen["engineering"] if isinstance(messages[-1]["content"], list))
+    assert [type(m["content"]) for m in after[-2:]] == [list, list]
+    looked = [m["content"] for m in team.seats["ux"].cursor.history if m["role"] == "user"]
+    assert any(c.startswith("A first-time player was shown this screen") for c in looked) and "What blind_test shows:" in looked
 
     first = model.seen["engineering-T1-1"][0]
-    assert len(first) == 2 and first[1]["content"] == "Ticket T1: A page that runs\n\nWrite index.html with a canvas."
+    assert len(first) == 2 and first[1]["content"].startswith(
+        "Ticket T1: A page that runs\n\nindex.html with window.__game.state.wave.\n\nFinished when: state.wave reads 1"
+        "\n\nWhat is in the project now (path, bytes):\n\n")
+    assert first[1]["content"].endswith("You asked your lead what you need to know for it. The answer:\n\n"
+                                        "Message from engineering:\nWrite index.html with a canvas.")
+    assert "design/creative/premise.md  22" in first[1]["content"] and "three.module.js" not in first[1]["content"]
+    assert "design/engineering/checks/" in first[0]["content"] and "{lead}" not in first[0]["content"]
+    history = team.git("test", [["log", "--format=%an|%s"]]).splitlines()
+    assert history == ["ux|T2 ready: The HUD", "engineering|T1 ready: A page that runs", "engineering-T1-1|the draft page"]
+    assert "index.html" in model.seen["engineering-T1-2"][0][1]["content"].split("The last commits:")[0]
     assert "milestone one" not in json.dumps(model.seen["engineering-T1-1"])
+    assert "git(args)" in first[0]["content"] and "finish(report)" in first[0]["content"]
+    assert "create_ticket" not in first[0]["content"] and "screenshot" not in first[0]["content"]
     worker = said(team, "engineering-T1-1")
     assert "design/creative/style.md is creative's file" in worker
     assert "generate_media is creative's to call" in worker
-    assert len(model.seen["engineering-T1-2"]) == 3
+    assert "the draft page" in worker
+    second = model.seen["engineering-T1-2"]
+    assert len(second) == 3 and ("Finished when: state.wave reads 1\n\nThe director sent this ticket back once already, "
+                                 "with what they saw:\n\nThere is no wave on state.\n\nWhat is in the project now") in second[0][1]["content"]
+    assert second[0][1]["content"].endswith("The answer:\n\nMessage from engineering:\nPut wave on state.")
 
     ux = said(team, "ux")
     assert "The director has given you ticket T2: The HUD" in ux and "index.html is engineering's file" in ux
     assert "I can press start." in ux and "The worker on ticket T2" not in ux
+    assert (root / "data/strings.json").read_text() == '{"hud.lives": "LIVES"}' and not (root / "data/strings.js").exists()
+    assert "data/strings.js was not written. Files in data/ are JSON the game loads" in ux
+    assert (root / "data/cats.json").read_text() == '["Biscuit"]' and "data/ is shared by the three leads" in model.seen["ux"][0][0]["content"]
+    assert "data/done.json was not written. data/ belongs to the three leads" in director
+    assert "The picture of design/ux/mock/hud.html is saved as design/ux/mock/hud.png. Errors on the page: none." in ux
+    assert "There is no .html page at design/ux/mock/none.html" in ux and "index.html is engineering's file" in ux
+    assert (root / "design/ux/mock/hud.png").stat().st_size > 1000 and "What mock shows:" in looked
+    assert "mock(path)" in model.seen["ux"][0][0]["content"] and "mock(path)" not in model.seen["engineering"][0][0]["content"]
+    assert "view_image(path)" in first[0]["content"]
     assert ("The director has been told ticket T2 is ready. Your worker on ticket T2 was still running and has been "
             "stopped") in ux
-    assert "Ticket T2 is delivered and with the director, so no worker can start on it." in ux
-    assert "This one is queued for ticket T3 and starts when that one ends." in said(team, "creative")
-    assert "Your queued worker has started on ticket T3." in said(team, "creative")
+    assert json.dumps(model.seen[next(w for w in model.seen if w.startswith("ux-T2"))][0]).count("Your lead had nothing to add.") == 1
+    creative = said(team, "creative")
+    assert "Sent to creative-T3-4." in creative and "There is nobody called 'ux-T2-9' to send to." in creative
+    assert "picked up ticket T4" not in creative
+    assert team.book["queued"] == [{"lead": "creative", "ticket": "T4", "back": ""}]
+
+    assert "The director created ticket T1 for engineering: A page that runs" in ux
+    assert "The director created ticket T1 for engineering" not in engineering
+    assert "The director created ticket T2 for ux: The HUD" in engineering and "The director created ticket T2 for ux" not in ux
+    assert "If this breaks something you own, or cannot be done as written, tell the director why." in creative
 
     tickets = {t["id"]: t for t in team.book["tickets"]}
-    assert [t["status"] for t in tickets.values()] == ["accepted", "accepted", "working", "withdrawn"]
+    assert [t["status"] for t in tickets.values()] == ["accepted", "accepted", "working", "given", "withdrawn"]
     assert tickets["T1"]["sent_back"] == 1 and tickets["T2"]["sent_back"] == 0
     left = [json.loads(line) for line in (team.out / "workers.jsonl").read_text().splitlines()]
-    assert sorted((w["name"][:-2], w["turns"], w["report"]) for w in left) == [
-        ("creative-T3", 1, "cat drawn"), ("engineering-T1", 2, "page written"), ("engineering-T1", 3, None),
-        ("ux-T2", 1, None)]
+    assert sorted((w["name"].rsplit("-", 1)[0], w["turns"], w["report"]) for w in left if w["id"] != "T5") == [
+        ("engineering-T1", 2, "page written"), ("engineering-T1", 3, None), ("ux-T2", 1, None)]
 
     again, _ = make(tmp_path, {})
     artist = next(iter(team.workers))
-    assert again.book == team.book and list(again.workers) == [artist] and artist.startswith("creative-T3-")
+    assert again.book == team.book and list(again.workers) == [artist] and artist == "creative-T3-4"
     assert again.workers[artist].cursor.history == team.workers[artist].cursor.history
     assert again.seats["director"].cursor.history == team.seats["director"].cursor.history
 
@@ -214,13 +285,13 @@ def test_a_silent_lead_is_reminded_once_of_the_ticket_it_holds_and_an_idle_studi
     monkeypatch.setattr(lab, "MEETING", 0)
     team, model = make(tmp_path, {
         "director": [
-            ("", call("meeting", about="What next?")),
-            ("The meeting's answers", call("create_ticket", to="creative", title="A cat", what="One cat.", done="it is drawn")),
-            ("nothing will happen until you act", call("end_run", summary="nothing left")),
+            ("", do("meeting", about="What next?")),
+            ("Bigger buttons.", do("create_ticket", to="creative", title="A cat", what="One cat.", done="it is drawn")),
+            ("nothing will happen until you act", do("end_run", summary="nothing left")),
         ],
         "ux": [
-            ("What next?", call("propose", text="Bigger buttons.")),
-            ("", call("send_message", to="director", text="The font is missing.")),
+            ("What next?", do("propose", text="Bigger buttons.")),
+            ("", do("send_message", to="director", text="The font is missing.")),
         ],
     })
     late, ticks = deadline(team), []
@@ -234,12 +305,12 @@ def test_a_silent_lead_is_reminded_once_of_the_ticket_it_holds_and_an_idle_studi
     assert team.ended == {"by": "director", "summary": "nothing left"}
     director = said(team, "director")
     assert "creative:\n(no answer)\n\nengineering:\n(no answer)\n\nux:\nBigger buttons." in director
-    assert director.index("The meeting's answers") < director.index("Message from ux:\nThe font is missing.")
+    assert director.index("Bigger buttons.") < director.index("Message from ux:\nThe font is missing.")
     assert "Message from ux" not in json.dumps(model.seen["director"][0])
     assert team.book["meeting"] is None and ticks[0] is True
     creative = said(team, "creative")
-    assert creative.count("You stopped, and this is still with you:\n\nT1 [given] A cat") == 1
-    assert len(model.seen["creative"]) == 4
+    assert creative.count("You stopped, and this is still with you:\n\nT1 [working] A cat") == 1
+    assert "The worker on ticket T1 (A cat) used all 2 of its turns without finishing." in creative
 
 
 def test_an_art_worker_that_asks_for_art_takes_no_turn_until_all_of_it_has_landed(tmp_path, monkeypatch):
@@ -247,16 +318,15 @@ def test_an_art_worker_that_asks_for_art_takes_no_turn_until_all_of_it_has_lande
     monkeypatch.setattr(lab.assets, "landed", lambda run, e: e["id"] == "cat")
     team, model = make(tmp_path, {
         "director": [
-            ("", call("create_ticket", to="creative", title="Two sprites", what="A cat and a rat.", done="both drawn")),
-            ("cat drawn, rat failed", call("end_run", summary="drawn")),
+            ("", do("create_ticket", to="creative", title="Two sprites", what="A cat and a rat.", done="both drawn")),
+            ("has finished and reports:\\n\\ncat drawn", do("end_run", summary="drawn")),
         ],
         "creative": [
-            ("Two sprites", call("start_worker", ticket="T1", kind="art", brief="Draw a cat and a rat.")),
-            ("cat drawn", call("deliver", ticket="T1", report="cat drawn, rat failed")),
+            ("what do I need to know", do("send_message", to="creative-T1-1", text="Draw a cat and a rat.")),
         ],
         "creative-T1": [
             ("", python("print('asked')")),
-            ("Art has landed", call("finish", report="cat drawn")),
+            ("Art has landed", do("finish", report="cat drawn")),
         ],
     })
     manifest = lab.assets.manifest_path(team.run_dir)
@@ -297,17 +367,77 @@ def test_a_seat_commits_a_file_with_git_and_gets_it_back_after_breaking_it(tmp_p
     team, model = make(tmp_path, {
         "director": [
             ("", python("write_file('design/director/plan.md', 'the whole plan\\n')")),
-            ("design/director/plan.md", call("git", args="add --all")),
-            ("git exited 0 with no output", call("git", args='commit -m "the plan as agreed"')),
+            ("design/director/plan.md", do("git", args='add --all && git commit -m "the plan as agreed"')),
             ("the plan as agreed", python("write_file('design/director/plan.md', 'half\\n'); print('cut short')")),
-            ("cut short", call("git", args="diff --stat")),
-            ("1 deletion", call("git", args="restore design/director/plan.md")),
-            ("1 deletion", call("git", args="log --format=%an:%s")),
-            ("director:the plan as agreed", call("git", args='log "unclosed')),
-            ("git could not read that", call("end_run", summary="restored")),
+            ("cut short", python('print(git("diff --stat"))\nprint(git("restore design/director/plan.md"))\n'
+                                 'print(git("log --format=%an:%s"))')),
+            ("director:the plan as agreed", do("git", args='log "unclosed')),
+            ("git could not read that", do("end_run", summary="restored")),
         ],
     })
     team.work(deadline(team))
     assert team.ended == {"by": "director", "summary": "restored"}
     assert (game_dir(team.run_dir) / "design/director/plan.md").read_text() == "the whole plan\n"
     assert not (game_dir(team.run_dir) / ".git").exists()
+
+
+def test_a_closed_milestone_restarts_each_lead_after_its_notes_turn_and_asks_the_director_before_the_last_accept(tmp_path, monkeypatch):
+    monkeypatch.setattr(lab, "TICK", 0.2)
+    box = {}
+    lead = lambda seat: [
+        ("What should milestone one hold?", do("propose", text="Build the page.")),
+        ("The director has closed the milestone", python(
+            f'print(write_file(path="design/{seat}/notes.md", content="{seat} remembers the page."))\n'
+            f'print(send_message(to="director", text="{seat} has a late word."))')),
+        ("What does milestone two hold?", do("propose", text=f"Cats, from {seat}.")),
+    ]
+    team, model = make(tmp_path, {
+        "director": [
+            ("", do("meeting", about="What should milestone one hold?")),
+            ("Build the page.", python('print(create_ticket("engineering", "A page", "index.html.", "it loads"))\n'
+                                       'print(create_ticket("ux", "A title", "design/ux/title.md.", "it is written"))\n'
+                                       'print(close_milestone("too early"))')),
+            ("title written", held_until(lambda: "page written" in said(box["team"], "director"), python(
+                'print(accept("T1"))\nprint(accept("T2"))\n'
+                'print(create_ticket("engineering", "A sound", "A click.", "it plays"))'))),
+            ("sound written", python('print(accept("T3"))\nprint(close_milestone("The page runs. Next: cats."))\n'
+                                     'print(meeting(about="Too soon?"))\n'
+                                     'print(create_ticket("ux", "Early", "x", "x"))')),
+            ("Milestone 2 starts now", do("meeting", about="What does milestone two hold?")),
+            ("Cats, from engineering.", do("end_run", summary="two milestones")),
+        ],
+        "creative": lead("creative"), "engineering": lead("engineering"), "ux": lead("ux"),
+        "engineering-T1": [("", python(f'print(write_file(path="index.html", content={PAGE!r}))')),
+                           ("", do("finish", report="page written"))],
+        "ux-T2": [("", python('print(write_file(path="design/ux/title.md", content="A title."))')),
+                  ("", do("finish", report="title written"))],
+        "engineering-T3": [("", do("finish", report="sound written"))],
+    })
+    box["team"] = team
+    late = deadline(team)
+    team.work(lambda: (late(), team.tick()))
+    assert team.ended == {"by": "director", "summary": "two milestones"}
+    assert [c["note"] for c in team.book["closed"]] == ["The page runs. Next: cats."]
+    assert team.book["closing"] is None and team.book["fresh"] == []
+    assert [t["id"] for t in team.book["tickets"]] == ["T1", "T2", "T3"]
+    before = said(team, "director")
+    assert "The milestone was not closed. Still open: T1, T2." in before
+    assert before.count("Every ticket is accepted and nothing is in work.") == 1
+    assert "Ticket T2 is accepted.\n\nEvery ticket is accepted and nothing is in work." in before
+    assert before.count("This is the last ticket still open.") == 1
+    assert "Finished when: it plays\n\nThis is the last ticket still open." in before
+    assert "Ticket T3 is accepted.\nThe milestone is closing." in before
+    assert before.count("The milestone is closing.") == 3
+    for seat in lab.SEATS:
+        last = json.dumps(model.seen[seat][-1])
+        assert "You are starting milestone 2 fresh" in last and "The page runs. Next: cats." in last
+        assert "What should milestone one hold?" not in last
+        assert "index.html" in last
+    for seat in lab.LEADS:
+        turns = model.seen[seat]
+        noting = next(i for i, m in enumerate(turns) if "The director has closed the milestone" in json.dumps(m))
+        assert "You are starting milestone 2 fresh" in json.dumps(turns[noting + 1])
+        last = json.dumps(turns[-1])
+        assert f"{seat} remembers the page." in last and "What does milestone two hold?" in last
+        assert f"{seat} has a late word." in json.dumps(model.seen["director"][-1])
+    assert "Milestone 2 starts now. Start it with a meeting." in json.dumps(model.seen["director"][-1])

@@ -1,0 +1,16 @@
+{
+ "run": "8b18f5182536",
+ "by": "budget",
+ "summary": "stopped where it stood at $6.00 spent",
+ "hours": 1.99,
+ "usd": 6.03,
+ "turns": {
+  "director": 227,
+  "creative": 181,
+  "engineering": 346,
+  "ux": 271
+ },
+ "tickets": 40,
+ "workers": 25,
+ "kept": "/home/nick/output/studio/card-world"
+}

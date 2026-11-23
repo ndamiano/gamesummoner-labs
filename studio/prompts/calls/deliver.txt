@@ -1,0 +1,3 @@
+deliver(ticket, report)
+    Tell the director one of your tickets is finished: what was made, where it is, and how you
+    checked it.

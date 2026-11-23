@@ -1,1 +1,0 @@
-Ticket {id} is delivered and with the director, so no worker can start on it. A worker needs an open ticket of yours. If there is more to make, tell the director what, and ask for a ticket.

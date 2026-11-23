@@ -1,0 +1,3 @@
+reject(ticket, why)
+    Send a ready ticket back to its lead with what you saw. On a ticket that is not ready yet,
+    withdraws it: the ticket is closed and its lead is told why.

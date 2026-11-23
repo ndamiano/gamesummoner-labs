@@ -1,0 +1,3 @@
+create_ticket(to, title, what, done, after=[])
+    Give a lead one piece of work. done is how you will know it is finished. after lists the
+    tickets that must be accepted before this one can start.

@@ -1,0 +1,37 @@
+The prompt we're creating the game for:
+
+```
+{ask}
+```
+
+The creative lead wrote the premise, in design/creative/premise.md:
+
+```
+{premise}
+```
+
+The other leads responded with these things to create it:
+
+```
+{answers}
+```
+
+If the premise has to change, tell the creative lead.
+
+Once the premise is good, write up a game sized definition of done. Our definition of done should push for the best game possible:
+- All of the content designed by creative
+- Polished visuals that are coherent
+- A clean UX that shows exactly what's needed
+- A bug free experience
+- Any story elements that are presented are coherent and logical
+
+Your initial definition of done should overpromise and set unreasonable goals. Imagine the best game you can with this premise, and set that as the target. Then, take that and say its our stretch goal, defining more reasonable goals as our milestones.
+
+Include:
+- The objective, in one sentence: what the player is trying to do, and why they keep going.
+- What the player meets, in order. The first minute has few things in it and shows the player their first action. Each thing after that is named with when it arrives.
+- The lines that must be true of the finished game. Some lines can be checked: a play script that drives the game through window.__game and returns what it found. Some can only be judged: how a screen looks, whether the space is good to play in, whether a new player understands it. A judged line names who judges it: a lead, blind_test, or look_test.
+
+First write definition of done to `design/director/done.md`
+
+Then the milestones, in `design/director/plan.md`, the first one the smallest game that plays from start to end.

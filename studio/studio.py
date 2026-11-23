@@ -1,18 +1,25 @@
 """A game made by a studio of agents on Flash-Next, a private run on the prod path: a director, three
-leads (creative, engineering, ux) and a fresh worker for each ticket a lead hands on. The director
-calls meetings, gives leads tickets and accepts or rejects what comes back; a lead answers meetings
-with propose, does a ticket or starts a worker on it with a brief, and calls deliver; a worker knows
-only its brief and the files and is gone when it calls finish. Tickets, live workers and an open
-meeting are kept in <label>/book.json. Everyone acts through the prod builder's python tool on the
-one game folder and may only write what its lead owns (design/<name>/ for the director, creative and
-ux, everything else for engineering). The director and the ux lead can show a screen to a model
-that knows nothing about the game (blind_test, look_test). Everything anyone is told is a text file
-in prompts/, and the tool schemas are tools.json. A label's folder holds ask.txt and, once started,
+leads (creative, engineering, ux) and a fresh worker for each ticket. The director calls meetings,
+gives leads tickets and accepts or rejects what comes back; a lead answers meetings with propose and
+calls deliver. A ticket given to a lead is picked up by a worker, one per lead at a time, which
+starts once the lead has answered what it needs to know, knows only the ticket, that answer and the
+files, and is gone when it calls finish. Tickets, live workers and an open meeting are kept in
+<label>/book.json. Everyone acts through the prod builder's python tool on the one game folder and
+may only write what its lead owns (design/<name>/ for the director, creative and ux, everything else
+for engineering). Every studio call (tickets, messages, git, meetings, screenshots, wait, end_run) is
+a function inside that program, so python is the only tool and one reply can make many calls; a
+picture a call took is shown when the program ends. The director and the ux lead can show a screen
+to a model that knows nothing about the game (blind_test, look_test), whose answer also comes when
+the program ends. Everything anyone is told is a text file in prompts/, each call's description is
+prompts/calls/<call>.txt, and the one tool schema is tools.json. A label's folder holds ask.txt and, once started,
 run.json, book.json, state/ (each context, saved every turn, so `resume` picks up where a stopped
 run was), turns/, messages.jsonl, shots/ and outcome.json. The run stops when the director calls
 end_run or after BUDGET seconds of running. Starts the GPU runner itself. Needs run.py up.
+A label's config.json may name the llm entry, its n_ctx, its reasoning effort and a usd_cap that ends the run.
 usage: studio.py start|resume <label>"""
 import base64
+import collections
+import inspect
 import io
 import json
 import os
@@ -20,6 +27,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import textwrap
 import threading
 import time
 import traceback
@@ -47,33 +55,42 @@ from tools.execution_context import run_scope
 
 DIRECTOR = "director"
 LEADS = ("creative", "engineering", "ux")
-LEAD_CALLS = ["send_message", "propose", "start_worker", "deliver", "tickets", "screenshot", "git"]
-CALLS = {
-    DIRECTOR: ["send_message", "meeting", "create_ticket", "tickets", "accept", "reject",
-               "screenshot", "blind_test", "look_test", "end_run", "git"],
-    "creative": [*LEAD_CALLS, "view_image", "look_test"],
-    "engineering": LEAD_CALLS,
-    "ux": [*LEAD_CALLS, "blind_test", "look_test"],
+SEATS = (DIRECTOR, *LEADS)
+SAID = {"send_message": ("to", "text"), "tickets": (), "git": ("args",), "wait": (),
+        "create_ticket": ("to", "title", "what", "done", "after"), "accept": ("ticket",),
+        "reject": ("ticket", "why"), "meeting": ("about",), "end_run": ("summary",), "propose": ("text",),
+        "deliver": ("ticket", "report"), "finish": ("report",), "screenshot": ("js",), "view_image": ("path",),
+        "blind_test": ("js", "new_player"), "look_test": ("js",), "mock": ("path",), "close_milestone": ("note",)}
+LEAD_PROGRAM = ["send_message", "propose", "deliver", "tickets", "screenshot", "view_image", "git", "wait"]
+PROGRAM = {
+    DIRECTOR: ["send_message", "meeting", "create_ticket", "tickets", "accept", "reject", "screenshot",
+               "view_image", "blind_test", "look_test", "git", "wait", "close_milestone", "end_run"],
+    "creative": [*LEAD_PROGRAM, "look_test"],
+    "engineering": LEAD_PROGRAM,
+    "ux": [*LEAD_PROGRAM, "mock", "blind_test", "look_test"],
 }
-KINDS = {
-    "creative": {"art": ["finish", "view_image", "git"], "space": ["finish", "git"]},
-    "engineering": {"code": ["finish", "git"]},
-    "ux": {"screens": ["finish", "screenshot", "git"]},
+WORKER_PROGRAM = {
+    "creative": ["git", "view_image", "finish"],
+    "engineering": ["git", "view_image", "finish"],
+    "ux": ["git", "screenshot", "view_image", "mock", "finish"],
 }
-QUIET = ("python", "tickets", "screenshot", "view_image", "blind_test", "look_test", "git")
+AFTER = ("blind_test", "look_test")
+GUIDES = HERE / "prompts" / "guides"
 SHARED = ("list_files", "read_file", "write_file", "edit_file", "check_syntax", "play")
-OWNED_CALLS = {"generate_media": "creative", "compose_world": "engineering"}
-SCHEMAS = json.loads((HERE / "tools.json").read_text(encoding="utf-8"))
+OWNED_CALLS = {"generate_media": "creative"}
+UNSEEDED = ("world.js", "docs/compose_world.md")
+SEEDED = ("three.module.js", "GLTFLoader.js", "BufferGeometryUtils.js")
+SCHEMAS = [json.loads((HERE / "tools.json").read_text(encoding="utf-8"))["python"]]
 BUDGET = 48 * 3600
 MEETING = 20 * 60
 WORKER_TURNS = 150
-ANSWER_TURNS = 5
 GIT_SECONDS = 60
 GIT_CHARS = 12000
 CLOSED = ("accepted", "withdrawn")
 TICK = 15
 RETRY = 60
 IMAGES = 2
+IMAGE_TURNS = 3
 BLIND_PAGES = 8
 COLD_TOKENS = 6000
 GRANT = 1000 * tiers.MICROS_PER_CREDIT
@@ -90,7 +107,7 @@ def text(name, **slots):
 
 def owner(path):
     parts = Path(os.path.normpath(path)).parts
-    if len(parts) > 1 and parts[0] == "design" and parts[1] in CALLS:
+    if len(parts) > 1 and parts[0] == "design" and parts[1] in SEATS:
         return parts[1]
     return "engineering"
 
@@ -99,19 +116,34 @@ def owned_tools(tools, who):
     def owned(fn):
         def call(**kw):
             path = str(kw.get("path") or "")
-            if owner(path) != who:
-                return {"ok": False, "error": text("not_yours", path=path, owner=owner(path))}
+            if Path(os.path.normpath(path)).parts[0] == "data":
+                if who not in LEADS:
+                    return {"ok": False, "error": text("events/data_is_leads", path=path)}
+                if not path.endswith(".json"):
+                    return {"ok": False, "error": text("events/data_is_json", path=path)}
+            elif owner(path) != who:
+                return {"ok": False, "error": text("events/not_yours", path=path, owner=owner(path))}
             return fn(**kw)
         return call
 
     def refused(name, whose):
-        return lambda **_: {"ok": False, "error": text("not_your_call", call=name, owner=whose)}
+        return lambda **_: {"ok": False, "error": text("events/not_your_call", call=name, owner=whose)}
 
     out = {name: tools[name] for name in SHARED}
     out["write_file"], out["edit_file"] = owned(tools["write_file"]), owned(tools["edit_file"])
     for name, whose in OWNED_CALLS.items():
         out[name] = tools[name] if whose == who else refused(name, whose)
     return out
+
+
+def commands(argv):
+    out = [[]]
+    for word in argv:
+        if word == "&&":
+            out.append([])
+        elif out[-1] or word != "git":
+            out[-1].append(word)
+    return [command for command in out if command]
 
 
 def shoot(root, js, out):
@@ -147,19 +179,32 @@ class Agent:
     def __init__(self, team, name, job=None):
         self.team, self.name, self.job = team, name, job
         self.lead = job["lead"] if job else name
-        self.calls = KINDS[self.lead][job["kind"]] if job else CALLS[name]
+        self.calls = WORKER_PROGRAM[self.lead] if job else PROGRAM[name]
         self.cursor = BuildCursor(build_id=team.build, max_steps=10 ** 9)
-        self.inbox, self.waiting, self.told, self.report = [], name in LEADS, [], None
-        self.rendering, self.reminded, self.dismissed, self.since = [], None, False, 0
+        self.inbox, self.waiting, self.told, self.report = [], True, [], None
+        self.rendering, self.reminded, self.dismissed, self.rest = [], None, False, False
+        self.inside, self.shown, self.after = False, [], []
         self.mail = threading.Condition()
-        self.tools = owned_tools(team.tools, self.lead)
-        self.schemas = [SCHEMAS[call] for call in ("python", *self.calls)]
+        self.tools = {**owned_tools(team.tools, self.lead), **{call: self.spoken(call) for call in self.calls}}
         self.saved = team.out / "state" / f"{name}.json"
         if self.saved.exists():
             state = json.loads(self.saved.read_text(encoding="utf-8"))
             self.cursor = BuildCursor(**state["cursor"])
             self.inbox, self.waiting = state["inbox"], state["waiting"]
             self.rendering, self.reminded = state["rendering"], state["reminded"]
+
+    def spoken(self, name):
+        def call(**kw):
+            if name in AFTER:
+                self.after.append((name, kw))
+                return text("events/after")
+            answer, image = getattr(self, name)(kw)
+            if image:
+                self.shown.append((name, image))
+            return answer
+        call.__signature__ = inspect.Signature([inspect.Parameter(arg, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+                                                for arg in SAID[name]])
+        return call
 
     def save(self):
         self.saved.parent.mkdir(parents=True, exist_ok=True)
@@ -186,22 +231,29 @@ class Agent:
         if image is None and len(history) > 1 and last["role"] == "user" and "image" not in last:
             last["content"] += "\n\n" + body
         else:
-            history.append({"role": "user", "content": body, **({"image": str(image)} if image else {})})
+            history.append({"role": "user", "content": body,
+                            **({"image": str(image), "turn": self.cursor.turn} if image else {})})
 
     def open(self, mail):
         c = self.cursor
         c.started = True
         hours = BUDGET // 3600
         if self.job:
-            parts = [text("worker"), text(f"worker_{self.job['kind']}")]
-            opening = text("opening_worker", **self.job)
-        elif self.name == DIRECTOR:
-            parts = [text("director", hours=hours), text("studio", seat=self.name, hours=hours)]
-            opening = text("opening_director", ask=self.team.ask_text)
+            parts = [text("system/worker", lead=self.lead)]
+            opening = text("task/opening_worker", **self.job, map=self.team.map())
         else:
-            parts = [text(f"lead_{self.name}"), text("lead"), text("studio", seat=self.name, hours=hours)]
-            opening = text("opening_lead", ask=self.team.ask_text)
-        c.system = "\n\n".join([*parts, text("acting")])
+            parts = [text("system/director", hours=hours) if self.name == DIRECTOR else text(f"system/lead_{self.name}"),
+                     text("system/studio", seat=self.name, hours=hours)]
+            closed = self.team.book.get("closed") or []
+            if closed:
+                opening = text("task/opening_fresh", ask=self.team.ask_text, seat=self.name, closed=len(closed),
+                               next=len(closed) + 1, note=closed[-1]["note"], notes=self.notes(), map=self.team.map())
+            elif self.name == DIRECTOR:
+                opening = text("task/opening_director", ask=self.team.ask_text, **self.team.book["review"])
+            else:
+                opening = text("task/opening_lead", ask=self.team.ask_text)
+        calls = "\n".join(textwrap.indent(text(f"calls/{call}"), "    ") for call in self.calls)
+        c.system = "\n\n".join([*parts, text("system/acting", calls=text("system/calls") + "\n\n" + calls)])
         c.history = [{"role": "user", "content": opening + ("\n\n" + mail if mail else "")}]
         self.told.append(c.history[0]["content"])
 
@@ -211,14 +263,14 @@ class Agent:
             if self.dismissed or self.team.over():
                 return False
             got = self.drain()
+        if self.team.freshen(self.name):
+            self.cursor = BuildCursor(build_id=self.team.build, max_steps=10 ** 9)
+            self.reminded = None
         if not self.cursor.started:
             self.open(got)
-        elif isinstance(self.waiting, str):
-            self.cursor.history.append({"role": "tool", "tool_call_id": self.waiting, "content": got})
-            self.told.append(got)
         else:
             self.say(got)
-        self.waiting, self.since = False, 0
+        self.waiting = False
         return True
 
     def resting(self):
@@ -226,22 +278,20 @@ class Agent:
 
     def recall(self):
         if self.job:
-            return text("recall_worker", **self.job)
+            return text("events/recall_worker", **self.job)
+        return text("events/recall", seat=self.name, notes=self.notes())
+
+    def notes(self):
         path = game_dir(self.team.run_dir) / "design" / self.name / "notes.md"
-        notes = path.read_text(encoding="utf-8").strip() if path.exists() else "(nothing written yet)"
-        return text("recall", seat=self.name, notes=notes)
+        return path.read_text(encoding="utf-8").strip() if path.exists() else "(nothing written yet)"
 
     def sendable(self):
-        history = self.cursor.history
-        seen = [i for i, m in enumerate(history) if "image" in m][-IMAGES:]
         out = []
-        for i, m in enumerate(history):
+        for m in self.cursor.history:
             if "image" in m:
-                m = {k: v for k, v in m.items() if k != "image"}
-                if i in seen and Path(history[i]["image"]).exists():
-                    m["content"] = shown(m["content"], history[i]["image"])
-                else:
-                    m["content"] += " (no longer shown)"
+                fresh = self.cursor.turn - m["turn"] < IMAGE_TURNS and Path(m["image"]).exists()
+                content = shown(m["content"], m["image"]) if fresh else m["content"] + " (no longer shown)"
+                m = {"role": m["role"], "content": content}
             out.append(m)
         return out
 
@@ -249,6 +299,7 @@ class Agent:
         c, run_dir = self.cursor, self.team.run_dir
         if not c.started:
             self.open("")
+        noting = not self.job and self.team.owes(self.name)
         with self.mail:
             got = self.drain()
         if got:
@@ -258,7 +309,7 @@ class Agent:
         if c.compacted > before:
             self.say(self.recall())
         sent, told = len(c.history), list(self.told)
-        result = self.team.ask(self.name, MessageBuilder(c.system).extend(self.sendable()).build(), self.schemas, cap)
+        result = self.team.ask(self.name, MessageBuilder(c.system).extend(self.sendable()).build(), SCHEMAS, cap)
         if result.get("error"):
             return self.failed(result["error"])
         usage = result.get("usage") or {}
@@ -269,16 +320,21 @@ class Agent:
         message = (result.get("choices") or [{}])[0].get("message") or {}
         content = message.get("content") or ""
         calls = [tc for tc in (message.get("tool_calls") or []) if tc.get("function", {}).get("name")]
-        calls = calls or parse_tool_calls(content, self.schemas)
+        calls = calls or parse_tool_calls(content, SCHEMAS)
         c.turn += 1
         reply = {"role": "assistant", "content": content}
         if message.get("reasoning_content"):
             reply["reasoning_content"] = message["reasoning_content"]
+        answer = ""
         if not calls:
             c.no_call_streak += 1
             c.history.append(reply)
+            if content.strip() and self.team.owed(self.name):
+                self.team.proposed(self.name, content.strip())
+            else:
+                answer = content.strip()
             if self.job and c.no_call_streak == 1:
-                self.say(text("worker_stopped", **self.job))
+                self.say(text("events/worker_stopped", **self.job))
             else:
                 self.waiting = True
         else:
@@ -288,13 +344,16 @@ class Agent:
             call = {**calls[0], "id": calls[0].get("id") or f"call_{self.name}_{c.turn}"}
             c.history.append({**reply, "tool_calls": [call]})
             self.call(call)
-            self.since += 1
-            if not self.waiting and self.team.busy(self.name):
-                self.waiting = call["function"]["name"] not in QUIET or self.since >= ANSWER_TURNS
+            self.waiting, self.rest = self.waiting or self.rest, False
             if len(calls) > 1 and not self.waiting and self.report is None:
-                self.say(text("one_call", n=len(calls) - 1))
+                self.say(text("events/one_call", n=len(calls) - 1))
+        if self.waiting is True and not self.job:
+            self.team.brief(self.name, answer)
         self.told = []
         self.team.record(self.name, c.turn, usage, told, c.history[sent:])
+        if noting:
+            self.waiting = True
+            self.team.noted(self.name)
 
     def failed(self, error):
         tiers.log(f"{self.name}: the turn failed: {error}")
@@ -307,53 +366,40 @@ class Agent:
 
     def call(self, tc):
         c, name = self.cursor, tc["function"]["name"]
-        if name == "python":
-            draws = self.lead == "creative"
-            with self.team.lock:
-                before = self.team.renders() if draws else set()
-                build_steps._apply(self.tools, c, tc, self.team.run_dir)
-                asked = self.team.renders() - before if draws else set()
-            if asked:
-                self.rendering, self.waiting = sorted(asked), True
-            return
-        args = parse_args(tc["function"].get("arguments"))
-        if name not in self.calls:
-            answer, image = f"There is no tool called {name}.", None
-        else:
-            answer, image = getattr(self, name)(args if isinstance(args, dict) else {})
-        if answer is None:
-            self.waiting = tc["id"]
-            return
-        c.history.append({"role": "tool", "tool_call_id": tc["id"], "content": answer})
-        if image:
-            self.say(f"What {name} shows:", image=image)
+        if name != "python":
+            return c.history.append({"role": "tool", "tool_call_id": tc["id"], "content": text("events/no_tool", call=name)})
+        draws = self.lead == "creative"
+        self.inside, self.shown, self.after = True, [], []
+        with self.team.lock:
+            before = self.team.renders() if draws else set()
+            build_steps._apply(self.tools, c, tc, self.team.run_dir)
+            asked = self.team.renders() - before if draws else set()
+        self.inside = False
+        if asked:
+            self.rendering, self.waiting = sorted(asked), True
+        for name, args in self.after:
+            answer, image = getattr(self, name)(args)
+            self.say(answer)
+            self.shown.append((name, image))
+        for name, image in self.shown:
+            if image:
+                self.say(f"What {name} shows:", image=image)
 
     def git(self, args):
         try:
             argv = shlex.split(str(args.get("args") or ""))
         except ValueError as error:
             return f"git could not read that: {error}", None
-        env = {**os.environ, "GIT_DIR": str(Path(self.team.run_dir) / snapshots.REPO_DIR),
-               "GIT_WORK_TREE": str(game_dir(self.team.run_dir)), "GIT_PAGER": "cat", "GIT_EDITOR": "true",
-               "GIT_TERMINAL_PROMPT": "0", "GIT_AUTHOR_NAME": self.name, "GIT_COMMITTER_NAME": self.name,
-               "GIT_AUTHOR_EMAIL": f"{self.name}@studio", "GIT_COMMITTER_EMAIL": f"{self.name}@studio"}
-        with self.team.lock:
-            if not (Path(env["GIT_DIR"]) / "HEAD").exists():
-                subprocess.run(["git", "init", "--quiet"], env=env, capture_output=True)
-            try:
-                done = subprocess.run(["git", *argv], cwd=game_dir(self.team.run_dir), env=env, capture_output=True,
-                                      text=True, errors="replace", timeout=GIT_SECONDS, stdin=subprocess.DEVNULL)
-            except subprocess.TimeoutExpired:
-                return f"git did not finish in {GIT_SECONDS} seconds and was stopped.", None
-        out = (done.stdout + done.stderr).strip() or f"git exited {done.returncode} with no output."
+        out = self.team.git(self.name, commands(argv))
         if len(out) > GIT_CHARS:
             out = out[:GIT_CHARS] + f"\n[{len(out) - GIT_CHARS} more characters not shown; narrow the command]"
         return out, None
 
     def send_message(self, args):
         to, body = args.get("to"), str(args.get("text") or "").strip()
-        if to not in CALLS or to == self.name:
-            others = ", ".join(s for s in CALLS if s != self.name)
+        mine = [name for name, worker in list(self.team.workers.items()) if worker.job["lead"] == self.name]
+        if to not in (*SEATS, *mine) or to == self.name:
+            others = ", ".join(s for s in (*SEATS, *mine) if s != self.name)
             return f"There is nobody called {to!r} to send to. The others are {others}.", None
         if not body:
             return "The message had no text, so nothing was sent.", None
@@ -364,7 +410,9 @@ class Agent:
         about = str(args.get("about") or "").strip()
         if not about:
             return "The meeting had no question, so it was not called.", None
-        return self.team.meet(about), None
+        refused = self.team.meet(about)
+        self.rest = not refused
+        return refused or text("events/meeting_called"), None
 
     def propose(self, args):
         body = str(args.get("text") or "").strip()
@@ -378,8 +426,9 @@ class Agent:
     def tickets(self, args):
         return self.team.listing(), None
 
-    def start_worker(self, args):
-        return self.team.hire(self.name, args), None
+    def wait(self, args):
+        self.rest = True
+        return text("events/waiting"), None
 
     def deliver(self, args):
         return self.team.move(self.name, args.get("ticket"), "ready", str(args.get("report") or "").strip()), None
@@ -395,9 +444,13 @@ class Agent:
         return "Reported.", None
 
     def screenshot(self, args):
-        out = self.team.out / "shots" / f"{self.name}-{self.cursor.turn:04d}.png"
-        with self.team.lock:
+        taken = len(list((self.team.out / "shots").glob(f"{self.name}-{self.cursor.turn:04d}-*.png")))
+        out = self.team.out / "shots" / f"{self.name}-{self.cursor.turn:04d}-{taken}.png"
+        if self.inside:
             found = shoot(game_dir(self.team.run_dir), str(args.get("js") or ""), out)
+        else:
+            with self.team.lock:
+                found = shoot(game_dir(self.team.run_dir), str(args.get("js") or ""), out)
         if not found.pop("ok"):
             return found["error"], None
         return json.dumps(found, ensure_ascii=False), out if out.exists() else None
@@ -414,7 +467,7 @@ class Agent:
         kept = self.team.out / f"blind-{self.name}.json"
         pages = [] if args.get("new_player") or not kept.exists() else json.loads(kept.read_text(encoding="utf-8"))
         pages = pages[-(BLIND_PAGES - 1):] + [{"image": str(image)}]
-        question, messages = text("blind_question"), []
+        question, messages = text("events/blind_question"), []
         for i, page in enumerate(pages):
             if i >= len(pages) - IMAGES and Path(page["image"]).exists():
                 content = shown(question, page["image"])
@@ -425,25 +478,25 @@ class Agent:
                 messages.append({"role": "assistant", "content": page["answer"]})
         answer, error = self.cold("blind", messages)
         if not answer:
-            return text("blind_failed", error=error), image
+            return text("events/blind_failed", error=error), image
         pages[-1]["answer"] = answer
         kept.write_text(json.dumps(pages, indent=1, ensure_ascii=False), encoding="utf-8")
         self.team.append("blind.jsonl", {"at": time.time(), "by": self.name, "turn": self.cursor.turn,
                                          "js": args.get("js") or "", "new_player": bool(args.get("new_player")),
                                          "image": str(image), "answer": answer})
-        return text("blind_answer", question=question, answer=answer, pages=len(pages)), image
+        return text("events/blind_answer", question=question, answer=answer, pages=len(pages)), image
 
     def look_test(self, args):
         found, image = self.screenshot(args)
         if image is None:
             return found, None
-        question = text("look_question")
+        question = text("events/look_question")
         answer, error = self.cold("look", [{"role": "user", "content": shown(question, image)}])
         if not answer:
-            return text("blind_failed", error=error), image
+            return text("events/blind_failed", error=error), image
         self.team.append("look.jsonl", {"at": time.time(), "by": self.name, "turn": self.cursor.turn,
                                         "js": args.get("js") or "", "image": str(image), "answer": answer})
-        return text("look_answer", question=question, answer=answer), image
+        return text("events/look_answer", question=question, answer=answer), image
 
     def view_image(self, args):
         root = game_dir(self.team.run_dir).resolve()
@@ -453,13 +506,38 @@ class Agent:
         with Image.open(path) as im:
             return f"{args['path']} is {im.width} by {im.height}.", path
 
+    def mock(self, args):
+        root, named = game_dir(self.team.run_dir).resolve(), str(args.get("path") or "")
+        page = (root / named).resolve()
+        if root not in page.parents or not page.is_file() or page.suffix.lower() != ".html":
+            return text("events/mock_missing", path=named), None
+        if owner(named) != self.lead:
+            return text("events/not_yours", path=named, owner=owner(named)), None
+        out = page.with_suffix(".png")
+        try:
+            done = subprocess.run([sys.executable, str(HERE / "mock.py")], capture_output=True, text=True, timeout=60,
+                                  input=json.dumps({"root": str(root), "path": str(page.relative_to(root)), "out": str(out)}),
+                                  env={**os.environ, "PYTHONPATH": str(SRC)})
+            found = json.loads(done.stdout)
+        except (subprocess.TimeoutExpired, ValueError):
+            found = {"ok": False, "error": "the page did not finish loading"}
+        if not found["ok"]:
+            return text("events/mock_failed", path=named, error=found["error"]), None
+        return text("events/mock_saved", path=named, picture=str(out.relative_to(root)),
+                    errors="; ".join(found["errors"]) or "none"), out
+
+    def close_milestone(self, args):
+        refused = self.team.close(str(args.get("note") or "").strip())
+        self.rest = not refused
+        return refused or text("events/milestone_closing"), None
+
     def end_run(self, args):
         self.team.end(self.name, str(args.get("summary") or ""))
         return "The run is over.", None
 
     def spent(self):
         return self.job and (self.dismissed or self.cursor.turn >= WORKER_TURNS
-                             or (self.waiting is True and not self.rendering))
+                             or (self.waiting is True and self.cursor.started and not self.rendering))
 
     def run(self):
         self.ctx = self.team.ctx
@@ -482,14 +560,14 @@ class Team:
         self.out, self.run, self.run_dir, self.build = out, state.run_id, state.run_dir, build
         self.ask, self.ctx = ask, ctx
         self.ask_text = (out / "ask.txt").read_text(encoding="utf-8").strip()
-        self.lock, self.writing, self.stop = threading.Lock(), threading.Lock(), threading.Event()
+        self.lock, self.writing, self.stop = threading.RLock(), threading.Lock(), threading.Event()
         self.booking = threading.RLock()
         self.ended, self.elapsed, self.threads = None, 0, []
         self.tools = build_tools(state, build)
         kept = out / "book.json"
         self.book = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {
-            "tickets": [], "workers": {}, "queued": [], "meeting": None, "hired": 0}
-        self.seats = {name: Agent(self, name) for name in CALLS}
+            "tickets": [], "workers": {}, "queued": [], "meeting": None, "hired": 0, "premise": "wanted", "early": [], "review": None}
+        self.seats = {name: Agent(self, name) for name in SEATS}
         self.workers = {name: Agent(self, name, job) for name, job in self.book["workers"].items()}
 
     def keep(self):
@@ -516,14 +594,49 @@ class Team:
         self.append("messages.jsonl", {"at": time.time(), "from": sender, "to": to, "text": body})
         tiers.log(f"{sender} -> {to}: {body}")
         with self.booking:
-            if to == DIRECTOR and self.book["meeting"]:
-                self.book["meeting"]["mail"].append(body)
+            if to == DIRECTOR and (self.book["meeting"] or self.book["premise"] != "settled" or self.book.get("closing")):
+                (self.book["meeting"] or self.book.get("closing") or {"mail": self.book["early"]})["mail"].append(body)
                 return self.keep()
         if to == DIRECTOR:
-            body += "\n\n" + text("clock", hours=f"{self.elapsed / 3600:.1f}", budget=BUDGET // 3600)
+            clock = text("events/clock", hours=f"{self.elapsed / 3600:.1f}", budget=BUDGET // 3600)
+            body = "\n\n".join(part for part in (body, clock) if part)
         agent = self.seats.get(to) or self.workers.get(to)
         if agent:
             agent.receive(body)
+
+    def git(self, who, commands):
+        env = {**os.environ, "GIT_DIR": str(Path(self.run_dir) / snapshots.REPO_DIR),
+               "GIT_WORK_TREE": str(game_dir(self.run_dir)), "GIT_PAGER": "cat", "GIT_EDITOR": "true",
+               "GIT_TERMINAL_PROMPT": "0", "GIT_AUTHOR_NAME": who, "GIT_COMMITTER_NAME": who,
+               "GIT_AUTHOR_EMAIL": f"{who}@studio", "GIT_COMMITTER_EMAIL": f"{who}@studio"}
+        said = []
+        with self.lock:
+            if not (Path(env["GIT_DIR"]) / "HEAD").exists():
+                subprocess.run(["git", "init", "--quiet"], env=env, capture_output=True)
+            for command in commands:
+                try:
+                    done = subprocess.run(["git", *command], cwd=game_dir(self.run_dir), env=env, capture_output=True,
+                                          text=True, errors="replace", timeout=GIT_SECONDS, stdin=subprocess.DEVNULL)
+                except subprocess.TimeoutExpired:
+                    return f"git did not finish in {GIT_SECONDS} seconds and was stopped."
+                said.append((done.stdout + done.stderr).strip() or f"git exited {done.returncode} with no output.")
+                if done.returncode:
+                    break
+        return "\n".join(said)
+
+    def commit(self, who, message):
+        self.git(who, [["add", "--all"], ["commit", "--quiet", "-m", message]])
+
+    def map(self):
+        files = self.tools["list_files"]()["files"]
+        pictures = collections.Counter(str(Path(f["path"]).parent) for f in files if Path(f["path"]).suffix.lower() in PICTURES)
+        rows = [f"{f['path']}  {f['bytes']}" for f in files
+                if Path(f["path"]).suffix.lower() not in PICTURES and f["path"] not in SEEDED and not f["path"].startswith("lib/")]
+        rows += [f"{folder}/  {count} pictures" for folder, count in sorted(pictures.items())]
+        status = [line for line in self.git("harness", [["status", "--short"]]).splitlines()
+                  if line[3:].strip('"') not in SEEDED and not line[3:].startswith(("lib/", "docs/"))]
+        return text("events/worker_map", files="\n".join(rows) or "(nothing yet)",
+                    log=self.git("harness", [["log", "--oneline", "-8"]]), status="\n".join(status) or "(nothing)")
 
     def ticket(self, tid):
         return next((t for t in self.book["tickets"] if t["id"] == str(tid or "").strip().upper()), None)
@@ -536,15 +649,21 @@ class Team:
 
     def give(self, t):
         t["status"] = "given"
-        self.post("harness", t["lead"], text("ticket_given", **t))
+        self.post("harness", t["lead"], text("events/ticket_given", **t))
+        self.hire(t)
 
     def create(self, args):
-        to, after = args.get("to"), [str(a).strip().upper() for a in args.get("after") or []]
+        after = args.get("after") or []
+        to, after = args.get("to"), [str(a).strip().upper() for a in ([after] if isinstance(after, str) else after)]
         need = {k: str(args.get(k) or "").strip() for k in ("title", "what", "done")}
         if to not in LEADS:
             return f"There is no lead called {to!r}. The leads are {', '.join(LEADS)}."
+        if self.turning():
+            return text("events/milestone_closing")
         if not all(need.values()):
-            return "A ticket needs a title, what is wanted, and how you will know it is finished. Nothing was made."
+            missing = ", ".join(key for key, value in need.items() if not value)
+            return (f"This ticket had no {missing}. A ticket needs a title, what (what is wanted) and done (how you "
+                    "will know it is finished), each its own argument. Nothing was made.")
         with self.booking:
             unknown = [a for a in after if not self.ticket(a)]
             if unknown:
@@ -555,13 +674,16 @@ class Team:
             open_after = [a for a in after if self.ticket(a)["status"] not in CLOSED]
             if not open_after:
                 self.give(t)
+            for lead in LEADS:
+                if lead != to:
+                    self.post("harness", lead, text("events/ticket_created", **t))
             self.keep()
         tiers.log(f"ticket {t['id']} for {to}: {t['title']} [{t['status']}]")
         if open_after:
-            return text("ticket_blocked", id=t["id"], after=", ".join(open_after))
+            return text("events/ticket_blocked", id=t["id"], after=", ".join(open_after))
         return f"Ticket {t['id']} given to {to}."
 
-    def move(self, who, tid, status, note):
+    def move(self, who, tid, status, note, worker=None):
         with self.booking:
             t = self.ticket(tid)
             if not t or (who != DIRECTOR and t["lead"] != who):
@@ -572,38 +694,105 @@ class Team:
                 if not note:
                     return "Say what was made, where it is, and how you checked it. Nothing was sent."
                 t["status"], t["report"] = "ready", note
+                t["asked"] = all(other["status"] in CLOSED for other in self.book["tickets"] if other is not t)
                 stopped = self.dismiss(t)
-                self.post("harness", DIRECTOR, text("ticket_ready", **t))
+                ready = text("events/ticket_ready_worker" if worker else "events/ticket_ready", **t)
+                self.post("harness", DIRECTOR, ready + ("\n\n" + text("events/milestone_last") if t["asked"] else ""))
                 answer = f"The director has been told ticket {t['id']} is ready."
                 if stopped:
-                    answer += " " + text("deliver_stopped_worker", id=t["id"])
-            elif status == "rejected" and t["status"] in ("given", "held"):
+                    answer += " " + text("events/deliver_stopped_worker", id=t["id"])
+            elif status == "rejected" and t["status"] in ("given", "held", "working"):
                 if not note:
                     return "Say why. Nothing was withdrawn."
                 t["status"], t["closed"] = "withdrawn", round(self.elapsed)
-                self.post("harness", t["lead"], text("ticket_withdrawn", **t, why=note))
+                self.dismiss(t)
+                self.book["queued"] = [q for q in self.book["queued"] if q["ticket"] != t["id"]]
+                self.post("harness", t["lead"], text("events/ticket_withdrawn", **t, why=note))
                 self.release()
-                answer = f"Ticket {t['id']} is withdrawn."
+                answer = f"Ticket {t['id']} is withdrawn." + self.settled(who, t)
             elif t["status"] != "ready":
                 if status == "accepted" and t["status"] in ("given", "working", "rejected"):
-                    self.post("harness", t["lead"], text("accept_wanted", **t))
+                    self.post("harness", t["lead"], text("events/accept_wanted", **t))
                     return f"Ticket {t['id']} is {t['status']}; its lead has not delivered it, and has been told you want to accept it."
                 return f"Ticket {t['id']} is {t['status']}; its lead has not delivered it."
             elif status == "rejected":
                 if not note:
                     return "Say what you saw. Nothing was sent back."
                 t["status"], t["sent_back"] = "rejected", t["sent_back"] + 1
-                self.post("harness", t["lead"], text("ticket_rejected", **t, why=note))
+                self.post("harness", t["lead"], text("events/ticket_rejected", **t, why=note))
+                self.hire(t, note)
                 answer = f"Ticket {t['id']} is back with {t['lead']}."
             else:
                 t["status"], t["closed"] = "accepted", round(self.elapsed)
                 self.dismiss(t)
-                self.post("harness", t["lead"], text("ticket_accepted", **t))
+                self.post("harness", t["lead"], text("events/ticket_accepted", **t))
                 self.release()
-                answer = f"Ticket {t['id']} is accepted."
+                answer = f"Ticket {t['id']} is accepted." + self.settled(who, t)
             self.keep()
         tiers.log(f"ticket {t['id']} {t['status']}")
+        if t["status"] in ("ready", "accepted"):
+            self.commit(worker or who, f"{t['id']} {t['status']}: {t['title']}")
         return answer
+
+    def settled(self, who, t):
+        if who != DIRECTOR or t.get("asked") or any(o["status"] not in CLOSED for o in self.book["tickets"]):
+            return ""
+        return "\n\n" + text("events/milestone_question")
+
+    def turning(self):
+        return bool(self.book.get("closing")) or DIRECTOR in (self.book.get("fresh") or [])
+
+    def close(self, note):
+        with self.booking:
+            still = [t["id"] for t in self.book["tickets"] if t["status"] not in CLOSED]
+            if not note:
+                return "Say what the next milestone needs to know. Nothing was closed."
+            if still or self.book["meeting"] or self.turning():
+                return text("events/milestone_open", open=", ".join(still) or "none, but a meeting or a close is under way")
+            self.book["closed"] = [*(self.book.get("closed") or []), {"note": note, "at": round(self.elapsed)}]
+            self.book["closing"], self.book["fresh"] = {"at": time.time(), "owed": list(LEADS), "mail": []}, [DIRECTOR]
+            self.keep()
+            tiers.log(f"milestone {len(self.book['closed'])} closed: {note}")
+            for lead in LEADS:
+                self.post("harness", lead, text("events/milestone_closed", seat=lead))
+        return None
+
+    def owes(self, lead):
+        with self.booking:
+            return lead in (self.book.get("closing") or {"owed": []})["owed"]
+
+    def noted(self, lead):
+        with self.booking:
+            closing = self.book.get("closing")
+            if not closing or lead not in closing["owed"]:
+                return
+            closing["owed"].remove(lead)
+            self.book["fresh"].append(lead)
+            if closing["owed"]:
+                return self.keep()
+            self.book["closing"] = None
+            self.keep()
+        tiers.log(f"milestone {len(self.book['closed']) + 1} starts; every seat starts fresh")
+        self.post("harness", DIRECTOR, "\n\n".join([text("events/milestone_next", next=len(self.book["closed"]) + 1), *closing["mail"]]))
+
+    def closing(self):
+        with self.booking:
+            closing = self.book.get("closing")
+            late = closing and time.time() - closing["at"] > MEETING
+            owed = list(closing["owed"]) if late else []
+        for lead in owed:
+            self.seats[lead].waiting = True
+            self.noted(lead)
+        return bool(closing)
+
+    def freshen(self, name):
+        with self.booking:
+            fresh = self.book.get("fresh") or []
+            if name not in fresh:
+                return False
+            fresh.remove(name)
+            self.keep()
+        return True
 
     def release(self):
         for held in self.book["tickets"]:
@@ -622,79 +811,109 @@ class Team:
         with self.booking:
             return any(job["lead"] == lead for job in self.book["workers"].values())
 
-    def hire(self, lead, args):
-        kind, brief = str(args.get("kind") or "").strip(), str(args.get("brief") or "").strip()
+    def hire(self, t, back=""):
+        lead = t["lead"]
         with self.booking:
-            t = self.ticket(args.get("ticket"))
-            if not t or t["lead"] != lead or t["status"] in ("held", *CLOSED):
-                return f"There is no open ticket {args.get('ticket')!r} of yours. {self.listing()}"
-            if t["status"] == "ready":
-                return text("worker_on_ready", id=t["id"])
-            if kind not in KINDS[lead]:
-                return f"Your workers are of kind {', '.join(KINDS[lead])}. No worker was started."
-            if not brief:
-                return "A worker knows only its brief, and this one was empty. No worker was started."
-            busy = next((job for job in self.book["workers"].values() if job["lead"] == lead), None)
-            if busy:
-                ask = {"lead": lead, "ticket": t["id"], "kind": kind, "brief": brief}
-                self.book["queued"] = [q for q in self.book["queued"] if (q["lead"], q["ticket"]) != (lead, t["id"])] + [ask]
-                self.keep()
-                return text("worker_queued", id=busy["id"], ticket=t["id"])
+            if t["status"] in ("ready", *CLOSED):
+                return
+            if self.busy(lead):
+                self.book["queued"] = [q for q in self.book["queued"] if q["ticket"] != t["id"]] + [
+                    {"lead": lead, "ticket": t["id"], "back": back}]
+                return self.keep()
             self.book["hired"] += 1
             name = f"{lead}-{t['id']}-{self.book['hired']}"
-            job = {"lead": lead, "kind": kind, "id": t["id"], "title": t["title"], "brief": brief}
+            job = {"lead": lead, "id": t["id"], "title": t["title"], "what": t["what"], "done": t["done"],
+                   "back": back and "\n\n" + text("events/sent_back", why=back)}
             self.book["workers"][name], t["status"] = job, "working"
             self.keep()
             worker = self.workers[name] = Agent(self, name, job)
-        tiers.log(f"{lead} started {name} ({kind})")
+            self.post(name, lead, f"Message from {name}:\n" + text("events/worker_asks", **job))
+        tiers.log(f"{name} picked up ticket {t['id']}")
         self.start(worker)
-        return f"A {kind} worker has started on ticket {t['id']}. You will be told when it reports."
+
+    def drain(self):
+        with self.booking:
+            self.book["queued"] = [q for q in self.book["queued"]
+                                   if self.ticket(q["ticket"])["status"] not in ("ready", *CLOSED)]
+            free = [next((q for q in self.book["queued"] if q["lead"] == lead), None)
+                    for lead in LEADS if not self.busy(lead)]
+            for ask in filter(None, free):
+                self.book["queued"].remove(ask)
+                self.hire(self.ticket(ask["ticket"]), ask["back"])
+            self.keep()
+
+    def brief(self, lead, body):
+        with self.booking:
+            if self.seats[lead].inbox:
+                return
+            fresh = [w for w in self.workers.values() if w.job["lead"] == lead and not w.cursor.started and not w.inbox]
+        for worker in fresh:
+            self.post(lead, worker.name, f"Message from {lead}:\n{body}" if body else text("events/lead_silent"))
 
     def left(self, worker):
         job = worker.job
         with self.booking:
             self.book["workers"].pop(worker.name, None)
             self.workers.pop(worker.name, None)
-            self.book["queued"] = [q for q in self.book["queued"]
-                                   if self.ticket(q["ticket"])["status"] not in ("ready", *CLOSED)]
-            ask = next((q for q in self.book["queued"] if q["lead"] == job["lead"]), None)
-            if ask:
-                self.book["queued"].remove(ask)
             self.keep()
-        if ask:
-            self.hire(job["lead"], ask)
-            self.post("harness", job["lead"], text("worker_dequeued", **ask))
         self.append("workers.jsonl", {"at": time.time(), "name": worker.name, **job, "turns": worker.cursor.turn,
                                       "report": worker.report})
         if worker.dismissed:
-            return tiers.log(f"{worker.name} ended, its ticket was handed in")
-        if worker.report is None:
-            body = text("worker_spent", **job, turns=worker.cursor.turn)
+            tiers.log(f"{worker.name} ended, its ticket was handed in")
+        elif worker.report is None:
+            self.post(worker.name, job["lead"], text("events/worker_spent", **job, turns=worker.cursor.turn))
         else:
-            body = text("worker_report", **job, report=worker.report)
-        self.post(worker.name, job["lead"], body)
+            self.move(job["lead"], job["id"], "ready", worker.report, worker=worker.name)
+            self.post(worker.name, job["lead"], text("events/worker_report", **job, report=worker.report))
+        self.drain()
 
-    def meet(self, about):
+    def meet(self, about, premise=None):
+        asked = [lead for lead in LEADS if not premise or lead != "creative"]
         with self.booking:
             if self.book["meeting"]:
                 return "A meeting is already open."
-            self.book["meeting"] = {"about": about, "answers": {}, "mail": [], "at": time.time()}
+            if self.turning() and not premise:
+                return text("events/milestone_closing")
+            self.book["meeting"] = {"about": about, "asked": asked, "premise": premise, "answers": {},
+                                    "mail": self.book["early"] if premise else [], "at": time.time()}
             self.keep()
         self.append("meetings.jsonl", {"at": time.time(), "about": about})
-        for lead in LEADS:
-            self.post(DIRECTOR, lead, text("meeting", about=about))
+        for lead in asked:
+            if premise:
+                self.post("harness", lead, text("task/premise_review", premise=premise))
+            else:
+                self.post(DIRECTOR, lead, text("events/meeting", about=about))
         return None
+
+    def premise(self):
+        stage = self.book["premise"]
+        if stage == "settled" or stage == "writing" and not self.seats["creative"].resting():
+            return False
+        path = game_dir(self.run_dir) / "design" / "creative" / "premise.md"
+        written = path.read_text(encoding="utf-8").strip() if path.exists() else ""
+        if written:
+            self.meet("the premise", premise=written)
+        else:
+            self.post("harness", "creative", text("task/premise" if stage == "wanted" else "events/premise_missing"))
+        with self.booking:
+            self.book["premise"] = "settled" if written else "writing"
+            self.keep()
+        return True
+
+    def owed(self, lead):
+        meeting = self.book["meeting"]
+        return bool(meeting) and lead in meeting["asked"] and lead not in meeting["answers"]
 
     def proposed(self, lead, body):
         with self.booking:
             meeting = self.book["meeting"]
-            if not meeting or lead in meeting["answers"]:
+            if not meeting or lead in meeting["answers"] or lead not in meeting["asked"]:
                 self.append("proposals.jsonl", {"at": time.time(), "lead": lead, "text": body})
-                self.post(lead, DIRECTOR, text("proposal", lead=lead, text=body))
+                self.post(lead, DIRECTOR, text("events/proposal", lead=lead, text=body))
                 return "The director has your proposal."
             meeting["answers"][lead] = body
             self.keep()
-            if len(meeting["answers"]) == len(LEADS):
+            if len(meeting["answers"]) == len(meeting["asked"]):
                 self.adjourn()
         return "Your answer is in the meeting."
 
@@ -702,11 +921,17 @@ class Team:
         with self.booking:
             meeting, self.book["meeting"] = self.book["meeting"], None
             self.keep()
-        answers = "\n\n".join(f"{lead}:\n{meeting['answers'].get(lead, '(no answer)')}" for lead in LEADS)
+        answers = "\n\n".join(f"{lead}:\n{meeting['answers'].get(lead, '(no answer)')}" for lead in meeting["asked"])
         self.append("meetings.jsonl", {"at": time.time(), "about": meeting["about"], "answers": meeting["answers"]})
+        if meeting["premise"]:
+            with self.booking:
+                self.book["review"] = {"premise": meeting["premise"], "answers": answers}
+                self.keep()
+            return self.post("harness", DIRECTOR, "\n\n".join(meeting["mail"]))
+        told = text("events/meeting_answers", answers=answers)
         for lead in LEADS:
-            self.post("harness", lead, text("meeting_answers", answers=answers))
-        self.post("harness", DIRECTOR, "\n\n".join([text("meeting_answers", answers=answers), *meeting["mail"]]))
+            self.post("harness", lead, told)
+        self.post("harness", DIRECTOR, "\n\n".join([told, *meeting["mail"]]))
 
     def record(self, name, turn, usage, told, added):
         self.append(f"turns/{name}.jsonl", {"at": time.time(), "turn": turn, "usage": usage, "told": told, "added": added})
@@ -739,7 +964,7 @@ class Team:
             if agent.rendering and not live & set(agent.rendering):
                 lines = "\n".join(self.piece(i, entries.get(i)) for i in agent.rendering)
                 agent.rendering = []
-                self.post("harness", agent.name, text("art_landed", lines=lines))
+                self.post("harness", agent.name, text("events/art_landed", lines=lines))
         return bool(live)
 
     def held(self, name):
@@ -747,14 +972,17 @@ class Team:
             tickets = self.book["tickets"]
             if name == DIRECTOR:
                 rows = [t for t in tickets if t["status"] == "ready"]
-            elif self.busy(name):
-                rows = []
             else:
-                rows = [t for t in tickets if t["lead"] == name and t["status"] in ("given", "working", "rejected")]
+                taken = {job["id"] for job in self.book["workers"].values()} | {q["ticket"] for q in self.book["queued"]}
+                rows = [t for t in tickets if t["lead"] == name and t["status"] in ("given", "working", "rejected")
+                        and t["id"] not in taken]
         return "\n".join(f"{t['id']} [{t['status']}] {t['title']}" for t in rows)
 
     def tick(self):
         rendering = self.art()
+        self.drain()
+        if self.closing():
+            return True
         with self.booking:
             meeting, working = self.book["meeting"], bool(self.book["workers"])
             if meeting and time.time() - meeting["at"] > MEETING:
@@ -764,11 +992,11 @@ class Team:
             lines = seat.resting() and self.held(seat.name)
             if lines and lines != seat.reminded:
                 seat.reminded = lines
-                self.post("harness", seat.name, text("still_yours", lines=lines))
+                self.post("harness", seat.name, text("events/still_yours", lines=lines))
         if meeting or working or rendering:
             return True
         if all(seat.waiting and not seat.inbox for seat in self.seats.values()):
-            self.post("harness", DIRECTOR, text("all_waiting"))
+            self.post("harness", DIRECTOR, text("events/all_waiting"))
             return True
         return False
 
@@ -782,6 +1010,7 @@ class Team:
             self.start(agent)
         try:
             while not self.stop.wait(TICK):
+                self.premise()
                 watch()
         finally:
             self.halt()
@@ -793,14 +1022,22 @@ class Team:
 
 def start(out):
     ask = (out / "ask.txt").read_text(encoding="utf-8").strip()
-    run = create_run(tiers.store.list_users()[0].id, private=True)
+    chosen = json.loads((out / "config.json").read_text(encoding="utf-8")) if (out / "config.json").exists() else {}
+    entry = chosen.get("entry") or llm_models.seat("build", True)
+    run = create_run(tiers.store.list_users()[0].id, private=llm_models.ours(llm_models.entry(entry)))
     tiers.games.charge_game(run, 0, GRANT)
     open_ask(run, ask)
     build = tiers.games.create_build(run, kind="build")
     tiers.games.build_started(build)
     tiers.games.move(run, "running", "building")
     seed_vendor(RunState(run).run_dir)
-    (out / "run.json").write_text(json.dumps({"run": run, "build": build, "elapsed": 0}), encoding="utf-8")
+    for name in UNSEEDED:
+        (game_dir(RunState(run).run_dir) / name).unlink(missing_ok=True)
+    shutil.copytree(GUIDES, game_dir(RunState(run).run_dir) / "docs" / "guides")
+    meta = {"run": run, "build": build, "elapsed": 0, "entry": entry, "usd": 0,
+            "n_ctx": chosen.get("n_ctx") or build_steps._n_ctx(entry), "usd_cap": chosen.get("usd_cap"),
+            "reasoning": chosen.get("reasoning")}
+    (out / "run.json").write_text(json.dumps(meta), encoding="utf-8")
     tiers.log(f"run {run}: {ask}")
     resume(out)
 
@@ -808,10 +1045,23 @@ def start(out):
 def resume(out):
     meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
     state = RunState(meta["run"])
-    entry = llm_models.seat("build", True)
-    conn = LLMConnector.for_entry(entry, job_timeout_seconds=JOB_TIMEOUT)
-    team = Team(out, state, meta["build"], ctx=build_steps._n_ctx(entry),
-                ask=lambda name, messages, schemas, cap: conn.generate_with_tools(messages, schemas, max_tokens=cap))
+    conn = LLMConnector.for_entry(meta["entry"], n_ctx=meta["n_ctx"], job_timeout_seconds=JOB_TIMEOUT)
+    prices = (llm_models.entry(meta["entry"]).get("api") or {}).get("usd_per_mtok")
+    billing = threading.Lock()
+
+    def ask(name, messages, schemas, cap):
+        effort = {"reasoning": meta["reasoning"]} if meta.get("reasoning") else {}
+        result = conn.generate_with_tools(messages, schemas, max_tokens=cap, **effort)
+        usage = result.get("usage") or {}
+        if prices and usage:
+            cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0)
+            with billing:
+                meta["usd"] += ((usage.get("prompt_tokens", 0) - cached) * prices["input"]
+                                + cached * prices["cached_input"]
+                                + usage.get("completion_tokens", 0) * prices["output"]) / 1e6
+        return result
+
+    team = Team(out, state, meta["build"], ctx=meta["n_ctx"], ask=ask)
     team.elapsed = meta["elapsed"]
     services = tiers.Services(out)
     services.ensure()
@@ -824,6 +1074,8 @@ def resume(out):
         team.elapsed = meta["elapsed"]
         if meta["elapsed"] >= BUDGET:
             return team.end("budget", f"stopped where it stood after {BUDGET // 3600} hours")
+        if meta["usd_cap"] and meta["usd"] >= meta["usd_cap"]:
+            return team.end("budget", f"stopped where it stood at ${meta['usd']:.2f} spent")
         services.ensure()
         if not team.tick() and now - max(tiers.last_activity(team.run), clock["since"]) > tiers.STALL:
             tiers.log("no job for a while with someone mid-turn, restarting the GPU runner")
@@ -850,7 +1102,8 @@ def resume(out):
     stage_for_play(team.run_dir, team.run)
     kept = OUTPUT / "studio" / out.name
     shutil.copytree(game_dir(team.run_dir), kept, dirs_exist_ok=True)
-    outcome = {"run": team.run, **team.ended, "hours": round(meta["elapsed"] / 3600, 2), "turns": turns,
+    outcome = {"run": team.run, **team.ended, "hours": round(meta["elapsed"] / 3600, 2),
+               "usd": round(meta["usd"], 2), "turns": turns,
                "tickets": len(team.book["tickets"]), "workers": team.book["hired"], "kept": str(kept)}
     (out / "outcome.json").write_text(json.dumps(outcome, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     tiers.log(f"done: {json.dumps(outcome, ensure_ascii=False)}")

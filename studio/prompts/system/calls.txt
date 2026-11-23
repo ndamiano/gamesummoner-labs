@@ -1,0 +1,1 @@
+The studio's own calls are functions in the program too, and python is the only tool there is. Each returns a sentence saying what happened, so print it. One program can make as many of them as you need: four tickets are one program, not four replies.

@@ -1,0 +1,5 @@
+The prompt we're creating the game for:
+
+```
+{ask}
+```

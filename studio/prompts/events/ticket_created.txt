@@ -1,0 +1,7 @@
+The director created ticket {id} for {lead}: {title}
+
+{what}
+
+Finished when: {done}
+
+If this breaks something you own, or cannot be done as written, tell the director why.

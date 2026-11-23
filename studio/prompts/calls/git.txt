@@ -1,0 +1,4 @@
+git(args)
+    Run git in the game folder. The folder is a git repository and every file in it is tracked.
+    args is the command line after the word git, for example git("log --oneline -10") or
+    git('commit -am "T20 space v3 landed"').

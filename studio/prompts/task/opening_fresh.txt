@@ -1,0 +1,21 @@
+The prompt we're creating the game for:
+
+```
+{ask}
+```
+
+{closed} of the plan's milestones are closed, and the game as it stands is in the project. You are starting milestone {next} fresh: what was read and said before is set aside, and the files hold everything. The definition of done is design/director/done.md and the milestones are design/director/plan.md.
+
+What the director wrote on closing the last milestone:
+
+```
+{note}
+```
+
+Your notes, design/{seat}/notes.md:
+
+```
+{notes}
+```
+
+{map}

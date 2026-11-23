@@ -1,0 +1,7 @@
+[Earlier turns were trimmed. Your ticket:]
+
+Ticket {id}: {title}
+
+{what}
+
+Finished when: {done}{back}

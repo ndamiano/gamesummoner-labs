@@ -1,0 +1,3 @@
+The worker on ticket {id} ({title}) has finished. Its report has gone to the director, who checks it; you do not need to:
+
+{report}

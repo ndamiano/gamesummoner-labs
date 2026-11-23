@@ -1,0 +1,30 @@
+The game has no sound at all.
+One of the things in the game needs an animation for when it is defeated or used up.
+The game has no title screen and no main menu.
+A player says they ran out of new things to see after ten minutes.
+The second level or stage is much too hard.
+The game needs a new kind of thing for the player to get or use, different from the ones it already has.
+The numbers of the game: how strong each thing is and what each costs.
+A picture was made but it came out cropped.
+A picture was made and sits in assets/ but never appears in the game.
+The page is blank: the game does not load.
+A new player does not understand what to do first.
+What the button that opens the upgrades looks like.
+Where the button that opens the upgrades sits and how big it is.
+The layout of a new level or zone.
+The game should keep the player's progress between visits.
+The game slows down when many things are on the screen.
+Text drawn over the play space is hard to read.
+Background music.
+Deciding that the game is finished.
+Deciding what goes into the next milestone.
+A short story introduction before play starts.
+The icon for the game's currency, shown at the top of the screen.
+A pause screen with a volume setting.
+The game on the screen no longer matches the premise.
+Two leads disagree on the file format the level data is written in.
+What the player sees when they win or lose.
+Which keys and clicks do what.
+The order in which new things are introduced to the player over the whole game.
+Committing finished work to git.
+A ticket asks for something that cannot be done in a browser.

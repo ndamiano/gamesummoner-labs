@@ -1,0 +1,2 @@
+tickets()
+    List the tickets and where each stands.

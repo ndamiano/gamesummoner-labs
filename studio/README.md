@@ -495,6 +495,910 @@ level tomorrow morning". Nothing was sent to the director about scope.
   Moon Sweepers (the one paying customer's game) as much as cats. Cats stays the ask because the
   baselines are on it; he is worried about overfitting to tower defense and open to a pivot.
 
+### 2026-11-17, the seats grilled on the rewritten prompts, no run
+
+Nick rewrote `studio.txt`, the director and the creative lead by hand today; Claude put the director,
+engineering and ux prompts in the same five sections (who, goal, own, do not own, how you work), and
+the prompts now sit in `prompts/system/`, `prompts/task/` and `prompts/events/`. `create_ticket` now
+announces each ticket to the two leads who do not own it (`prompts/events/ticket_created.txt`).
+
+Asked by Nick to check the seats agree before a run: `grill/`, one call a question on each seat's
+real system prompt. 30 situations and two draft ticket lists. Full read in `grill/README.md`.
+
+- Who builds is agreed. Who decides splits on six: the order things are introduced (three owners),
+  win and lose screens, a button's look, an icon, a story screen, and who commits.
+- The leads caught every ownership mistake in the director's draft tickets, and asked for more
+  content than the director planned.
+- The director still reaches for "minimal" and "smallest", and tests done by the first minute.
+- Creative and engineering believe `blind_test` and `look_test` do not exist.
+
+### 2026-11-17, correction: upgrades were reachable in `cats`
+
+The 12:35 entry says "Clicking a placed cat shows nothing (T31 open), so upgrades are not reachable
+in play." That was read off an open ticket, not off the game. Nick, who played it: a cat "can go up
+to level 3", and the later cats unlock over time. What was missing was the game saying so: no mark
+on a newly unlocked cat, and its messages lost in the clutter. The Outcome and the
+`docs/experiments.md` row are corrected.
+
+### 2026-11-17, the premise is a forced first step, `lead.txt` deleted, no run
+
+- `prompts/system/lead.txt` is gone. Everything in it a lead could not learn elsewhere was about
+  workers (what a brief holds, one worker at a time), and workers are due to change.
+- The run no longer opens with the director calling a meeting. A meeting is a blind poll, so
+  engineering and ux were answering "what would this premise take" before any premise existed. Now
+  the harness runs three steps before the director's first turn: creative is given
+  `task/premise.txt` and writes `design/creative/premise.md`; when it stops with the file written,
+  engineering and ux are each given the premise (`task/premise_review.txt`) and answer with
+  `propose`; the director's first message is the ask, its task, the premise and both answers. If
+  creative stops with no file it is told so (`events/premise_missing.txt`). The review closes on the
+  meeting timer like any meeting.
+- `opening_director.txt` lost its "call a meeting to settle the game" paragraph. `opening_lead.txt`
+  is the ask alone. The four new prompt files are drafts.
+
+### 2026-11-17, premise trials (`planetoids`, `cats-premise`), answers to the director only, `cats-done` through done.md
+
+Changes since the entry above, all in `studio.py` and `prompts/`:
+
+- Director mail is held until the premise is settled, not only while a meeting is open. In `planetoids` the creative lead's `send_message` woke the director before the review.
+- The review answers go to the director only, inside `task/opening_director.txt` (`{premise}`, `{answers}`). `events/premise_answers.txt` deleted. The leads are not sent each other's answers.
+- `task/premise.txt` (Nick's) ends with "respond with a simple done, and no tool call". Without it, `planetoids` creative went on to notes, git, style.md and generate_media after the premise (stopped by hand at turn 14). With it, `cats-premise` creative stopped at turn 9.
+- Tests assert content, not prompt wording (Nick: no wording-pinned tests, least of all in a lab).
+
+`cats-premise` (run `7e8ca4630366`, stopped after the review was called): premise "Cat & Crate", 8.7 KB: 12 days, 10 tower roles at 3 tiers, about 12 enemies and 4 bosses, perks, endless mode. The original `cats` premise (run `6a4b385c7a09`) promised 1 map, 5 cats, 4 pests, 12 waves and a "what this game must never become" list, and the studio built exactly that. Depth was never asked for before.
+
+`cats-done` (run `1351368c3b33`, same ask, from the bare prompt, stopped by a watcher once done.md and plan.md existed; 28 turns, about 2.5 minutes of wall clock):
+
+| Seat | Turns | What it did |
+|---|---|---|
+| creative | 12 | read docs, premise "Dockside Nine" 13.3 KB (first write failed on quoting, rewritten in three parts), 4 turns on git (`add && commit` in one call again), a message to the director (held), "done" |
+| engineering | 5 | read lib and docs, proposed the JSON (21 toMake, 12 undecided, 6 notPossible), wrote notes.md, slept |
+| ux | 5 | same shape (36 toMake, 11 undecided, 5 notPossible), wrote notes.md, slept |
+| director | 6 | one 31 KB first message (ask, premise, both answers, creative's held message, clock), read files, done.md 8.9 KB (first write failed on quoting), plan.md 6.0 KB |
+
+What flowed: the order held, nobody woke early, the leads answered in the asked JSON shape, the director got everything in one message and wrote both files without asking for a premise change.
+
+What did not:
+
+1. The premise's depth went into done.md as a stretch section. The 24 checkable lines are mechanics, UX and feel, and name content only as "the shipped roster". 12 days, 9 cats at 3 forms, 8 thieves and 3 bosses appear in section 3, "kept only while the milestones above hold". plan.md does put the full roster in M3, the shipping target, so the two files disagree on what must land.
+2. Generated art is M4, after the shipping target, called "additive polish". M1 to M3 are placeholder shapes.
+3. Scope fear from every seat. Creative offered a 3 day, 4 cat slice unasked; engineering and ux each proposed a 3 to 4 day slice and each put "cannot finish in 48 hours" art in notPossible. The director wrote a cut line.
+4. 2D versus 3D took attention from all four seats: the top undecided item for both leads, a paragraph of creative's message, ruling 1 in plan.md. The source is `docs/compose_world.md` and `world.js` in the project.
+5. The director answered the leads' undecided items as nine rulings inside plan.md and had told no lead by the stop. Both leads ended their turn saying they were waiting on the director's call.
+6. Both leads wrote a notes.md after proposing, unasked.
+
+No harness fault. No prompt changed on the back of this; the findings are Nick's to act on.
+
+### 2026-11-17, `cats-done2`: the same trial on Nick's rewritten `director.txt`
+
+Run `b2037f78bc6f`, same ask, stopped by the same watcher at plan.md. 22 turns, 135 s. `director.txt` is now goal / own / do not own / how you work, with two new statements: a functional game ships no matter what, and the blind and look test viewer cannot see motion, hear sound or interact.
+
+- Premise "Seaward & Whisker", 10.2 KB, in 5 creative turns (one write, one git call, "done").
+- done.md puts the content under "The shape of it (this is the target, not the stretch)": 4 halls, 8 cats at 3 tiers with a branch at tier 3, 8 pests, 4 bosses, perks, difficulty, endless. Stretch is only what goes beyond that. Finding 1 of the entry above did not recur.
+- plan.md is M0 to M5 and every milestone from M2 on is a hall of content. Art is still the last milestone (M5, "never later than hour 36"); M0 is placeholder art.
+- The functional statement shows: a cut order ending in a named floor, and a "non-negotiable quality floor at every gate".
+- The test statement shows in part: line 21 hedges ("blind_test playthrough ... where allowed, or a scripted auto-play"), and sound is judged by the creative lead, who cannot hear either. Every milestone gate still carries a blind_test or look_test, and "a milestone that fails its gate does not close".
+- 2D versus 3D again read and ruled on by every seat.
+
+One sample each; the premise differs, so the done.md difference is not attributable to the prompt change alone.
+
+### 2026-11-17, compose_world out of the studio, the git tool takes `a && b`
+
+- `compose_world` is no longer a call any seat has (`OWNED_CALLS`), and a new run's game folder is seeded without `world.js` and `docs/compose_world.md`. Nick: basics first, compose_world is untested on the current pipeline. In both done.md trials every seat spent turns on 2D versus 3D because those two files were in the folder. `acting.txt` lost its two mentions (my edit, Nick's to reword). `lib/lights.js` still names compose_world in its header; it is the product's file and was left.
+- The `git` tool runs `add -A && git commit -m ...` as two commands in order, stopping at the first that fails. Seats sent that form in every trial and lost a turn or more each time.
+
+### 2026-11-17, `cats-done3`: compose_world gone; leads build before any ticket; the python claim in `acting.txt`
+
+Run `c5023beb6c99`, same ask, stopped at plan.md. 21 turns, 151 s.
+
+- With `world.js` and `docs/compose_world.md` out of the folder, neither lead's answer mentions 2D or 3D, and the director made no ruling on it. Creative took 3 turns (list, write, "done").
+- done.md names a ship floor (Acts I and II: 14 waves, 6 cats, 5 thieves, 2 bosses), a target (3 acts, 20 waves, 9 cats, 8 thieves, 3 bosses, permits, endless) and a stretch. plan.md is M1 to M5 with hour targets, M3 the ship floor, M4 the target.
+- New fault: after proposing, both leads went on working with no ticket. Engineering wrote notes.md, then index.html, main.js and src/ (turns 5 to 7). Ux wrote notes.md, title.md, controls.md and hud.md (turns 3 to 7). Nothing tells a lead to stop after its answer; `premise.txt` tells creative to, and creative did.
+- Nick, reading `acting.txt`: "You have the full base python to run" is not true. The sandbox allows 27 modules and refuses a set of builtins. Counted over every studio and dev-team turn file: 152 refused programs in 8,184 tool results. subprocess 31, exec() 25, time 22, sys 15, `__import__` 10, `__name__` 10, struct 6. Each is a lost turn.
+
+### 2026-11-17: `cats-done4` and `cats-done5`: the stop line in `premise_review.txt`, a plain-text answer counts
+
+Nick added a last line to `task/premise_review.txt`: once you've proposed, stop working and reply
+with `done` and nothing else.
+
+`cats-done4` (run `dcd8124d8282`) stalled and was stopped by hand at about ten minutes. Engineering
+read, proposed and replied `done` in four turns, with no notes and no code, so the line does what it
+was written for. UX wrote its JSON answer as its reply text with no `propose` call and went to
+sleep; the review waits for both answers, so nothing moved. `premise_review.txt` says "Propose a
+JSON string" and never names the tool. Creative's `add design/ && git commit` ran as two commands,
+the first use of the `&&` fix in a live run.
+
+Harness change: when a lead that owes a meeting an answer replies with text and no tool call, the
+text is filed as its answer (`Team.owed`, used in `Agent.turn`). No prompt was changed.
+
+`cats-done5` (run `dd461752d53e`), same ask, reached `done.md` and `plan.md` in 150 s and 25 turns.
+Both reviewing leads called `propose` and replied `done`, so the new path was not exercised.
+Neither wrote code before a ticket. The director called one meeting (renderer and the smallest
+playable slice) and wrote both files after the answers. During that meeting creative wrote a
+5 KB `style.md` unasked. `done.md` points at `design/director/contracts.md`, which is milestone 0
+of the plan and does not exist yet.
+
+### 2026-11-17: worker kinds replaced by guideline files
+
+Nick's call. The four kind prompts moved unchanged from `prompts/system/worker_<kind>.txt` to
+`prompts/guides/{art,code,screens,space}.md`; `start` copies them into the game folder as
+`docs/guides/`. A worker's system prompt is now `system/worker` + `system/acting`, and `worker.txt`
+has one new paragraph (a draft for Nick to reword) naming the four files and telling the worker to
+read the one that fits its ticket. `start_worker` takes `ticket` and `brief` only; a worker's tools
+are its lead's set (`WORKER_CALLS`): creative `finish, view_image, git`, engineering `finish, git`,
+ux `finish, screenshot, git`. Leads are not told the guides exist.
+
+Tests: the kind steps and the wrong-kind refusal are gone, and five assertions that pinned the
+wording of `meeting.txt`, `meeting_answers.txt` and `look_question.txt` (all reworded by Nick) now
+check the content carried and not the sentence around it. 4 pass. Not yet run live.
+
+### 2026-11-18: `planetoids-full` killed at 11.1 h: checks never touched the input path
+
+Run `ef584b5fa64a`, ask: "A creature collector where the creatures are planetoids and you are a
+sentient star that keeps their planetoids in orbit around itself". Started 04:50 on the rewritten
+prompts and the guideline files, paused at 15:58 at Nick's ask and killed after he played it: a
+star collecting planets, nothing else about it legible, and the tether drops for good if the mouse
+is let go. No harness fault in the whole run; the guard never fired.
+
+What it did: M0 closed at 0.5 h and M1 ("the smallest game that plays start to end") at 2.9 h with
+"all 18 checks green"; M2 and M3 were open. About 4,600 turns, 47 tickets accepted, 16 in hand,
+about 3,400 lines of game code, 23 blind tests. 40 tickets were accepted in the first 5.4 h and 7 in
+the next 4.
+
+Why the plan read green on a game that does not make sense:
+
+- Of 872 `play` calls, 515 drove the game through `window.__game` (`addWorld`, `tick`,
+  `setCondition`) and 1 sent a mouse or key event. The checks prove the simulation, not that a hand
+  can play it.
+- The blind question was "What can the player do on this page?", and the cold viewer answered each
+  time by reading the controls legend back.
+- The depth went into rules specified in `design/` and checked by script (resonance, warmth,
+  husks, harmony), not onto the screen.
+
+Workers: the leads did every ticket themselves for 7.9 h (`studio.txt` lets a lead do small work).
+One worker ran, `engineering-T43-1`: it read `docs/guides/code.md` on its second turn, wrote
+`src/resonance.js` by turn 50, and spent its other 100 turns testing; it hit the 150 turn cap
+unfinished with its context trimmed 7 times. Engineering held 14 of 16 open tickets while the
+other three seats took equal GPU turns.
+
+Tool time, measured on `cats` the day before: 5.4 h of tool execution summed over the seats against
+15.2 h of model time on a 16.6 h clock, and the GPU ran one request at a time almost without a gap,
+so tools overlap other seats' model calls and cost little wall clock. Basalt with `--parallel 2`
+gave 213 to 219 tok/s for two requests against 213 for one slot, and 182 alone: not worth it.
+
+Changed for the next run: `events/blind_question.txt` is now Nick's four questions (what can you
+tell me about this game, what is on the screen, what do you think you can do, what would you do
+next). The next ask will be a less obscure premise.
+
+### 2026-11-18: correction to the `planetoids-full` entry, and the refusal counts
+
+Nick, who played it: the inputs all worked, and the tether could be used again after a wait
+(probably a cooldown), so it was not lost for good. The counts stand (515 of 872 `play` calls went
+through `window.__game`, 1 sent an input event), but they are not why the game does not make
+sense, and checks through the input path are not being added. What stands is the blind question
+and the depth that never reached the screen.
+
+Refused python programs, per python program, old `acting.txt` (`cats`) against the one that lists
+the importable modules (`planetoids-full`), one run each: refused imports 85 of 4,886 (1.74%)
+against 47 of 3,993 (1.18%), with `time` 18 to 5, `sys` 15 to 5 and `subprocess` 26 to 27; refused
+calls and dunder names 49 against 31; all refusals 2.95% against 2.35%. Runtime tracebacks 5.1% in
+both.
+
+`studio.txt` now tells leads to spawn workers for a ticket unless the change takes fewer than 5
+turns (Nick's line).
+
+### 2026-11-18: why three seats never idled in `planetoids-full`, and the director line
+
+Turns: director 1,184, creative 1,143, ux 1,207, engineering 1,091. Replies without a tool call
+(the only way a seat sleeps): 2, 5, 5 and 3. The director cut 75 tickets, 24 to creative, 18 to ux
+and 33 to engineering, and between accepts wrote and ran its own checks (306 `play` programs, 142
+that wrote files). Creative and ux ran about three read-only programs per writing one. So about
+three quarters of the GPU went to seats that were not building.
+
+`director.txt` now says to wait for the team's work to finish before assigning new work (Nick's
+line).
+
+### 2026-11-19: `dragon-rpg` started, left to run overnight
+
+Run `bd554b5a2ff7`, ask: "A top down heros journey rpg with multiple arcs where the player has to
+save his town from a dragon." Started 01:31 with the four question blind test, the spawn-workers
+line in `studio.txt` and the wait line in `director.txt`. The studio named it Ashvale Ascending.
+
+At 0.59 h: 11 tickets, 4 accepted (3 creative, 1 ux), engineering holding 6 with one in hand and 5
+held behind it; 1,800 lines of code, 18 art files, 2 blind tests. Leads slept while waiting
+(creative 3, ux 3 times) and the director once. No worker hired: engineering quoted the line at
+turn 9 and ux planned "via workers" at turn 7, and each then did its ticket itself.
+
+For the morning:
+
+- Workers. The line is policy in the system prompt and the ticket message that starts the work
+  says nothing of workers. A candidate is to say it in the ticket event. Nick: workers are nice
+  for the contexts they save, not needed.
+- Whether the director waits or fills the time with its own checks: count its replies without a
+  tool call and its `play` programs.
+- T7's done line is again "a play() script proves, with numbers printed".
+- `unparseable tool args: 'done'` is logged when a seat replies `done`; harmless.
+
+### 2026-11-19: `dragon-rpg` paused at 9.6 h; `dragon-rpg-ds`, the same ask on DeepSeek V4.1 Flash
+
+`dragon-rpg` (local Flash-Next, run `bd554b5a2ff7`) was paused by Nick at 9.6 h and is resumable:
+41 tickets with 17 accepted, 6,600 lines, 117 art files, M1 closed at 6 h, 4 workers hired, the
+director slept 11 times. Nick: the current build is not playable. Creative's 756 turns were
+assigned work, 44% of them read-only programs, and the story text stood at 1,121 words. Its token
+use priced at DeepSeek's peak rates would be about $19 (46.6M missed input, 253.1M cached, 2.8M
+output; 84% cache hits).
+
+Harness: a label's `config.json` may name the llm entry, its `n_ctx` and a `usd_cap`; spend is
+counted per call from the entry's prices in settings (DeepSeek's peak rates) and the run ends at
+the cap.
+
+`dragon-rpg-ds` (run `5a784dae71e9`): entry `deepseek-4.1`, `n_ctx` 1,000,000, same ask, started
+12:53. Stopped by the cap at $3.00 and 1.49 h (1,060 turns, 28 tickets, M1 closed at about 1 h; copy
+kept at `~/output/studio/dragon-rpg-ds-usd3`), resumed 20 seconds later with the cap at $6 and the
+cache intact, and the director called `end_run` at 2.29 h and $4.88: 1,570 turns, 41 tickets, 1
+worker, 5,161 lines, 71 art files with 52 wired in, 29 blind tests. Its summary claims a town,
+three regions, a dragon in three phases, two endings, with one region cut and the hub shop unbuilt.
+No trim happened; cache hits ran at 99%, and the largest context was engineering's at about 460K.
+At $3 the game drew nothing generated: the director's plan held art back as placeholder shapes
+until a late milestone. Nick on the build at about $2.50: "plays better than the local one by far".
+
+### 2026-11-19: `dragon-rpg-ds` art repaired by hand, and why the run ended at 2.3 h
+
+Nick, on playing it: "The biggest issue with this is tiles look like absolute butt" and "The art
+style clash is pretty noticeable". No game code was changed; only files in `assets/` were replaced.
+
+- Tiles (11): the creative's tile prompts carried the sprite style line and "no leaves, no stones"
+  in the positive prompt, and DreamShaperXL drew leaves and outlined blobs; quilting then chopped
+  them. Re-rendered on the same graph with the material clause only and the negations in the
+  negative prompt, then packed by hand for what `art.js` does to a tile (centre third to 32 px,
+  flipped at random). Five materials reworded. Scripts and sheets in `dragon-rpg-ds/tiles/`.
+- Sprites (37 files): all padded to the box the game draws them in, because the game stretches every
+  image to a fixed width and height. Nine re-rendered on the same Qwen graph with one framing line
+  and a tall canvas for tall props; three prompts reworded (a fisher that came out a fish-man, coins
+  that came out a book, then barrels).
+- What images cannot fix: houses are code-drawn rectangles, several blocks are placeholders that
+  never had art asked for, and the poker pickup points at the anvil image.
+- Did anyone look: art was wired about 11 minutes before the end. T36 was accepted on
+  `art()` = 52/52 loaded, which counts images that were asked for, not things drawn without one. The
+  director's last blind test saw "dark rectangles (houses) that look like holes" and it wrote
+  "Given time, I'll accept".
+- Why it ended: the director decided its context, not the clock, was the deadline. Turn 379: "Time
+  2.0h of 48 ... tokens/context are my constraint. I'll aim to finish within ~15-20 more turns."
+  From turn 374 every turn plans the wrap-up. Nothing in the harness told it so. The nearest prompt
+  wording is `acting.txt`, "As we are token limited ... If something is unimportant for your current
+  task, leave it undone.", with the two compaction lines beside it.
+- Verdict: the game is good and the ending is a prompt failure, not an idea failure. Nick replaced
+  the `acting.txt` paragraph with "Tokens are expensive, so try to limit yourself to what you
+  explicitly need." Untested until the next run.
+
+The unattended version of the art repair is its own lab, `labs/art-service`.
+
+### 2026-11-20: where the $4.88 went, and the harness changes for the next run
+
+Split from `dragon-rpg-ds/turns/` at peak prices. 1,720 turns, 230K tokens of context a turn on
+average, 622K at engineering's peak, never compacted.
+
+| Bucket | Tokens | Cost |
+|---|---|---|
+| Cached context re-read | 393M | $2.36 |
+| Output | 1.24M | $1.49 |
+| Uncached input | 3.16M | $0.95 |
+
+- 385 turns ($1.01) were a single `git`, `accept`, `deliver`, `create_ticket` or `send_message`,
+  each its own reply because those were tools of their own and a reply is one tool call.
+- 165 turns ($0.33) were a seat replying with no call so that it would be left alone.
+- 2.57M of the 3.16M uncached tokens ($0.77) were old context read again. All 72 such turns come
+  directly after a turn that added a picture, none after an idle gap: only the last two pictures
+  were sent, so each new one changed an old message and broke the cache from there.
+- Engineering spent $1.90 doing its tickets itself in one context. The whole run started one worker.
+
+Nick: "why aren't these python tools to begin with? The *whole* point of switching to python tools
+in the first place was that it allows for batching", and on workers, "instead of telling the lead to
+spawn a worker, why don't we spawn it, and automatically send a message to the lead". Changed, for
+the next run:
+
+- `send_message`, `tickets`, `git`, `create_ticket`, `accept`, `reject`, `propose` and `deliver` are
+  functions inside the program, so one reply can make many. Only the calls that show a picture or
+  stop the seat are tools of their own. The product runner now exposes any function its caller adds
+  (`src/maestro/codegen/pyexec`, with a test).
+- `wait()` in a program ends the seat's turns without a reply spent on saying so.
+- A ticket given to a lead is picked up by a worker at once, one per lead at a time. The worker
+  writes to the lead, "Hey, I picked up ticket {id} ({title}), what do I need to know for it?", and
+  starts on the answer: a message, the lead's reply in words, or nothing if the lead stops without
+  one. A ticket the director sends back gets a fresh worker that is told why. `start_worker` is gone.
+- A picture is sent for three turns after it is taken and then dropped, so what is re-read is three
+  turns and not everything since the picture before.
+
+New wording, all drafts of mine for Nick: `prompts/system/calls_*.txt`, `events/worker_asks.txt`
+(his sentence), `lead_silent.txt`, `sent_back.txt`, `waiting.txt`, `task/opening_worker.txt`,
+`events/recall_worker.txt`, and two sentences of `system/studio.txt`. The harness as it ran
+`dragon-rpg-ds` is kept in `harness-2026-11-19.tgz`; the paused `dragon-rpg` cannot be resumed on
+the new one. Nothing here is measured yet.
+
+### 2026-11-20: python is the only tool
+
+Nick, of the calls still left as tools of their own: "Why are screenshot, view image, the tests,
+meeting etc their own tools? What difference does returning an image make?" None that holds. Every
+call is now a function in the program and `tools.json` holds python alone. A picture a call took is
+shown when the program ends, so one program can take several. `blind_test` and `look_test` are asked
+when the program ends, outside the lock, because their answer is a model call that would eat the
+program's 120 seconds. `meeting` returns at once and the answers arrive as a message. Each call's
+description is its own file, `prompts/calls/<call>.txt` (the wording of the old schemas, with a line
+on when the picture or answer arrives; drafts where changed).
+
+Pictures in `dragon-rpg-ds`, asked before deciding whether to keep them all in context: 129 shown
+(ux 46, creative 31, ux's worker 24, engineering 16, director 12). One file was viewed twice (the
+hero, 10 turns apart) and one screenshot was taken twice with the same js. Dropping pictures did not
+make anyone look again.
+
+### 2026-11-20: `card-world` started on the reworked harness; a lead starved of turns, fixed at 1.0 h
+
+Ask: "An open world game where you fight enemies through card games for ante. You can edit your
+deck, upgrade cards, buy and sell cards to shops, and there is a loose story about stopping an evil
+person from taking over the world." DeepSeek V4.1 Flash, `usd_cap` 6 (peak; $3 off-peak), a copy of
+the game taken as the meter passes $3. Run 8b18f5182536.
+
+- First ten minutes against `dragon-rpg-ds`: $0.54 against $0.42, 208 turns against 227, 87 worker
+  turns against 16, 7 no-call replies against 17. The director made nine tickets in two programs.
+- At $2.28: 39 minutes against 79; 11,344 lines of code against 11,031; 9,937 lines of design
+  against 3,484; 8 tickets accepted against 17. The dragon run had milestone one playable by then;
+  here the duel engine is in and the duel screen and world are not yet delivered, while creative and
+  ux have already written milestones two and three.
+- Harness bug, mine: a lead with a live worker was still stopped after five turns, a rule from when
+  a lead chose to start a worker. With a worker on every ticket the lead is always busy, so it got
+  five turns per message and no reminder. Engineering sat 16 minutes with T7 reported and
+  undelivered, then held T7 and T8 while T9's worker ran. Removed the five-turn stop; a lead is now
+  reminded of a ticket whose worker has reported even while another worker runs. Paused at 18:05,
+  resumed in under a minute; the reminder woke engineering at once.
+- My watcher was silent for an hour through two faults of its own (a buffered `cut`, then `grep`
+  treating the log as binary). The guard was unaffected.
+
+### 2026-11-20: `card-world` stopped by its cap at $6.03, 1.99 h
+
+Ended by budget, not by the director, partway into milestone two. 2,576 turns, 40 tickets (29
+accepted), 25 workers. The final build boots with no console errors into a walkable town (Low Ferry)
+with named duelists; kept at `~/output/studio/card-world`, the $3 copy at
+`~/output/studio/card-world-usd3` (10 accepted, 1.12 h). Game code 12,231 lines, design 14,975
+lines, art three style tests and nothing wired. Nick, on the $3 copy: "this is like... the closest
+I've gotten to a real version of this game. It's not finished at $3, but it is *mostly* functional."
+
+| | `dragon-rpg-ds` | `card-world` |
+|---|---|---|
+| Spend, hours | $4.88, 2.29 | $6.03, 1.99 |
+| Turns (worker turns) | 1,720 (150) | 2,576 (1,551) |
+| Cached re-read | $2.36 | $2.12 |
+| New input | $0.95 | $0.82 |
+| Output | $1.49 | $3.00 |
+| Average context, largest | 230K, 622K | 138K, 439K |
+| Replies with no call | 165 | 22 |
+| Old context read again | 2.57M | 0.62M |
+| Spent by workers | $0.36 | $3.40 |
+
+- What moved as intended: a turn costs $0.0023 against $0.0028; no-call replies and cache breaks are
+  nearly gone; workers did the work.
+- What did not: the run was not cheaper. Output doubled, because 25 workers each wrote and checked
+  their own ticket and three ran at once. Lead contexts still grew to 330K to 439K, since a lead
+  reads every report and verifies; engineering workers reached 230K to 277K on the big tickets and
+  one used all 150 turns.
+- Code grew from 11,344 lines at $2.28 to 12,231 at $6. The second half went to milestone one's
+  fixes, probes and verification (T14 to T29) and to milestone two's design, not to new game.
+- The early-quit wording is still untested: the cap came before the director would have had the
+  chance.
+- Verdict: the harness works; cheaper is not shown. One run, a different ask, so the two games are
+  not the same amount of work.
+
+### 2026-11-20: `card-world-m1`, the same ask with every milestone a finished game
+
+`card-world` at $6 and at $3 play the same: milestone one. Split by ticket, milestone one cost
+$4.30, and $1.63 went to milestone two and three design that nothing was built from. Art was
+milestone four of five, because the plan was paced to the 48 hours the prompts name ("M1 by ~10h ...
+M4 by ~42h", "Placeholder art is fine in M1; art pass is M4"). At the pace it kept, the whole plan
+is about $21. Nick: "It is a very reasonable V1, and while I'd be annoyed at getting this out
+because it's not a finished game (art is just completely missing), it's overall actually just pretty
+good." He did not want a dollar budget in the prompt: "I am concerned that the dollar budget coming
+up sooner will cause suicide again".
+
+Changed, wording a draft of mine that Nick agreed to try:
+
+- Director, added: "Every milestone ends as a finished game, not a stage of one: everything on
+  screen has its art, its sound and its words. A milestone that plays but looks unfinished is not
+  done. Make the first milestone the smallest game that is whole, and grow it from there." and "Only
+  ticket work for the milestone being built. Design for a later milestone waits until that milestone
+  starts."
+- Engineering lead: "The game is built in plain shapes first ..." became "Art is asked for as soon
+  as a thing is designed, and is wired in as it lands. A plain shape is a stand-in while the art
+  renders, never something a ticket is delivered with."
+
+Expected: milestone one arrives with its art on screen, for about what it cost before. Measured:
+spend and hours when the director opens milestone two (its second meeting, or a ticket for it),
+where the run is stopped and the game kept; art files wired; Nick's read. A failure of the idea is a
+first milestone as large as before with art still unasked for, or one that costs far more because
+it waits on renders. Cap $6 as a backstop.
+
+### 2026-11-20: `card-world-m1` killed by Nick at $0.22, 8 minutes: the plan moved, the result is not measured
+
+Run dd250e424bee, stopped by hand with three tickets in progress and nothing accepted. Nick's
+question was only "did this move art into the plan earlier?"
+
+- It did. `plan.md` opens by quoting the new line, and milestone one lists "M1 art set; M1 sound
+  set; copy deck" where `card-world` had "Placeholder shapes and system fonts are acceptable here".
+  Its done line reads "with no console errors and art, sound and words everywhere", and `done.md`
+  adds "no placeholder art remains" and "A functional, whole, small game beats an unfinished large
+  one."
+- Three milestones instead of five; the separate look milestone is gone. Milestone one is one
+  hamlet, three duelists, a boss, shop, inn deck editor and a chapter-end card.
+- The first ticket is the milestone's art manifest, "Art generation is the next ticket".
+- Not shown: no image was asked for before the stop, so whether the art is wired, how it looks and
+  what the milestone costs are all unknown.
+
+Verdict: the wording changes the plan. Works as far as it was run; the milestone itself is untested.
+
+### 2026-11-20: what the $6 bought by kind of turn, the design folder, and ux mocks
+
+`card-world` by what each turn's program did (rough, by the functions it called): only read files
+998 turns $1.75; other programs 590 turns $1.39; played or looked 460 turns $1.02; wrote design 247
+turns $0.89; wrote game code 255 turns $0.77. Half the output, 1.24M of 2.5M tokens, was reasoning.
+By discipline: engineering $2.97, ux $1.43, creative $1.15, director $0.38.
+
+The design folder at the end: 91 files, 152,517 words (ux 78,758 in 31 files, creative 48,485,
+engineering 15,304, director 9,959). It holds screen specs with a coordinate for every icon, every
+UI string in a keyed table, 6,794 words of accessibility rules and 2,389 of touch for a game drawn
+in rectangles, card data as JSON inside markdown, and checklists that quote the other files. At
+least 54,000 words describe things not in the game. Nick: "we should probably give UX instructions
+to make simple images ... that represent the UX for every page. No need to define everything when
+we have an image".
+
+PIL is in the venv but a seat's program cannot import it (the import check refuses it, and it fails
+under the confinement when forced), so the mock is a web page instead, which Nick preferred:
+
+- `mock(path)`, for the ux lead and its workers, renders an .html page in design/ at the size game
+  screenshots are taken at, saves the picture beside it as a .png and shows it (`mock.py`).
+- `view_image` is now everyone's, so an engineering worker can look at a mock's picture.
+- Draft wording, mine, for Nick: a paragraph in `system/lead_ux.txt` and its first owned line,
+  `guides/screens.md` rewritten, one sentence in `system/worker.txt`, `calls/mock.txt` and three
+  `events/mock_*.txt`.
+
+Expected: ux's per-screen prose (about 79,000 words here) becomes a page and a picture per screen,
+and engineering reads a picture instead of coordinates. Not run yet.
+
+### 2026-11-20: `potion-shop-2`, a new ask with mocks and art-in-every-milestone: capped at $3.01, 1.04 h
+
+Ask: "A game where you run a potion shop. You gather ingredients in the forest, brew potions, and
+sell them to customers with weird requests. You can upgrade the shop and learn new recipes."
+DeepSeek V4.1 Flash, `usd_cap` 3. Run 1703184c30e0, kept at `~/output/studio/potion-shop-2`.
+
+A first attempt, `potion-shop`, was stopped at $0.19 and restarted clean on Nick's word after two
+harness faults of mine. A ticket refused for a missing `done` did not say which argument was missing,
+and the director made ten test tickets to find out; the refusal now names it. A queued ticket
+withdrawn while its lead's worker was leaving still got a worker, and two such workers blocked the
+real tickets; a worker never starts on a closed ticket now and the queue is drained every tick.
+
+Result: 1,261 turns, 30 tickets (15 accepted, 12 withdrawn and re-made by the director as it
+re-planned), 13 workers. Game code 5,201 lines. Design 65 files, 55,044 words (ux 26,236, creative
+15,870), with 16 mock pages, all drawn by the ux lead in the first 12 minutes. Art: 39 images asked
+for in milestone one, 24 files on disk, none reported missing by the game. The build boots with no
+console errors to a painted title ("Moonwort Apothecary") and a painted shop room with cauldron,
+ledger, board, counter and shelf, a day clock, rent and hints (`potion-shop-2/shop-at-usd3.png`).
+Counter and cauldron tickets were accepted; the forage scene was in progress and evening and
+upgrades were not started when the cap came. I have not played a brew or a sale.
+
+Against `card-world` cut at the same spend ($2.94): turns 1,261 against 1,172; output $1.51 against
+$1.77; cached re-read $0.96 against $0.76; average context 128K against 108K. The money moved the
+same way; what it bought did not. `card-world` at $6 had three style tests and rectangles.
+
+- Art in every milestone: works. Art was the first ticket and was on screen at $3.
+- Mocks: taken up at once and in place of per-screen prose. ux wrote 26K words here; in `card-world`
+  it wrote 79K by $6 (not measured at $3, so the size of the drop is not known).
+- Cost: not lower. One worker per lead leaves engineering the bottleneck: five of its tickets were
+  still open at $2.07.
+- The director re-planned a lot (12 withdrawals), mostly sound: it dropped mock tickets ux had
+  already done, split a large ticket, and caught its own duplicates.
+
+Verdict: works, on looks and on having a first milestone that is a game. Cheaper is still not shown.
+
+### 2026-11-20: `potion-shop-2` at $3 cannot be started by a person; Nick's notes
+
+Nick clicked "New game" in Firefox and in Chromium: music started and the title stayed, nothing in
+the console. My checks had said it worked. They were scripted clicks in a headless browser, and I
+had sent their pictures as what the game does.
+
+- Cause: `js/ui.js` `updateChrome` empties and rebuilds the title's DOM every frame, so the button
+  pressed is gone by the release and `click` never fires. Measured: the button element is replaced
+  in 30 of 30 frames; a press held 120 ms leaves `scene` at `title`; an instant scripted click
+  reaches the shop. The sound library unlocks on the press alone, hence the music.
+- Nobody in the studio can find it. Workers' checks, the director's checks and the blind and look
+  tests all use scripted input or call `window.__game` directly. The run accepted 15 tickets on a
+  game a person cannot start.
+- A copy with the four `click` listeners moved to `pointerdown` is at
+  `~/output/studio/potion-shop-2-usd3-clickfix` (port 8772); the $3 build itself is untouched at
+  `~/output/studio/potion-shop-2-usd3`.
+
+Nick, playing the patched copy: "it's definitely broken. It's not completely fucked, but it's
+definitely not working properly." His notes at $3: everything rebuilding every frame causes sound
+glitches; and with a panel open he can click through it to what is behind.
+
+The run was resumed to a $6 cap at 22:12 (the provider cache had survived the 12-minute stop: no
+uncached tokens on any seat's first turn). To check at $6: whether a held press starts the game,
+the sound glitches, and click-through.
+
+Open, Nick's call: make the harness's own click a held press, so a button rebuilt every frame fails
+the studio's checks the way it fails a person.
+
+### 2026-11-20: `potion-shop-2` capped at $6.03, 2.04 h: more game, the same dead button
+
+Resumed at 22:12 with the cap raised to 6 on Nick's word, ended by budget at 23:02. 56 tickets (37
+accepted, 12 withdrawn), 27 workers. Game code 7,439 lines (5,201 at $3), design 80,924 words
+(55,044), 37 art files (24), 25 mock pages (16).
+
+- Milestone one closed at about $4.30 and 1.5 h, with its art. `card-world`'s milestone one cost the
+  same $4.30 with none.
+- No designing ahead held: milestone two was ticketed only after milestone one closed. Twelve of its
+  tickets were accepted by the cap: alchemy, the Deep Ferns area with its art and placement, the
+  writing, ux mocks, save format, zones, a wait action and fixes. Methods, compounds, orders,
+  upgrades and chapter flow were not started.
+- The button is still dead to a person at $6: replaced in 30 of 30 frames, a held press leaves the
+  title up. The studio closed milestone one and polished for $1.50 without finding it. A copy with
+  every `click` listener in `js/ui.js` on `pointerdown` is `~/output/studio/potion-shop-2-usd6-clickfix`
+  (port 8773); a held press reaches the shop there.
+- ux went back to prose once the mocks were done: a 377-line polish spec that engineering was told
+  to "implement literally".
+
+Verdict: the three prompt changes and mocks hold over a longer run. What is missing is a check that
+plays the way a person does.
+
+### 2026-11-20: a real press for checks, and where milestone one's $4.32 went
+
+Nick, on the dead button: yes to making the studio's clicks real, and "the cost is basically *the*
+most important thing. I cannot sell this at $6, so it will *always* cut off in prod at $3."
+
+Changed in the product's play tool (`src/maestro/codegen/play.py`, with a test), so the studio and
+the one-shot builder both get it:
+
+- `await __click(x, y)` presses and releases the real mouse, held 120 ms, beside `__press`.
+- While a play script runs, the page is watched for controls (buttons, links, inputs) that are
+  removed and put back with the same words in three or more frames. They are named in the result's
+  `errors`, with why a person cannot click them. Draft wording, mine. On the real `potion-shop-2`
+  build any script lasting a second reports "New game"; `card-world` and `dragon-rpg-ds`, drawn on a
+  canvas, report nothing; it adds no time.
+- One sentence in `prompts/system/acting.txt` on `__click`, a draft.
+
+`potion-shop-2` up to the close of milestone one, 1,819 turns, $4.32:
+
+| By what the turn did | Turns | Cost |
+|---|---|---|
+| Wrote files | 491 | $1.88 |
+| Only read | 627 | $0.95 |
+| Played or looked | 377 | $0.85 |
+| Only messages and tickets | 209 | $0.45 |
+| Only git | 76 | $0.13 |
+
+Cached re-read $1.52, new input $0.76, output $2.04, of which reasoning $1.01. The three leads and
+the director cost $2.60 and the workers $1.72: engineering lead $0.99 with a context of 455K, ux
+$0.63, creative $0.55, director $0.43. Workers on fix, polish and verify tickets cost $0.56.
+
+The target this sets: a first milestone, whole and with its art, inside $3, which is 30% under what
+it cost here.
+
+### 2026-11-21: three changes aimed at a first milestone inside $3
+
+The 123 git-only turns of `potion-shop-2` were mostly looking, not saving: `log` 81, `status` 69,
+`show` 50, `diff` 35, against `commit` 29 and `add` 24, and 107 of the 123 were workers finding out
+where things stood. Nick agreed to build the first three rows of the cost table.
+
+- A worker's ticket now carries a map: every file with its size (pictures counted by folder, seeded
+  libraries left out), the last eight commits and what is uncommitted. `events/worker_map.txt`.
+- A worker's report goes straight to the director as the ticket's delivery. The lead is told and
+  does not check it. The worker writes its check as a play script in `design/<lead>/checks/` and
+  names it; the director runs that. A worker that runs out of turns still leaves its ticket with
+  the lead.
+- The harness commits when a ticket is delivered or accepted, as whoever did it. Seats are told
+  git is for looking back and undoing.
+
+Draft wording, mine, for Nick: `system/worker.txt` (two sentences), `system/studio.txt` (two),
+`system/director.txt` (one), `events/ticket_ready_worker.txt`, `events/worker_report.txt`,
+`events/worker_map.txt`, `task/opening_worker.txt`.
+
+Expected, from the `potion-shop-2` split: read-only turns $0.95 roughly halved, lead cost ($2.17
+for three leads) down by about $0.50, git-only turns $0.13 mostly gone; a first milestone near
+$3.20 where it was $4.32. An idea failure is a milestone that costs the same because the director
+now does the checking the leads did, or tickets accepted on a worker's word that do not work. Not
+run yet.
+
+### 2026-11-21: `potion-shop-3`, the same ask on the three cost changes: capped at $3.01, 1.17 h
+
+Run b87f2d344b19, kept at `~/output/studio/potion-shop-3` (port 8774). 1,055 turns, 10 tickets in
+three waves (8 accepted, 2 in progress), 10 workers. The first milestone did not close inside $3:
+the whole loop was delivered and accepted (shell, alchemy engine, forage, cauldron minigame, potions,
+shop, customers) and a fix pass and a copy pass were open at the cap. Game code 6,730 lines, design
+64,202 words, 29 art files, 7 mocks, 9 check scripts written by workers.
+
+Against `potion-shop-2` cut at the same $3.01:
+
+| | `potion-shop-2` | `potion-shop-3` |
+|---|---|---|
+| Turns | 1,273 | 1,055 |
+| Leads and director | $1.78 | $0.71 |
+| Workers | $1.22 | $2.30 |
+| Only read | 413 turns, $0.66 | 417 turns, $0.95 |
+| Played or looked | $0.60 | $0.38 |
+| Only git | 46 turns, $0.10 | 15 turns, $0.03 |
+| Reasoning | $0.76 | $0.95 |
+| Game code | 5,201 lines | 6,730 lines |
+| Loop at $3 | forage in progress, evening not started | whole loop accepted, fix pass open |
+
+- Leads stopped re-checking: their cost fell by $1.07 and their contexts stayed under 170K (338K
+  before). The money went to the workers, who now carry bigger tickets and reached 314K.
+- The file map did not cut reading. Read-only turns are the same count and cost more, because the
+  workers reading are larger. Git-only turns fell from 46 to 15.
+- No ticket was rejected. The director accepted every delivery on the worker's check.
+- A held press on "Open the shop" starts the game and lands in a painted forest with ingredients, a
+  daylight bar and a bag (`potion-shop-3/usd3-after-press.png`). This game draws its buttons on the
+  canvas, so the rebuilt-control check had nothing to report. I have not brewed or sold.
+
+Verdict: more game for the same $3, by moving spend from leads to workers; a closed first milestone
+inside $3 is not reached. The expected $0.45 from the file map was wrong. Idea failure for the map
+as a cost cut; the other two work.
+
+### 2026-11-21: the game's text was typed three times; creative and ux may now write data
+
+In `potion-shop-3` ticket T9 had a ux worker "lock the copy": one table of every string the game
+shows. Nothing was copied by a command. The worker typed each string as a line of a program, in
+several programs of 12,000 to 17,000 characters with much the same entries in three of them, and
+retyped creative's prose that the ticket said to quote. It used all 150 turns and 197K output
+tokens, $0.47 of the $3. The words then stood in `design/creative/writing/m1.md` (29 KB),
+`design/ux/copy-lock.md` (40 KB) and `src/data/*.js`, with engineering told to build "from this
+file and nothing else".
+
+Nick: "in general, I support them being able to touch data, but not code". Changed:
+
+- `data/<seat>/` is owned like `design/<seat>/`, so creative and ux can write there.
+- A file in `data/` must end in `.json`; anything else is refused.
+- Draft wording, mine: a paragraph in `system/studio.txt` (what the game reads is written once, as
+  JSON in the decider's data folder; no documents describing it, no copies), the ownership lines
+  beside it, one line in `system/lead_engineering.txt` (load from `data/`, keep no copy in code),
+  `events/data_is_json.txt`.
+
+Expected: the copy document and its retyping disappear, and engineering stops transcribing. Not run.
+A known hole, unchanged: ownership is checked on `write_file` and `edit_file` only, and a program
+can still write any file in the game folder with Python's own file calls.
+
+### 2026-11-21: `data/` is one shared folder, not one per seat
+
+Nick: "Should we limit data to be by seat? Can UX and creative not want to share some of it?" They
+do: a customer has creative's name and request and ux's label, and the strings file is both leads'
+words side by side. Per-seat folders would have split each kind of thing in two or had one seat
+copy the other. Changed before any run used the per-seat layout: `data/` is writable by creative,
+ux and engineering, JSON only, closed to the director; who decides a value is a line in
+`system/studio.txt` (a draft), not something the harness enforces. `events/data_is_leads.txt` is the
+director's refusal.
+
+### 2026-11-21: `potion-shop-3` resumed to finish milestone one: not closed at the $4.52 backstop
+
+Resumed at 01:25 on Nick's word with a $4.50 backstop and a watcher to stop it when milestone two
+opened. It ran to the backstop at 1.92 h with milestone one still open: 16 tickets, 14 accepted, a
+second fix pass and a last strings ticket in progress. The $3 build is kept at
+`~/output/studio/potion-shop-3-usd3`, the final at `~/output/studio/potion-shop-3`.
+
+`potion-shop-2` closed its first milestone at $4.32. So the three cost changes bought more game at
+$3 and no cheaper milestone. Everything after $3 here was polish and text: the copy lock ($0.47),
+two fix passes, a strings ticket.
+
+Verdict on cost: not met. The first milestone the director plans is about $4.50 of work on either
+harness; what the changes moved is how much of it is playable at $3.
+
+### 2026-11-21: thinking is a quarter of the spend; `potion-shop-4` planned at low effort
+
+Thinking tokens, from the usage lines in `turns/`: `card-world` $1.49 of $6.03, `potion-shop-2`
+$1.28 of $6.03, `potion-shop-3` $1.33 of $4.52 (56% of its output tokens), `dragon-rpg-ds` $0.54
+of $4.88 (36% of output, on the old harness). $4.26 of the $16.98 spent since 2026-11-20 17:00.
+
+DeepSeek's chat API takes `reasoning_effort` of `none`, `low`, `high` or `max`, default `high`
+(`medium` and `xhigh` are read as `high`, `minimal` as `low`). Every studio run so far ran at
+`high`.
+
+A label's `config.json` may now name `reasoning`, passed on every call of the run.
+
+**Found on the way.** The API worker drops any effort its `api.effort` map does not name, and the
+local map named only `xhigh`. So `low` would have been dropped and the run would have thought at
+`high` unnoticed. The same holds for the build's own `low` calls (play gate, error gate) on
+DeepSeek wherever the map is the same. Local `settings.json` now maps `high`, `low` and `none`;
+the worker reads it at start, so it must be restarted first.
+
+**Hypothesis (Claude's draft).** At `low`, on the same ask and harness as `potion-shop-3`,
+thinking falls well under its $0.95 at the $3 mark, and the run gets further into milestone one
+by $3 than `potion-shop-3` did. It fails if the saved thinking is spent on more turns (wrong
+edits, repeated fixes), or if the game at $3 is worse to play.
+
+**Measured.** Thinking dollars and share of output at $3; turns and dollars per ticket against
+`potion-shop-3`; tickets accepted and rejected; Nick's read of the build at $3.
+
+### 2026-11-21: `potion-shop-4` at low thinking: capped at $3.03, 1.58 h, then resumed to $6
+
+Started 15:09 after the API worker was restarted on the new effort map (seven workers were
+running, six of them orphans from 16 and 17 November; all killed, one restarted).
+
+**At $3.03.** 17 tickets: 14 accepted, 1 withdrawn, 2 in work (C6 the forest ground's repeating
+pattern, U5 the request board's wording). Accepted: the whole loop (forest, trait engine and
+brewing, counter and serving, evening, sleep, day two, save), all ux mocks, and E6 "art, audio
+and animation wiring: no stand-ins left". 58 art files. Milestone one not yet called closed.
+`potion-shop-3` had milestone one open at $4.52.
+
+**Thinking.** $0.71 of $3.03, 23% of spend, 46% of output tokens; `potion-shop-3` was 29% and
+56%. Thinking tokens per turn about 430 against 674. Low cut thinking by about a third per turn,
+not to near nothing.
+
+**Where the $3 went.** Uncached input $0.77, cached $0.75, output $1.54. Leads and director
+$1.21, workers $1.84. Engineering $1.47, ux $0.94, creative $0.49, director $0.15. Dearest
+tickets: E6 art wiring $0.50, U4 mocks $0.23, E3 brewing $0.18, U3 mocks $0.18.
+
+**The build at $3**, pressed with held presses in headless Chromium: title with art, letter,
+forest with a walking sprite, daylight bar and basket; no page errors. Kept at
+`~/output/studio/potion-shop-4-usd3`, pictures `usd3-title.png` and `usd3-press3.png`. Nick has
+not played it yet.
+
+**Not shown.** That low thinking is why it got further: one run each, and the director cut
+different tickets this time (no reconcile or copy-lock tickets for ux).
+
+Resumed at 16:44 with the cap at $6 on Nick's word, three seconds after the stop.
+
+### 2026-11-21: `potion-shop-4` at $6.01, 3.24 h: the second $3 went on the forest floor
+
+Stopped by the cap at $6.01. 34 tickets: 31 accepted, 1 withdrawn, 1 in work, 1 held. Milestone
+one still not accepted: the held ticket is "E18 - the last four screen defects before M1 is
+accepted".
+
+**What $3 to $6 bought.** 17 tickets, 12 of them the look of one screen's ground: C6 break the
+scallop lattice, E8 bake the second pass, C9 stop tiling, E11 bake once, C10 second look, E13
+rebake, C11 a path route as data, E16 draw the track, C12 warm the teal ("LAST ground pass"), E17
+apply C12, plus C7 the depleted node and E9/E12 HUD chrome. The rest: a standing customer at the
+counter (C8, E10) and counter defects (E14, E15). No new mechanic, recipe, customer or screen.
+Art files 58 to 76. Picture `usd6-forest.png` against `usd3-press3.png`: the paths curve and the
+hedges have edges; the game is the same game.
+
+**Thinking over the whole run.** $1.51 of $6.01, 25% of spend, 53% of output tokens. From $3 to
+$6 it was $0.80 of $2.98. The share rose back to where high-effort runs sit (`potion-shop-3`
+56% of output) once the work became look-and-fix passes.
+
+**Split at $6.** Uncached $1.31, cached $1.82, output $2.86. Engineering $3.24, creative $1.32,
+ux $1.15, director $0.28. Workers $3.62, leads and director $2.38.
+
+**Read (Claude's).** The first $3 is the best $3 the studio has spent: the whole loop with art.
+The second $3 repeats the `cats` verdict: with the loop built and the milestone not closed, the
+director buys polish of what it can see, one creative ticket and one engineering ticket per pass.
+Low thinking did not hurt the first $3 on anything measured here; its saving held only while
+workers were building.
+
+### 2026-11-22: a milestone can be closed, and closing it starts every seat fresh; `potion-shop-5` planned
+
+Nick, on `potion-shop-4`: milestone one's size was right, the failure was that the director never
+said it was complete. He also asked how big contexts were at a milestone close: on the two runs
+that closed one (`potion-shop-2` at $4.32, `card-world` at its milestone-two meeting) the director
+held about 230K tokens, creative 270-290K, ux 290-316K, engineering 416-434K; workers stay near
+120K. A cached read of 200K is $0.0012 a call. Lead and director cached reads above a 60K fresh
+context cost $0.19 of `potion-shop-4`'s first $3 and $0.70 by $6, $1.26 of `potion-shop-2`'s $6.
+
+**Built.**
+- `close_milestone(note)`, a director call. Refused while any ticket is open.
+- When the director accepts or withdraws the last open ticket, the answer carries
+  `events/milestone_question.txt`: close, or name the done.md line that is not true.
+- On close each lead is told to write its notes (`events/milestone_closed.txt`) and takes its
+  turn; then all four seats start fresh. The new opening (`task/opening_fresh.txt`) holds the
+  ask, the director's note, the seat's own notes.md and the project map.
+- `book.json` gains `closed` (one row a milestone), `closing` and `fresh`.
+- Test: a closed milestone gives every seat a notes turn and a fresh context holding its notes.
+
+**Wording changed (Claude's drafts, read by Nick on his phone, his "go").**
+- `system/director.txt`: "A milestone that plays but looks unfinished is not done." becomes "A
+  milestone that plays with stand-in art, missing sound or missing words is not done."
+- `system/director.txt`, new: "A milestone is finished when every line of done.md that belongs to
+  it is true. When it is, close it with close_milestone and start the next one. Something you see
+  that could look better, but that does not stop a player playing or reading, goes on a polish
+  list in your notes. The polish list is worked after the last milestone's content is in, not
+  before."
+- `system/studio.txt`, new: "When a milestone is finished, everyone starts the next one fresh.
+  What you have read and said so far is set aside, and you begin again from the project's files,
+  the project map and the notes you keep. Nothing in the project is lost, so keep what you will
+  need in your notes file."
+- New files, not yet read by Nick word for word: `calls/close_milestone.txt`,
+  `events/milestone_closing.txt`, `events/milestone_open.txt`, `events/milestone_next.txt`,
+  `task/opening_fresh.txt`.
+- Left out on purpose: refusing tickets that name no done.md line. Added only if the director
+  still loops.
+
+**Hypothesis (Claude's draft).** On the same ask at low thinking, the director closes milestone
+one near $3 and milestone two's work starts on fresh contexts. It fails if the director still
+buys repaint tickets after the question, if it closes with stand-ins on screen, or if talk of
+starting fresh makes it wrap up or hurry the way the token line did.
+
+**Measured.** Dollars when milestone two's meeting is called; tickets between the last content
+ticket and the close; each seat's context before and after the close; what the fresh seats
+re-read; the build at $3 and at $6.
+
+### 2026-11-22: `potion-shop-5`: milestone one closed at $5.75, every seat restarted, cap at $6.02 (3.05 h)
+
+Run 540bf6b0a297, same ask, low thinking, kept at `~/output/studio/potion-shop-5` (port 8787);
+copy at $3.09 in `potion-shop-5-usd3` (the snapshot script copied from a folder that exists only
+after a run ends; redone by hand a minute late). 29 tickets, 28 workers.
+
+**The close.** The director called `close_milestone` at 2.75 h and $5.75, with a note listing the
+done.md lines it holds true. The question fired three times:
+- at $3.55, 13 tickets in. It walked its done lines, wrote "Then close M1", and first opened a
+  creative verdict ticket and a ux audit ticket.
+- at about $5.2, after the audit's blockers were fixed (three sell and forage fixes, four missing
+  potion sprites, duplicated labels, four missing sounds, stale check assertions, a verdict
+  re-run). It opened two more.
+- at $5.75, closed.
+So $2.20 went between "every content ticket accepted" and the close, on verdicts, audits and the
+defects they found. The forest-ground repaint ticket (E13) was withdrawn, not worked: the
+polish-list rule held. The director told creative "Blocking items become tickets; everything else
+goes to my polish list."
+
+**The reset.** Contexts at the close: director 193K, creative 305K, engineering 432K, ux 307K.
+After: 9-18K, growing to 25-37K over the next 12-14 turns. Those turns cost $0.012 to $0.046 a
+seat. The fresh director called the milestone-two meeting and three milestone-two tickets were
+in work at the cap. No seat hurried or wrapped up because of the fresh-start wording.
+
+**Two harness faults, mine.**
+- The close took 14 minutes and $0.16. `close_milestone` waits for every seat to rest, and
+  nothing stops them working meanwhile: the director held the milestone-two meeting and the leads
+  took 67 turns of milestone-two work on their old 300-430K contexts. A lead should restart
+  right after its notes turn, and a meeting should be refused while closing.
+- The question arrives a step late when the director accepts the last ticket and creates new
+  ones in the same program.
+
+**Spend.** Uncached $1.31, cached $1.87, output $2.80; thinking $1.28 (21%). Engineering $2.81,
+creative $1.61, ux $1.26, director $0.29. Workers $3.57, leads and director $2.40.
+
+**The game.** Milestone one here was larger than `potion-shop-4`'s: by the end the data holds 12
+ingredients, 10 recipes, 6 customers, 2 zones, upgrades and a 7-day levy (part of that is
+milestone-two content creative landed during the close). 122 art files. Title, letter and the
+first morning open with held presses, no page errors (`usd6-0.png`, `play-b.png`). Not played
+further, not judged by Nick.
+
+**Against the hypothesis.** The director closes: yes. Near $3: no, $5.75. Milestone two starts on
+fresh contexts: yes, at a twentieth of the context. The repaint loop: gone. What replaced it is a
+close-out of verdict and audit tickets that costs about as much.
+
+### 2026-11-23: the close restarts each lead after its notes turn, and the closing question rides the last ticket's ready message
+
+Two faults from `potion-shop-5`, fixed in the harness. No run yet.
+
+**The slow close.** The close waited for every seat to go idle and nothing stopped them working: 14
+minutes, $0.16, and 67 lead turns of milestone-two work on 300-430K contexts. Now:
+
+- `close_milestone` records the closed milestone at once and marks the director fresh.
+- Each lead takes exactly one more turn, the one that reads `events/milestone_closed.txt`, then is
+  put to rest and marked fresh. Its next turn opens from `task/opening_fresh.txt`.
+- When the last lead has taken that turn, the director is sent `events/milestone_next.txt`. A lead
+  that takes no turn within the meeting timeout is restarted anyway.
+- Mail to the director during the close is held and delivered with that message, so the director's
+  next turn is on the fresh context.
+- `call_meeting` and `create_ticket` are refused from the moment of the close until the director
+  has restarted.
+
+**The late question.** The question was attached to the reply of the accept that emptied the
+board, which the director reads after its program has already run. Now the message telling the
+director a ticket is ready carries the question when that ticket is the only one not closed
+(`events/milestone_last.txt`, Claude's draft). The director reads it before it writes the accept,
+and can accept and close in one program. The reply to the accept still carries the old question
+when no ready message did, which happens when the last two tickets come ready together or the
+last one is withdrawn. It is asked once either way, and neither path costs a turn.
+
+A first version of this fix refused the first `create_ticket` on an empty board. Nick turned it
+down: it spends a director turn per milestone, and a turn that does no work is a cost.
+
+The close test was rewritten to cover both: three tickets, the fallback and the ready-message
+question each seen exactly once, a meeting and a ticket refused after the close, every lead's turn
+after its notes turn opening fresh, and the leads' late messages reaching the fresh director.
+5 of 5 pass.
+
+### 2026-11-23: "everyone starts fresh" cut from the two closing questions
+
+Nick asked what the sentence was for. It was a third copy: `system/studio.txt` and the
+`close_milestone` call description already say it, and in the question it gives the director a
+reason to put the close off. Cut from `events/milestone_question.txt` and
+`events/milestone_last.txt` on Nick's go. It stays in the lead's `events/milestone_closed.txt`,
+the one moment a lead can act on it.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
@@ -502,7 +1406,7 @@ on the local 5090. Paused by Nick at 16.6 h of the 48 h box, played, and called 
 6000 turns; 30 tickets accepted, 13 withdrawn, 13 still open. No score given.
 
 **What came out.** One map, 5 cats (3 from wave 1, one at wave 4, one at wave 7), 4 pests, 10
-waves, no sound, no menu, upgrades in the data and not reachable in play. Nick, after playing:
+waves, no sound, no menu, cats upgradeable to level 3 in play. Nick, after playing:
 better in many ways than the earlier labs, "a slightly funky first draft", "honestly pretty
 alright", and no better on depth, the one thing he cares about. Between 03:20 and 11:45 he saw
 no real difference: "we spent 8 hours and got 2-3 very minor visual upgrades."

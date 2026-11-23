@@ -1,0 +1,3 @@
+close_milestone(note)
+    Close the milestone being built, once every ticket is accepted or withdrawn and every line of done.md that belongs to it is true. The note is what the next milestone needs to know. Every lead writes
+    its own notes, then everyone starts the next milestone fresh from the project's files, the notes and your note. You take no turn until then.

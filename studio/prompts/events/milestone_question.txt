@@ -1,0 +1,1 @@
+Every ticket is accepted and nothing is in work. If every line of done.md that belongs to this milestone is true, call close_milestone with a note of what the next milestone needs to know. If a line is not yet true, name it and ticket only what makes it true.

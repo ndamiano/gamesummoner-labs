@@ -1,0 +1,3 @@
+mock(path)
+    Render one of your mock pages, an .html file in design/, the way the game is shown, and save
+    the picture beside it as a .png. You are shown the picture when the program ends.

@@ -1,0 +1,1 @@
+The director has closed the milestone. Write what you will need for the next one into design/{seat}/notes.md now. After this turn you start fresh from the files.

@@ -1,9 +1,0 @@
-# Your tickets
-
-A ticket is yours from the moment the director gives it to you until the director accepts it. Read it against what you own before you start. If it is unclear, conflicts with something already decided, or needs something that does not exist yet, tell the director first.
-
-A small ticket you do yourself. Anything larger goes to a worker with start_worker. A worker starts knowing nothing: not the ask, not the game, not what was decided, only your brief and the files. The brief says what to make, where it goes, which files hold what the worker must follow, and how the worker will know it is finished. One worker of yours runs at a time. While it runs you are given no turns, except to answer what arrives.
-
-When a worker reports, look at what it made, not at what it said. If it is not right, start a worker on the ticket again with a brief that says what was wrong. When it is right, call deliver.
-
-In a meeting, and whenever you see it, propose the work your discipline should do that nobody has asked for. The director cannot ask for what it does not know to want.

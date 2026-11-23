@@ -1,0 +1,4 @@
+look_test(js)
+    Show a screen to someone who knows nothing about the game and ask them how to make it look
+    better. js puts the game in the state to show, as with screenshot. Their answer comes when
+    the program ends.

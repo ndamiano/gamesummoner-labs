@@ -1,0 +1,6 @@
+blind_test(js, new_player=False)
+    Show a screen to a first-time player who knows nothing about the game and ask them what they
+    can do on it. js puts the game in the state to show, as with screenshot. The same player
+    sees each page you show after the first, in order, and remembers the earlier ones;
+    new_player=True starts again with someone who has seen nothing. Their answer comes when the
+    program ends.

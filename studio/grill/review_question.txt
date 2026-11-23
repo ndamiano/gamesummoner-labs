@@ -1,0 +1,11 @@
+The studio has not started yet. An engineer is checking that every seat agrees on the work. Do not call any tool.
+
+The game the studio will make: {ask}
+
+The director drafted these tickets for the first milestone:
+
+{tickets}
+
+Answer with one JSON object and nothing else:
+
+{"wrong_owner": [{"id": ..., "should_be": a seat, "why": ...}], "cannot_be_done_as_written": [{"id": ..., "why": ...}], "breaks_mine": [{"id": ..., "why": ...}], "missing_for_my_discipline": [one line each], "missing_for_the_game": [one line each]}

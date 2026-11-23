@@ -1,0 +1,16 @@
+{
+ "run": "5a784dae71e9",
+ "by": "budget",
+ "summary": "stopped where it stood at $3.00 spent",
+ "hours": 1.49,
+ "usd": 3.01,
+ "turns": {
+  "director": 273,
+  "creative": 246,
+  "engineering": 320,
+  "ux": 221
+ },
+ "tickets": 28,
+ "workers": 1,
+ "kept": "/home/nick/output/studio/dragon-rpg-ds"
+}

@@ -1,0 +1,3 @@
+meeting(about)
+    Put one question to all three leads at once. Each answers with what its discipline should do about it, and you get the three answers together. Every lead sees every answer. The answers come
+    once all three have answered, and you take no turn until then.

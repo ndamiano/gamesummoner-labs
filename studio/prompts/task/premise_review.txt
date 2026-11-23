@@ -1,0 +1,14 @@
+The creative lead has written the premise, in design/creative/premise.md:
+
+```
+{premise}
+```
+
+Can you propose the work that is needed to get from nothing to that game? Propose a JSON string:
+{
+    "toMake": ["system1", "system2"],
+    "undecided": ["non decided thing", "Something else that hasn't been decided"],
+    "notPossible": ["Integration with your fitbit"]
+}
+
+Once you've proposed your info using the tool, stop working and reply with `done` and nothing else please!

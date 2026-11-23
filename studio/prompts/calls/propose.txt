@@ -1,0 +1,4 @@
+propose(text)
+    Tell the director about work your discipline should do: what it is, what it is for, and what
+    it would cost. In a meeting this is your answer. Outside one it reaches the director as a
+    suggestion.

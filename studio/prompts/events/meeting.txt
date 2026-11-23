@@ -1,0 +1,7 @@
+Meeting time! We're gathered to talk about:
+
+```
+{about}
+```
+
+Answer with the propose tool: what your discipline should do about it, then say `done` with no tool call.

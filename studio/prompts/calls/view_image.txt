@@ -1,0 +1,2 @@
+view_image(path)
+    Look at one image file in the project. You are shown it when the program ends.

@@ -1,0 +1,5 @@
+Before the studio starts, an engineer wants to see the tickets you expect to make for the first milestone, without the meeting. Do not call any tool.
+
+Answer with one JSON object and nothing else:
+
+{"milestone": what the first milestone is in one sentence, "stretch": what the finished game holds in three sentences, "tickets": [{"id": "T1", "to": a lead, "title": ..., "what": ..., "done": ..., "after": [ids]}]}

@@ -1,0 +1,4 @@
+screenshot(js) -> what js returned
+    Load the game in a new page, run js in it to put the game in the state you want to see
+    (through window.__game), and take a picture of the screen. You are shown the picture when
+    the program ends.

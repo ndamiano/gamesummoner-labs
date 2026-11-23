@@ -1,0 +1,1 @@
+A game where you run a potion shop. You gather ingredients in the forest, brew potions, and sell them to customers with weird requests. You can upgrade the shop and learn new recipes.
