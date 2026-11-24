@@ -34,4 +34,8 @@ Include:
 
 First write definition of done to `design/director/done.md`
 
-Then the milestones, in `design/director/plan.md`, the first one the smallest game that plays from start to end.
+Then the milestones, in `design/director/plan.md`, the first one the smallest game that plays from start to end. For each milestone, say what a player can do when it is finished that they could not do before.
+
+Then write every ticket it takes to finish every milestone, with create_ticket and the milestone it belongs to. A ticket is one whole piece of the game that one worker builds in one sitting and you check by playing or looking: a whole screen, a whole system, a whole set of art. Work nobody would notice on its own is part of the ticket that needs it, not a ticket of its own.
+
+When the whole game is in the backlog, call commit_tickets with the tickets of milestone one. That ends planning: everyone starts fresh from the files, and the work begins.

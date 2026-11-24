@@ -1,4 +1,4 @@
-The director created ticket {id} for {lead}: {title}
+The director committed ticket {id} for {lead}: {title}
 
 {what}
 

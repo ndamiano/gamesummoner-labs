@@ -1,0 +1,99 @@
+## Milestone 1 — Three Days at Bell & Bramble
+B1 | Engineering | M1 data-driven content schema | Finished when M1 ingredients, recipe, customer, upgrade, and run values are defined in data files and loaded without hard-coded content. | none
+B2 | Engineering | Three-day run shell and restart | Finished when New Game runs morning→forage→brew→sell→sleep for three days, reaches a score screen, and can restart cleanly. | B1
+B3 | UX | M1 shop hub screen | Finished when the side-view shop displays cauldron, counter, shelves, door, ledger, and upgrade area as clickable day-phase anchors. | B1
+B4 | Creative | M1 shop art set | Finished when final shop background, counter, cauldron, shelves, door, bottles, and first upgrade visuals are integrated and readable at golden-hour lighting. | B3
+B5 | Engineering | Forest Edge forage walk and basket | Finished when the player can walk the clearing with WASD/arrows, pick two ingredient types, see quality, fill a basket limit, and return before light runs out. | B1
+B6 | Creative | M1 Forest Edge art and pickups | Finished when the clearing, gate, swaying ingredient sprites, basket, light meter, and quality sparkle are integrated and distinguish perfect from poor ingredients at a glance. | B5
+B7 | Engineering | Cauldron brew timing minigame | Finished when a known recipe can be brewed by managing heat, stirring foam, and bottling at peak, and failure creates visibly spoiled sludge and consumes ingredients. | B1
+B8 | UX | Brew screen readouts and feedback | Finished when heat band, foam prompt, peak window, recipe requirements, and sludge outcome are readable without obscuring the cauldron. | B7
+B9 | Engineering | One-customer sale and pricing loop | Finished when a daily customer card shows a plain request, the player may hand over a matching potion and name a price, and coin/Renown change with bad-sale penalties. | B1, B2, B7
+B10 | Creative | M1 customer card and sale art | Finished when customer silhouettes, request cards, shelf bottles, price naming, coin/Renown popups, and storm-out feedback are integrated in a warm, readable style. | B9
+B11 | Engineering | Sleep upgrade purchase | Finished when sleep shows one affordable visible upgrade, purchase updates the next day’s play, and the change is visible in the shop. | B2, B3
+B12 | UX | M1 score and end-of-run screen | Finished when the three-day run ends with a clear score breakdown and restart prompt that reads as a finished tiny game. | B2, B9
+B13 | Creative | M1 sound set | Finished when forest ambience, footstep/pick sounds, rising cauldron bubble, peak chime, coin, door bell, sale-fail sting, and shop/forest music loops are integrated. | B3, B5, B7, B9
+B14 | Creative | M1 words and tutorial copy | Finished when ingredient names, first recipe, first customer request, tutorial prompts, upgrade text, and score/ending copy are written and displayed in voice. | B3, B5, B7, B9, B12
+B15 | UX | M1 controls, onboarding, and feedback polish | Finished when a new player can learn movement, picking, brewing, pricing, upgrading, and restarting through in-game prompts and clear input feedback. | B3, B5, B7, B9, B11, B12
+B16 | UX | M1 three-day balance and integration check | Finished when a fresh tester can complete all three days, see a bad sale cost Renown, buy the upgrade, reach a score, and restart with no blocker. | B4, B6, B8, B10, B11, B12, B13, B14, B15
+
+## Milestone 2 — A Week in Hollowmere
+B17 | Engineering | Multi-day run state and sleep autosave/resume | Finished when a run persists at every sleep and resumes the same day, coin, Renown, inventory, upgrades, calendar, and customer state. | B2
+B18 | UX | Calendar and week-at-a-glance screen | Finished when the calendar shows current day, upcoming week-end, and available sleep actions clearly during the run. | B17
+B19 | Engineering | Essence comparison and ingredient inventory | Finished when ingredients show four numeric essences and quality in inventory and can be compared before brewing. | B1, B5
+B20 | Engineering | Wilting and shelf preservation system | Finished when ingredients lose quality over days unless stored on better shelves, and quality changes are visible in inventory and brew potency. | B17, B19
+B21 | Engineering | Clearing selection between two forests | Finished when each day lets the player choose Forest Edge or Bramble Hollow before foraging, with distinct pools, basket pressure, and light limits. | B5, B17
+B22 | Creative | Bramble Hollow forage art and hazards | Finished when Bramble Hollow’s dense brambles, gates, high-value spawns, scratch effects, and route choices are integrated as a distinct clearing. | B21
+B23 | Engineering | Recipe book, known recipes, and discovery | Finished when several known recipes can be brewed reliably, experimental essences can match a hidden recipe, and the ledger records the discovery. | B7, B19, B20
+B24 | Creative | Bottle colour/shape language and shelf display | Finished when each potion’s essence-derived colour and recipe-derived bottle shape render on shelves and can be recognized at a glance. | B23
+B25 | Engineering | Multiple-customer queue with patience and budgets | Finished when a day serves a queue of customers with budgets, patience timers, wrong-potion tolerance, and turn-away/walk-out results. | B9, B17, B23
+B26 | UX | Queue and customer-readability pass | Finished when the counter shows queue order, patience, budget, request fit, and wrong-potion risk without pausing the whole shop. | B25
+B27 | Engineering | Low-coin survival and Renown-collapse ending | Finished when low coin produces fewer customers/cheaper ingredients and collapsed Renown ends the run with a distinct shop-closed screen. | B17, B25
+B28 | Engineering | M2 shop upgrade set and visible changes | Finished when cauldron, shelves, scales, and bell upgrades can be bought, each changes play, and each is visible in the shop room. | B11, B20, B23, B25, B27
+B29 | UX | Week-end ledger and success ending | Finished when seven days close with a coin/Renown/recipe ledger and a distinct successful-week ending or Renown-collapse ending. | B17, B25, B27, B28
+B30 | Creative | M2 sound set | Finished when new forest clearing ambience, wilt/shelf cues, recipe-discovery chime, queue fidget/walkout sounds, and week-end music are integrated. | B22, B23, B25, B29
+B31 | Creative | M2 words and content voice pass | Finished when new ingredients, recipes, customers, upgrades, wilt warnings, discovery text, low-coin copy, and week endings are written and displayed in voice. | B22, B23, B25, B28, B29
+B32 | UX | M2 one-week balance and integration check | Finished when a tester can play, suspend, resume, compare/wilt ingredients, choose clearings, discover a recipe, serve a queue, survive low coin, buy upgrades, and reach both ending types. | B18, B20, B22, B24, B26, B28, B29, B30, B31
+
+## Milestone 3 — The Town’s Odd Requests
+B33 | Engineering | Recurring customer roster and story state | Finished when named customers return across days with persistent story flags, multi-part quirks, and continuing requests that advance when served well. | B25, B17
+B34 | Creative | Recurring character portraits and request art | Finished when the M3 recurring cast has distinct portraits, card frames, quirk icons, and small story-beat visuals integrated. | B33
+B35 | Engineering | Multi-part quirk matching and real-need resolution | Finished when requests check effect, strength, colour, smell, temperature, and bottle size, and correctly infer the customer’s real need from card text and hidden profile. | B33, B23, B24
+B36 | UX | M3 request-card judging interface | Finished when a player can read need, budget, patience, quirks, and likely fit from the card and inspect shelf/bottle choices against it. | B35
+B37 | Engineering | Budget-aware pricing and overcharge consequences | Finished when prices can be set against a customer’s budget, overcharging the rich is safe, overcharging the poor costs Renown, and refusal is handled. | B25, B35
+B38 | Engineering | Brew-on-the-spot and turn-away queue risk | Finished when an impatient customer can be asked to wait while brewing, and turning them away or making them wait too long risks the queue and Renown. | B25, B37
+B39 | Engineering | Torn recipe pages and targeted unknown-brew matching | Finished when torn pages show partial formulas, guide essence targeting, and complete Morwen ledger entries when a matching unknown brew is made. | B23, B35
+B40 | Engineering | Higher-tier cauldron: wider peak, more slots, multi-batch | Finished when upgraded cauldrons widen the peak window, allow more ingredients, and support multiple simultaneous batches with visible controls. | B7, B28
+B41 | Engineering | Expanded shop fittings including cat | Finished when new fittings, including a cat, visibly alter the room and change customer flow, patience, shelf life, prices, or brewing speed as described. | B28, B33, B37
+B42 | Engineering | Renown-gated customer, recipe-source, and fitting unlocks | Finished when Renown thresholds unlock new customers, recipe sources, and fittings, with locked items visible and explained. | B33, B39, B41
+B43 | UX | Town-standing grade screen | Finished when the run ends with a town-standing grade counting recipe discoveries, completed customer stories, coin, and Renown, plus restart. | B33, B39, B42
+B44 | Creative | M3 ledger, quirk, and fitting art set | Finished when Morwen’s torn pages, recipe-fill animations, quirk icons, higher cauldrons, new fittings, and cat animations are integrated and readable. | B39, B40, B41
+B45 | Creative | M3 sound set | Finished when recurring-customer cues, cat sounds, quirk-success/fail stings, torn-page chime, multi-batch cauldron layers, and town-standing music are integrated. | B33, B39, B40, B41, B43
+B46 | Creative | M3 words and story copy | Finished when recurring character requests, quirks, story continuations, torn-page clues, fitting text, and town-standing grade copy are written and displayed in voice. | B33, B35, B39, B41, B43
+B47 | UX | M3 town-standing balance and integration check | Finished when a tester can serve multi-quirk recurring customers, price against budgets, brew on the spot, finish torn pages, use higher cauldron/fittings/cat, unlock by Renown, and earn a town-standing grade. | B34, B36, B38, B40, B42, B43, B44, B45, B46
+
+## Milestone 4 — The Forest Knows What She Owed
+B48 | Engineering | Forage-zone data contract and Renown unlock chain | Finished when forest zones load from a shared data contract with gates, spawn tables, hazards, exits, and Renown-ordered locked/unlocked states, demonstrated on existing clearings. | B21, B42
+B49 | UX | Forage map and clearing-choice screen | Finished when the player can see all five zones, their unlocked/locked state, tool requirements, hazards, and choose one clearing per day. | B48
+B50 | Engineering | Tool inventory and forage tool effects | Finished when lantern, cooling pouch, and better basket can be equipped, consume/alter the outing correctly, and visibly help in zones that punish missing tools. | B48
+B51 | Creative | Tool art and in-forest tool feedback | Finished when lantern light, cooling pouch protection, basket capacity, and tool-use animations are integrated so their effects are instantly visible. | B50
+B52 | Engineering | Bramble Hollow route-choice and hazard pass | Finished when brambles scratch, cost time/basket space, and force meaningful route choices in the existing Bramble Hollow clearing. | B21, B50
+B53 | Creative | Bramble Hollow finalized zone art | Finished when Bramble Hollow’s final tileset, brambles, gates, spawns, hazards, and exit are integrated as a finished M4 zone. | B52
+B54 | Engineering | Moonfen zone | Finished when Moonfen is walkable with wet slow terrain, mist, fast-fading light, night-bloom spawn quality, gates, hazards, and exit. | B48, B50
+B55 | Creative | Moonfen zone art and atmosphere | Finished when Moonfen’s wet ground, mist, night blooms, lantern interplay, and exit are integrated as a distinct cool, misty clearing. | B54
+B56 | Engineering | Cinder Ridge zone | Finished when Cinder Ridge is walkable with hot footing, sparse fire-essence minerals, cooling-pouch pressure, gates, hazards, and exit. | B48, B50
+B57 | Creative | Cinder Ridge zone art and atmosphere | Finished when Cinder Ridge’s hot, sparse, dangerous footing, fire minerals, heat shimmer, and exit are integrated as a distinct clearing. | B56
+B58 | Engineering | Starfall Glade zone | Finished when Starfall Glade is walkable as the deepest, darkest, richest clearing with late unlock, final hazards, gates, and exit. | B48, B50
+B59 | Creative | Starfall Glade zone art and atmosphere | Finished when Starfall Glade’s dark, rich, starlit forest, final spawns, hazards, and Morwen-trail mood are integrated as the deepest clearing. | B58
+B60 | Engineering | Morwen half-recipe clues and clue ledger | Finished when each zone can yield one Morwen clue, clues are recorded in the ledger, and half-recipes point toward specific zones/brews. | B39, B48, B52, B54, B56, B58
+B61 | Engineering | Ledger collection screens for ingredients, recipes, and clues | Finished when the ledger records discovered ingredients, recipes, customer stories, and Morwen clues with readable collection states. | B39, B60
+B62 | Engineering | Deeper forest recipes and strange-request support | Finished when deeper-zone essences and higher-tier recipes can satisfy stranger requests and are recognized by the existing recipe/customer systems. | B23, B35, B60
+B63 | UX | Forest-trail ending screen | Finished when the run can end when the final clue is found, with an ending based on clues found, Renown, and recipes completed. | B59, B60, B61, B62
+B64 | Creative | M4 full forest art set | Finished when all five zones’ final tilesets, spawn art, hazards, gates, exits, tool effects, and clue-page visuals are integrated and mutually distinguishable. | B53, B55, B57, B59, B51, B60
+B65 | Creative | M4 sound set | Finished when all five zone ambiences/music, hazard cues, tool sounds, deeper-recipe chimes, and clue-discovery music are integrated. | B64, B60, B62
+B66 | Creative | M4 words and forest copy | Finished when zone descriptions, hazard warnings, tool text, deeper ingredient/recipe names, Morwen clues, ledger entries, and forest-trail ending copy are written in voice. | B60, B61, B62, B63
+B67 | UX | M4 forest-trail balance and integration check | Finished when a tester can unlock and forage all five zones with tools, make route choices under hazards/light/basket, collect all five clues, brew deeper recipes, and reach the forest-trail ending. | B49, B53, B55, B57, B59, B61, B62, B63, B64, B65, B66
+
+## Milestone 5 — The Grand Hollowmere Market Fair
+B68 | Engineering | Full-month calendar and day-count run | Finished when a run spans the full in-game month with day count, month-end triggers, and all prior systems running across the longer arc. | B29, B43, B67
+B69 | Engineering | Scheduled event system | Finished when Guild inspection, festival, and storm events appear on the calendar and alter foraging, customers, and Renown on their scheduled days. | B68
+B70 | UX | Event calendar and warning UI | Finished when upcoming events, active effects, and event outcomes are shown clearly on the calendar and during affected days. | B69
+B71 | Engineering | Guild inspection event | Finished when a Guild inspection day checks shop state and applies Renown/coin/customer consequences with readable pass/fail outcomes. | B69, B41
+B72 | Engineering | Festival event | Finished when a festival day changes customer mix, requests, prices, and Renown opportunities and resolves into a festival report. | B69, B35, B37
+B73 | Engineering | Storm event | Finished when a storm day restricts or alters foraging, damages/limits ingredients, and changes customer behavior with clear pre-warning. | B69, B48
+B74 | Engineering | Complete Morwen trail and recurring-story conclusions | Finished when all five clues combine into Morwen’s complete trail and all recurring customer stories can reach their conclusions in the full-month run. | B60, B33, B68
+B75 | Creative | Full-month customer roster and request content | Finished when the full month’s customer roster, request cards, and quirk combinations are written, data-entered, and integrated. | B74
+B76 | Creative | Full-month recurring-story continuation and conclusion content | Finished when every recurring customer’s continuations and conclusions are written, data-entered, and integrated into the full-month roster. | B74, B75
+B77 | Creative | Complete ingredient content | Finished when the full ingredient pool’s names, essences, quality bands, tags, wilt data, and zone spawn values are written, data-entered, and integrated. | B62, B68
+B78 | Creative | Complete recipe content | Finished when every known, discoverable, and torn-page recipe’s name, essence profile, potency band, shape, and ledger text are written, data-entered, and integrated. | B39, B77
+B79 | Creative | Complete upgrade, fitting, tool, and hazard content | Finished when all shop upgrades, fittings, cat behavior, tools, and forest hazards are written, data-entered, and integrated for the full month. | B41, B50, B69
+B80 | Engineering | Market Fair final-grade system | Finished when reaching the Grand Hollowmere Market Fair produces a final grade on Renown, recipes, and coin, records the result, and offers a new run. | B68, B74, B78
+B81 | Engineering | Endless post-game continuation | Finished when after the Fair the player can continue ongoing days with customers, ledger completion, upgrades, and scoring without breaking the completed run. | B80
+B82 | UX | Market Fair and final-grade screen | Finished when the Fair scene presents the shop’s stall, final grade breakdown, story closure, and new-run/continue choices as a finished ending. | B80
+B83 | Creative | Grand Hollowmere Market Fair art set | Finished when the Fair stall, crowd, decorations, grade presentation, and post-Fair shop visuals are integrated as a warm, crowded finale. | B82
+B84 | Creative | Event art set | Finished when Guild inspection, festival, and storm visuals, icons, customer variants, and day treatments are integrated and readable. | B69, B71, B72, B73
+B85 | Creative | Full-month customer and story art set | Finished when every full-month customer, recurring-story beat, request card, and story conclusion visual is integrated in the final art style. | B75, B76
+B86 | Creative | Complete ingredient, potion, and ledger art set | Finished when the full ingredient pool, potion bottles, recipe pages, and ledger collection art are integrated and readable. | B77, B78
+B87 | Creative | M5 sound set | Finished when event stingers, festival/fair music, storm/guild ambience, story-conclusion cues, and post-game music states are integrated. | B69, B74, B80, B83, B84
+B88 | Creative | M5 words and ending copy | Finished when event copy, full-trail closure, recurring-story conclusions, Fair grade text, new-run prompt, and endless post-game flavor are written and displayed in voice. | B74, B76, B80, B81
+B89 | UX | Full-month balance and integration check | Finished when a tester can play from day one to the Market Fair, plan around all three events, finish the Morwen trail and recurring stories, receive a final grade, start a new run, and continue post-game without blockers. | B70, B75, B76, B77, B78, B79, B81, B82, B83, B84, B85, B86, B87, B88
+B90 | UX | Post-game ledger-completion and replay check | Finished when a tester can continue after the Fair, keep completing ledger pages and customers, and start a fresh run to chase a better grade. | B81, B89

@@ -1,3 +1,3 @@
-create_ticket(to, title, what, done, after=[])
-    Give a lead one piece of work. done is how you will know it is finished. after lists the
-    tickets that must be accepted before this one can start.
+create_ticket(to, title, what, done, after=[], milestone=None)
+    Put one piece of work for a lead in the backlog. Nothing starts until it is committed. done is how you will know it is finished. after lists the
+    tickets that must be accepted before this one can start. milestone is the number of the milestone it belongs to, the one being built if left out.

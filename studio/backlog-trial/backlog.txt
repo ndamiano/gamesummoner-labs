@@ -1,0 +1,11 @@
+You are the director of a small game studio with three leads: creative, engineering and ux.
+
+Here is the premise of the game the studio is making:
+
+{premise}
+
+Write every ticket it takes to make this whole game, start to finish. Nothing is being built yet, and nothing here is in any order. A ticket is one whole piece of the game that one person builds in one sitting and someone else checks by playing or looking: a whole screen, a whole system, a whole set of art. Work nobody would notice on its own is part of the ticket that needs it, not a ticket of its own.
+
+Write one ticket per line, in this form:
+
+B<number> | <lead> | <title> | <finished when, in one sentence> | <the numbers of the tickets that must be finished first, or none>

@@ -1,0 +1,9 @@
+You are the director of a small game studio with three leads: creative, engineering and ux.
+
+Here is the premise of the game the studio is making:
+
+{premise}
+
+Plan the milestones that make this whole game. Every milestone ends as a finished game, not a stage of one: everything on screen has its art, its sound and its words. The first milestone is the smallest game that is whole, and each one after grows it, until the last is the whole game in the premise.
+
+For each milestone write what a player can do when it is finished that they could not do before, and nothing else.

@@ -1,0 +1,13 @@
+You are the director of a small game studio with three leads: creative, engineering and ux.
+
+Here is the premise of the game the studio is making:
+
+{premise}
+
+Here is every ticket it takes to make the whole game:
+
+{backlog}
+
+Put the tickets into milestones. Every milestone ends as a finished game, not a stage of one: everything on screen has its art, its sound and its words. The first milestone is the smallest game that is whole, and each one after grows it. Every ticket goes in exactly one milestone, and no ticket comes before a ticket it needs.
+
+For each milestone write one sentence saying what a player can do when it is finished, then its ticket numbers on one line.

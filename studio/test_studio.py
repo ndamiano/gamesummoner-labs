@@ -104,12 +104,13 @@ def test_a_meeting_becomes_tickets_that_fresh_workers_pick_up_and_leads_carry_to
                         'print(create_ticket("ux", "The HUD", "What is drawn over the play space.", '
                         '"design/ux/hud.md says where each thing sits", ["T1"]))\n'
                         'print(create_ticket(to="ux", title="x", what="x", done="x", after="T9"))\n'
+                        'print(commit_tickets(["T1", "T2"]))\nprint(commit_tickets(["T7"]))\n'
                         'print(accept("T1"))')),
             ("page written", do("reject", ticket="T1", why="There is no wave on state.")),
             ("wave is on state now", do("accept", ticket="t1")),
             ("", python('print(create_ticket("creative", "Cat sprite", "One cat.", "it is in assets"))\n'
                         'print(create_ticket("creative", "Rat sprite", "One rat.", "it is in assets"))\n'
-                        'print(wait())')),
+                        'print(commit_tickets(["T3", "T4"]))\nprint(wait())')),
             ("art is under way", held_until(lambda: "creative-T3" in live() and any(w.startswith("ux-T2") for w in box["model"].seen),
                                             do("send_message", to="ux", text="How is the HUD?"))),
             ("hud spec written", do("look_test", js="return window.__game.state.wave")),
@@ -174,7 +175,7 @@ def test_a_meeting_becomes_tickets_that_fresh_workers_pick_up_and_leads_carry_to
     assert "A canvas page." not in said(team, "creative")
     assert "Cats guard the stalls." in model.seen["ux"][0][1]["content"]
     system = model.seen["director"][0][0]["content"]
-    assert "create_ticket(to, title, what, done, after=[])" in system and "{calls}" not in system
+    assert "create_ticket(to, title, what, done, after=[], milestone=None)" in system and "commit_tickets(tickets)" in system and "{calls}" not in system
     assert "deliver(ticket, report)" in model.seen["ux"][0][0]["content"]
     assert "create_ticket" not in model.seen["ux"][0][0]["content"] and "blind_test(js, new_player=False)" in model.seen["ux"][0][0]["content"]
     assert [s["function"]["name"] for s in lab.SCHEMAS] == ["python"]
@@ -184,20 +185,26 @@ def test_a_meeting_becomes_tickets_that_fresh_workers_pick_up_and_leads_carry_to
     assert ("creative:\nThe docks at night.\n\nengineering:\nOne page, state on "
             "window.__game.\n\nux:\nA HUD over the play space.") in director
     assert "There is no lead called 'product'" in director
-    batch = next(str(m["content"]) for row in turns for m in row["added"] if "Ticket T1 given to engineering." in str(m["content"]))
-    assert all(line in batch for line in ("Ticket T2 comes after T1, which the director has not accepted yet.",
+    batch = next(str(m["content"]) for row in turns for m in row["added"] if "Ticket T1 is in the backlog for milestone 1." in str(m["content"]))
+    assert all(line in batch for line in ("Committed: T1, T2. Each starts when the tickets it comes after are accepted.",
+                                          "Planning is finished. After this program you start fresh",
+                                          "Nothing was committed. Not in the backlog: T7.",
                                           "There is no ticket T9, so nothing was made.",
                                           "; its lead has not delivered it, and has been told you want to accept it."))
     assert "The director tried to accept ticket T1 (A page that runs), but you have not delivered it." in said(team, "engineering")
     assert "Ticket T5 is withdrawn." in director
-    assert team.seats["ux"].notices == ["The director withdrew ticket T5 (Oops). It is no longer yours:\n\nMine by mistake."]
+    assert team.seats["ux"].notices == ["The director accepted ticket T2 (The HUD)."]
     assert "The worker on ticket T1 (A page that runs), for the engineering lead, has finished and reports:\n\npage written" in director
     assert "The engineering lead says ticket T1 (A page that runs) is ready:\n\nwave is on state now" in director
     assert "Finished when: state.wave reads 1\n\n[0.0 of the studio's 48 hours are used.]" in director
     assert "The engineering lead proposes:\n\nNext, a second map." in director
     assert 'They said:\n\nGive the route' in director
-    assert ("T1 [accepted] engineering: A page that runs\nT2 [accepted] ux: The HUD (after T1)\nT3 [working] creative: Cat sprite\n"
-            "T4 [given] creative: Rat sprite\nT5 [withdrawn] ux: Oops") in director
+    assert ("T1 [accepted] milestone 1, engineering: A page that runs\nT2 [accepted] milestone 1, ux: The HUD (after T1)\n"
+            "T3 [working] milestone 1, creative: Cat sprite\nT4 [given] milestone 1, creative: Rat sprite\n"
+            "T5 [withdrawn] milestone 1, ux: Oops") in director
+    planned = next(m for m in model.seen["director"] if "Planning is finished and building starts now" in m[1]["content"])
+    assert len(planned) == 2 and "What should milestone one hold?" not in json.dumps(planned)
+    assert "design/director/plan.md" in planned[1]["content"] and "page written" in planned[1]["content"]
     waited = next(i for i, row in enumerate(turns) if "print(wait())" in json.dumps(row["added"]))
     assert "art is under way" in "".join(turns[waited + 1]["told"])
 
@@ -271,9 +278,9 @@ def test_a_meeting_becomes_tickets_that_fresh_workers_pick_up_and_leads_carry_to
     assert "picked up ticket T4" not in creative
     assert team.book["queued"] == [{"lead": "creative", "ticket": "T4", "back": ""}]
 
-    assert "The director created ticket T1 for engineering: A page that runs" in ux
-    assert "The director created ticket T1 for engineering" not in engineering
-    assert "The director created ticket T2 for ux: The HUD" in engineering and "The director created ticket T2 for ux" not in ux
+    assert "The director committed ticket T1 for engineering: A page that runs" in ux
+    assert "The director committed ticket T1 for engineering" not in engineering
+    assert "The director committed ticket T2 for ux: The HUD" in engineering and "The director committed ticket T2 for ux" not in ux
     assert "If this breaks something you own, or cannot be done as written, tell the director why." in creative
 
     tickets = {t["id"]: t for t in team.book["tickets"]}
@@ -296,7 +303,7 @@ def test_a_silent_lead_is_reminded_once_of_the_ticket_it_holds_and_an_idle_studi
     team, model = make(tmp_path, {
         "director": [
             ("", do("meeting", about="What next?")),
-            ("Bigger buttons.", do("create_ticket", to="creative", title="A cat", what="One cat.", done="it is drawn")),
+            ("Bigger buttons.", python('print(create_ticket("creative", "A cat", "One cat.", "it is drawn"))\nprint(commit_tickets("T1"))')),
             ("nothing will happen until you act", do("end_run", summary="nothing left")),
         ],
         "ux": [
@@ -328,7 +335,7 @@ def test_an_art_worker_that_asks_for_art_takes_no_turn_until_all_of_it_has_lande
     monkeypatch.setattr(lab.assets, "landed", lambda run, e: e["id"] == "cat")
     team, model = make(tmp_path, {
         "director": [
-            ("", do("create_ticket", to="creative", title="Two sprites", what="A cat and a rat.", done="both drawn")),
+            ("", python('print(create_ticket("creative", "Two sprites", "A cat and a rat.", "both drawn"))\nprint(commit_tickets(["T1"]))')),
             ("has finished and reports:\\n\\ncat drawn", do("end_run", summary="drawn")),
         ],
         "creative": [
@@ -406,11 +413,13 @@ def test_a_closed_milestone_restarts_each_lead_after_its_notes_turn_and_asks_the
             ("", do("meeting", about="What should milestone one hold?")),
             ("Build the page.", python('print(create_ticket("engineering", "A page", "index.html.", "it loads"))\n'
                                        'print(create_ticket("ux", "A title", "design/ux/title.md.", "it is written"))\n'
+                                       'print(create_ticket("creative", "Cats", "Cat art.", "they are drawn", [], 2))\n'
+                                       'print(commit_tickets(["T1", "T2"]))\n'
                                        'print(close_milestone("too early"))')),
             ("title written", held_until(lambda: all(box["team"].ticket(t)["status"] == "ready" for t in ("T1", "T2")), python(
                 'print(accept("T1"))\nprint(accept("T2"))\n'
-                'print(create_ticket("engineering", "A sound", "A click.", "it plays"))'))),
-            ("sound written", python('print(accept("T3"))\nprint(close_milestone("The page runs. Next: cats."))\n'
+                'print(create_ticket("engineering", "A sound", "A click.", "it plays"))\nprint(commit_tickets(["T4"]))'))),
+            ("sound written", python('print(accept("T4"))\nprint(close_milestone("The page runs. Next: cats."))\n'
                                      'print(meeting(about="Too soon?"))\n'
                                      'print(create_ticket("ux", "Early", "x", "x"))')),
             ("Milestone 2 starts now", do("meeting", about="What does milestone two hold?")),
@@ -421,7 +430,7 @@ def test_a_closed_milestone_restarts_each_lead_after_its_notes_turn_and_asks_the
                            ("", do("finish", report="page written"))],
         "ux-T2": [("", python('print(write_file(path="design/ux/title.md", content="A title."))')),
                   ("", do("finish", report="title written"))],
-        "engineering-T3": [("", do("finish", report="sound written"))],
+        "engineering-T4": [("", do("finish", report="sound written"))],
     })
     box["team"] = team
     late = deadline(team)
@@ -429,14 +438,16 @@ def test_a_closed_milestone_restarts_each_lead_after_its_notes_turn_and_asks_the
     assert team.ended == {"by": "director", "summary": "two milestones"}
     assert [c["note"] for c in team.book["closed"]] == ["The page runs. Next: cats."]
     assert team.book["closing"] is None and team.book["fresh"] == []
-    assert [t["id"] for t in team.book["tickets"]] == ["T1", "T2", "T3"]
+    assert [(t["id"], t["status"], t["milestone"]) for t in team.book["tickets"]] == [
+        ("T1", "accepted", 1), ("T2", "accepted", 1), ("T3", "backlog", 2), ("T4", "accepted", 1)]
+    assert not any(w.startswith("creative-T3") for w in model.seen)
     before = said(team, "director")
     assert "The milestone was not closed. Still open: T1, T2." in before
     assert before.count("Every ticket is accepted and nothing is in work.") == 1
     assert "Ticket T2 is accepted.\n\nEvery ticket is accepted and nothing is in work." in before
     assert before.count("This is the last ticket still open.") == 1
     assert "Finished when: it plays\n\nThis is the last ticket still open." in before
-    assert "Ticket T3 is accepted.\nThe milestone is closing." in before
+    assert "Ticket T4 is accepted.\nThe milestone is closing." in before
     assert before.count("The milestone is closing.") == 3
     for seat in lab.SEATS:
         last = json.dumps(model.seen[seat][-1])
@@ -450,7 +461,7 @@ def test_a_closed_milestone_restarts_each_lead_after_its_notes_turn_and_asks_the
         last = json.dumps(turns[-1])
         assert f"{seat} remembers the page." in last and "What does milestone two hold?" in last
         assert f"{seat} has a late word." in json.dumps(model.seen["director"][-1])
-    assert "Milestone 2 starts now. Start it with a meeting." in json.dumps(model.seen["director"][-1])
+    assert "Milestone 2 starts now. Its tickets are in the backlog" in json.dumps(model.seen["director"][-1])
 
 
 def test_leads_reach_each_other_only_through_a_defect_for_the_director_or_one_question_with_one_answer(tmp_path, monkeypatch):
@@ -461,7 +472,7 @@ def test_leads_reach_each_other_only_through_a_defect_for_the_director_or_one_qu
             ("", do("meeting", about="What next?")),
             ("reports a defect", held_until(lambda: "stopped without answering" in said(box["team"], "ux"), python(
                 'print(create_ticket("engineering", "A page", "index.html.", "it loads"))\n'
-                'print(end_run("asked and answered"))'))),
+                'print(commit_tickets(["T1"]))\nprint(end_run("asked and answered"))'))),
         ],
         "ux": [
             ("What next?", do("propose", text="Bigger buttons.")),
@@ -496,6 +507,6 @@ def test_leads_reach_each_other_only_through_a_defect_for_the_director_or_one_qu
     assert "There is no other lead called 'ux'." in ux
     assert "Leads do not message each other. This went to the director, who decides what engineering is asked to do." in ux
     assert team.book["questions"] == []
-    created = "The director created ticket T1 for engineering: A page"
+    created = "The director committed ticket T1 for engineering: A page"
     assert [n[:len(created)] for n in team.seats["creative"].notices] == [created]
     assert [n[:len(created)] for n in team.seats["ux"].notices] == [created]

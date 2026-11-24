@@ -1,1 +1,1 @@
-The milestone is closing. Each lead is writing its notes, and then everyone starts the next milestone fresh. Put anything you will need into design/director/notes.md in this program; nothing can be ticketed until the next milestone starts.
+The milestone is closing. Each lead is writing its notes, and then everyone starts the next milestone fresh. Put anything you will need into design/director/notes.md in this program; nothing can be committed until the next milestone starts.

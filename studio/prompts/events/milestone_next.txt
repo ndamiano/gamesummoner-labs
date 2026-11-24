@@ -1,1 +1,1 @@
-Milestone {next} starts now. Start it with a meeting.
+Milestone {next} starts now. Its tickets are in the backlog: read them with tickets, change what the last milestone taught you, and commit the ones this milestone needs.

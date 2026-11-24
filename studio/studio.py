@@ -57,14 +57,15 @@ DIRECTOR = "director"
 LEADS = ("creative", "engineering", "ux")
 SEATS = (DIRECTOR, *LEADS)
 SAID = {"send_message": ("to", "text"), "tickets": (), "git": ("args",), "wait": (),
-        "create_ticket": ("to", "title", "what", "done", "after"), "accept": ("ticket",),
+        "create_ticket": ("to", "title", "what", "done", "after", "milestone"), "commit_tickets": ("tickets",),
+        "accept": ("ticket",),
         "reject": ("ticket", "why"), "meeting": ("about",), "end_run": ("summary",), "propose": ("text",),
         "deliver": ("ticket", "report"), "finish": ("report",), "screenshot": ("js",), "view_image": ("path",),
         "blind_test": ("js", "new_player"), "look_test": ("js",), "mock": ("path",), "close_milestone": ("note",),
         "alert_defect": ("path", "what"), "request_information": ("lead", "question")}
 LEAD_PROGRAM = ["send_message", "alert_defect", "request_information", "propose", "deliver", "tickets", "screenshot", "view_image", "git", "wait"]
 PROGRAM = {
-    DIRECTOR: ["send_message", "meeting", "create_ticket", "tickets", "accept", "reject", "screenshot",
+    DIRECTOR: ["send_message", "meeting", "create_ticket", "commit_tickets", "tickets", "accept", "reject", "screenshot",
                "view_image", "blind_test", "look_test", "git", "wait", "close_milestone", "end_run"],
     "creative": [*LEAD_PROGRAM, "look_test"],
     "engineering": LEAD_PROGRAM,
@@ -88,6 +89,7 @@ WORKER_TURNS = 150
 GIT_SECONDS = 60
 GIT_CHARS = 12000
 CLOSED = ("accepted", "withdrawn")
+SHELVED = (*CLOSED, "backlog")
 TICK = 15
 RETRY = 60
 IMAGES = 2
@@ -250,7 +252,9 @@ class Agent:
             parts = [text("system/director", hours=hours) if self.name == DIRECTOR else text(f"system/lead_{self.name}"),
                      text("system/studio", seat=self.name, hours=hours)]
             closed = self.team.book.get("closed") or []
-            if closed:
+            if self.team.book.get("planned") and not closed:
+                opening = text("task/opening_planned", ask=self.team.ask_text, seat=self.name, notes=self.notes(), map=self.team.map())
+            elif closed:
                 opening = text("task/opening_fresh", ask=self.team.ask_text, seat=self.name, closed=len(closed),
                                next=len(closed) + 1, note=closed[-1]["note"], notes=self.notes(), map=self.team.map())
             elif self.name == DIRECTOR:
@@ -442,6 +446,11 @@ class Agent:
 
     def create_ticket(self, args):
         return self.team.create(args), None
+
+    def commit_tickets(self, args):
+        answer, planned = self.team.take_on(args.get("tickets"))
+        self.rest = self.rest or planned
+        return answer, None
 
     def tickets(self, args):
         return self.team.listing(), None
@@ -664,7 +673,7 @@ class Team:
 
     def listing(self):
         with self.booking:
-            rows = [f"{t['id']} [{t['status']}] {t['lead']}: {t['title']}"
+            rows = [f"{t['id']} [{t['status']}] milestone {t['milestone']}, {t['lead']}: {t['title']}"
                     + (f" (after {', '.join(t['after'])})" if t["after"] else "") for t in self.book["tickets"]]
         return "\n".join(rows) or "There are no tickets yet."
 
@@ -689,20 +698,39 @@ class Team:
             unknown = [a for a in after if not self.ticket(a)]
             if unknown:
                 return f"There is no ticket {', '.join(unknown)}, so nothing was made. {self.listing()}"
-            t = {"id": f"T{len(self.book['tickets']) + 1}", "lead": to, **need, "after": after,
-                 "status": "held", "at": round(self.elapsed), "report": "", "sent_back": 0}
+            milestone = int(args.get("milestone") or len(self.book.get("closed") or []) + 1)
+            t = {"id": f"T{len(self.book['tickets']) + 1}", "lead": to, **need, "after": after, "milestone": milestone,
+                 "status": "backlog", "at": round(self.elapsed), "report": "", "sent_back": 0}
             self.book["tickets"].append(t)
-            open_after = [a for a in after if self.ticket(a)["status"] not in CLOSED]
-            if not open_after:
-                self.give(t)
-            for lead in LEADS:
-                if lead != to:
-                    self.post("harness", lead, text("events/ticket_created", **t), wakes=False)
             self.keep()
-        tiers.log(f"ticket {t['id']} for {to}: {t['title']} [{t['status']}]")
-        if open_after:
-            return text("events/ticket_blocked", id=t["id"], after=", ".join(open_after))
-        return f"Ticket {t['id']} given to {to}."
+        tiers.log(f"ticket {t['id']} for {to}, milestone {milestone}: {t['title']} [backlog]")
+        return f"Ticket {t['id']} is in the backlog for milestone {milestone}."
+
+    def take_on(self, ids):
+        ids = [str(i).strip().upper() for i in ([ids] if isinstance(ids, str) else ids or [])]
+        with self.booking:
+            if self.book.get("closing"):
+                return text("events/milestone_closing"), False
+            wrong = [i for i in ids if not self.ticket(i) or self.ticket(i)["status"] != "backlog"]
+            if wrong or not ids:
+                return f"Nothing was committed. Not in the backlog: {', '.join(wrong) or 'no tickets were named'}. {self.listing()}", False
+            planned = not self.book.get("planned")
+            if planned:
+                self.book["planned"], self.book["fresh"] = True, list(SEATS)
+            chosen = [self.ticket(i) for i in ids]
+            for t in chosen:
+                t["status"], t["at"] = "held", round(self.elapsed)
+                for lead in LEADS:
+                    if lead != t["lead"]:
+                        self.post("harness", lead, text("events/ticket_created", **t), wakes=False)
+            stuck = [f"{t['id']} (after {', '.join(a for a in t['after'] if self.ticket(a)['status'] == 'backlog')})"
+                     for t in chosen if any(self.ticket(a)["status"] == "backlog" for a in t["after"])]
+            self.release()
+            self.keep()
+        tiers.log(f"committed {', '.join(ids)}" + (", and planning is over; every seat starts fresh" if planned else ""))
+        return "\n\n".join(filter(None, [text("events/committed", ids=", ".join(ids)),
+                                         stuck and text("events/commit_waits", stuck="; ".join(stuck)),
+                                         planned and text("events/planning_over")])), planned
 
     def move(self, who, tid, status, note, worker=None):
         with self.booking:
@@ -715,20 +743,22 @@ class Team:
                 if not note:
                     return "Say what was made, where it is, and how you checked it. Nothing was sent."
                 t["status"], t["report"] = "ready", note
-                t["asked"] = all(other["status"] in CLOSED for other in self.book["tickets"] if other is not t)
+                t["asked"] = all(other["status"] in SHELVED for other in self.book["tickets"] if other is not t)
                 stopped = self.dismiss(t)
                 ready = text("events/ticket_ready_worker" if worker else "events/ticket_ready", **t)
                 self.post("harness", DIRECTOR, ready + ("\n\n" + text("events/milestone_last") if t["asked"] else ""))
                 answer = f"The director has been told ticket {t['id']} is ready."
                 if stopped:
                     answer += " " + text("events/deliver_stopped_worker", id=t["id"])
-            elif status == "rejected" and t["status"] in ("given", "held", "working"):
+            elif status == "rejected" and t["status"] in ("given", "held", "working", "backlog"):
                 if not note:
                     return "Say why. Nothing was withdrawn."
+                shelved = t["status"] == "backlog"
                 t["status"], t["closed"] = "withdrawn", round(self.elapsed)
                 self.dismiss(t)
                 self.book["queued"] = [q for q in self.book["queued"] if q["ticket"] != t["id"]]
-                self.post("harness", t["lead"], text("events/ticket_withdrawn", **t, why=note), wakes=False)
+                if not shelved:
+                    self.post("harness", t["lead"], text("events/ticket_withdrawn", **t, why=note), wakes=False)
                 self.release()
                 answer = f"Ticket {t['id']} is withdrawn." + self.settled(who, t)
             elif t["status"] != "ready":
@@ -756,7 +786,7 @@ class Team:
         return answer
 
     def settled(self, who, t):
-        if who != DIRECTOR or t.get("asked") or any(o["status"] not in CLOSED for o in self.book["tickets"]):
+        if who != DIRECTOR or t.get("asked") or any(o["status"] not in SHELVED for o in self.book["tickets"]):
             return ""
         return "\n\n" + text("events/milestone_question")
 
@@ -765,7 +795,7 @@ class Team:
 
     def close(self, note):
         with self.booking:
-            still = [t["id"] for t in self.book["tickets"] if t["status"] not in CLOSED]
+            still = [t["id"] for t in self.book["tickets"] if t["status"] not in SHELVED]
             if not note:
                 return "Say what the next milestone needs to know. Nothing was closed."
             if still or self.book["meeting"] or self.turning():

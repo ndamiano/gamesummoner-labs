@@ -1,0 +1,3 @@
+commit_tickets(tickets)
+    Start work on tickets from the backlog, given as a list of ticket numbers. Each goes to its lead, and a worker picks it up once the tickets it
+    comes after are accepted. Commit only what the milestone being built needs.

@@ -1,0 +1,15 @@
+The prompt we're creating the game for:
+
+```
+{ask}
+```
+
+Planning is finished and building starts now. You are starting fresh: what was read and said during planning is set aside, and the files hold everything. The premise is design/creative/premise.md, the definition of done is design/director/done.md and the milestones are design/director/plan.md. Every ticket for the whole game is in the backlog, and the tickets of milestone 1 are committed.
+
+Your notes, design/{seat}/notes.md:
+
+```
+{notes}
+```
+
+{map}

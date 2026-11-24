@@ -1539,6 +1539,110 @@ talk cost more rework than the $1.28 the messages cost.
 `potion-shop-5` at the same dollar; defects and questions logged, and what the director did with
 each; worker read turns before first write; the build at $3, played.
 
+### 2026-11-23: `potion-shop-6`: cap at $3.01 in 1.5 h, milestone one not closed, no night
+
+Run e1738d233432, kept at `~/output/studio/potion-shop-6`. 26 tickets, 18 accepted, 3 working,
+3 given, 2 held. 18 workers.
+
+**Spend.** Workers $2.06 (18, mean 54 turns and $0.114; `potion-shop-5` 73 and $0.149). Leads and
+director $0.96: engineering $0.45 (226 turns, 98 of them playing the game), creative $0.29,
+director $0.16, ux $0.06. Wait-only turns 30, $0.03 (`potion-shop-5`: 141, $0.24 over $6).
+
+**Lead messaging.** One `alert_defect` (ux, art paths in `data/essences.json`), two questions
+logged, both from engineering. No lead-to-lead `send_message` was redirected.
+
+**The build, played with held keys and clicks** (`judge-*.png`). Title, note, shop, forage (8
+picked, qualities and essences shown), brew (two ingredients, stoke, stir, bottle, result card),
+sell (pick, price, hand over, coin 12 to 24, renown 5 to 7) all work, and it is the best looking
+build so far. There is no night: T10 (ledger, day rollover, save), T11 (sound) and T12
+(integration) were never started, so the day cannot end. A "Back in the shop." toast stays on
+screen over every later panel. A tap of E shorter than a frame is missed. `potion-shop-5` at $3
+had the whole day and the levy.
+
+**Where it went (Claude's reading).** Engineering tickets ran one after another and were the
+critical path. While they queued, creative and ux bought eleven side tickets (art ids and numbers
+moved into data, two judge passes, the fixes the judges asked for) and the last three core
+tickets did not start. At the cap the three worker slots held a re-render of five art pieces, a
+words sweep and six defect fixes from a judge pass, with T10 and T11 queued behind them. Cheaper per turn and per worker than `potion-shop-5`, and less of the game.
+
+### 2026-11-24: correction to the `potion-shop-6` reading: nothing jumped the queue
+
+The entry above says side tickets held slots ahead of T10. Wrong. T10 waited on T9, and T9 was
+accepted at 13:06, three minutes before the cap. The director planned engineering as a chain
+(scaffold, shop, forage, brew, sell, night, sound, integration), one worker per lead, so
+engineering was single file for 85 minutes. Creative and ux finished their planned tickets by
+12:17 and the director filled their free slots with T14 to T26. Those tickets did not delay
+night; they spent the money night needed. One real waste: T22 took engineering's slot 24 seconds
+before T9 was accepted, and the engineering lead had already done T22 itself.
+
+### 2026-11-24: `backlog-trial`: can the model plan a whole game as tickets and milestones?
+
+Nick's idea: `create_ticket` should mean "this work exists", not "do this work"; only committed
+tickets are worked. Three trials on `potion-shop-6`'s premise, two calls each, the second in a
+fresh context, about $0.05 a trial. Files in `backlog-trial/`.
+
+| Trial | Order | Whole game | Milestone one |
+|---|---|---|---|
+| 1 | tickets, then sort into milestones | 213 tickets | 156 |
+| 2 | same, with a ticket's size stated | 80 | 69 |
+| 3 | milestones, then tickets for each | 90 | 16 |
+
+- Trial 1: every ticket placed once and in dependency order, but tickets were a human team's
+  size ("write the tone bible", "input remapping").
+- Trial 2: the size sentence fixed ticket size. The sort got worse: milestone one was the whole
+  game through its ending, and later milestones were content fill, accessibility and "final look
+  and sound". A list written as one dependency web has no slices to cut along.
+- Trial 3: five milestones of 15 to 23 tickets. Milestone one is a three-day run with a score and
+  a restart. Its tickets are wide, not a chain: forage, brew and the shop screen each need only
+  the data ticket. Still present: art, sound and words as tickets apart from their screen, and a
+  "polish" and a "balance and integration check" ticket.
+- At `potion-shop-6`'s $0.17 an accepted ticket: milestone one about $2.70, whole game about $15.
+
+Wording is Claude's draft. The size sentence, with a game-specific example removed at Nick's word:
+"A ticket is one whole piece of the game that one person builds in one sitting and someone else
+checks by playing or looking: a whole screen, a whole system, a whole set of art. Work nobody
+would notice on its own is part of the ticket that needs it, not a ticket of its own."
+
+### 2026-11-24: the harness has a backlog, a commit and a planning phase
+
+Built on Nick's "Yeah". No run yet. 6 of 6 tests.
+
+- `create_ticket(to, title, what, done, after, milestone)` puts a ticket in the backlog. No
+  worker, no notice, no wake.
+- `commit_tickets(tickets)` is the only thing that starts work. Committed tickets go to their
+  leads as before. A committed ticket that comes after a backlog ticket is named in the answer.
+- Planning: the director writes done.md, plan.md and every ticket for every milestone, then
+  commits milestone one. That first commit ends planning: every seat starts fresh, opened by
+  `task/opening_planned.txt`, and the director takes no turn until a ticket is ready.
+- Backlog tickets do not hold a milestone open, and withdrawing one tells nobody.
+- Later milestones open with "its tickets are in the backlog... commit the ones this milestone
+  needs" in place of "start it with a meeting". The meeting call is still there.
+
+Wording, all Claude's drafts, unread by Nick: `system/director.txt` (three paragraphs),
+`task/opening_director.txt` (planning steps and the size sentence), `task/opening_planned.txt`,
+`calls/create_ticket.txt`, `calls/commit_tickets.txt`, `events/committed.txt`,
+`events/commit_waits.txt`, `events/planning_over.txt`, `events/milestone_next.txt`, and
+"ticket" to "commit" in `events/milestone_last.txt`, `milestone_question.txt`,
+`milestone_closing.txt`, `ticket_created.txt`, `system/studio.txt`.
+
+Not built: a rule stopping the director committing found work mid-milestone (wording only), and
+any change to how leads report found work (still `propose` and `alert_defect`, which wake the
+director).
+
+### 2026-11-24: `potion-shop-7` planned: same ask, $3 cap, backlog and planning phase
+
+Nick's go: "go for the run". Same ask, low thinking, `usd_cap` 3. One run. The only change since
+`potion-shop-6` is the backlog, `commit_tickets` and the planning phase, with their draft wording.
+
+**Hypothesis (Claude's draft).** The director plans the whole game as tickets, commits a small
+milestone one, and closes it inside $3 with a game that has a start and an end. It fails if
+planning itself is expensive, if milestone one is committed large, or if found work is committed
+mid-milestone the way T14 to T26 were created in `potion-shop-6`.
+
+**Measured.** Dollars when planning ends; tickets in the backlog by milestone; tickets committed
+at the first commit and after it; dollars when milestone one closes, if it does; the build at $3,
+played.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
