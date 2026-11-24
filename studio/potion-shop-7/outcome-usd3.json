@@ -1,0 +1,16 @@
+{
+ "run": "a94c28b97908",
+ "by": "budget",
+ "summary": "stopped where it stood at $3.00 spent",
+ "hours": 2.31,
+ "usd": 3.01,
+ "turns": {
+  "director": 39,
+  "creative": 54,
+  "engineering": 28,
+  "ux": 15
+ },
+ "tickets": 55,
+ "workers": 20,
+ "kept": "/home/nick/output/studio/potion-shop-7"
+}

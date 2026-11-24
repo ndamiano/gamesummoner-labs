@@ -1643,6 +1643,90 @@ mid-milestone the way T14 to T26 were created in `potion-shop-6`.
 at the first commit and after it; dollars when milestone one closes, if it does; the build at $3,
 played.
 
+### 2026-11-24: `potion-shop-7`: milestone one closed at about $2.52, cap at $3.01 in 2.3 h
+
+Run a94c28b97908, labs commit `2dddee7`, ended by budget at $3.01 after 2.31 h. No harness errors and
+no restarts.
+
+What was measured, at peak prices:
+
+| | |
+|---|---|
+| Planning (11 director turns, 4.5 minutes) | $0.07 |
+| Backlog at the end of planning | 31 tickets over five milestones: 8, 6, 5, 6, 6 |
+| First commit | all 8 of milestone one, in one call |
+| Milestone one closed | 14:42, 2.0 h in, about $2.52 |
+| Milestone one tickets at close | 21: the 8 planned and 13 added along the way; 19 accepted, 2 withdrawn |
+| Milestone two, last 13 minutes | 12 committed, 4 accepted, about $0.47 |
+| Workers | 20 hired, $2.00, mean 47 turns and $0.100 (`potion-shop-6`: 54 turns, $0.114) |
+| Director and leads | $0.98: director $0.29, creative $0.23, ux $0.23, engineering $0.22 |
+| Backlog left | 22 tickets, milestones two to five |
+
+This is the first run to close a milestone inside $3. The build, played with held keys over three
+days: title, forest with a light timer and a six-slot satchel, cauldron with a heat dial and stir
+timing, counter with written customers, price and reputation, night ledger, sleep into the next day,
+save, pause, sound cues. Day two brought six customers. Everything `potion-shop-6` was missing at $3
+(night, day rollover, save, sound) is here.
+
+Defects seen in the build as it stood at the cap, which was partway through milestone two: the
+cauldron's recipe list now holds eight recipes and runs under the target panel; three requests
+returned 404 during play (not found again on a second pass through the four screens); trees block
+the walk between the doorstep and the next clearing closely enough that a straight line from one
+patch to the next gets stuck.
+
+Reading:
+
+- The commit gate held. Nothing from milestones two to five was worked before milestone one closed,
+  and the director parked five things it found as backlog tickets for milestone two.
+- Milestone one still took 84% of the money. The director added 13 tickets to it after the first
+  commit: sound and motion (3), the forest reading as a wood and its door and light (5), controls
+  that are rebuilt under a click (2), a console clean, a copy line, a legibility pass. Each cleared
+  the rule in `system/director.txt` as the director read it. The loop was whole, with the
+  night ticket accepted, at 13:47 and $1.58; the 55 minutes and $0.94 after that, up to the close,
+  went on added tickets.
+- Engineering was a chain again (shell, forest, cauldron, counter, night), and the night ticket was
+  withdrawn and rewritten once. One worker was running for most of the run.
+- The whole game is 31 planned tickets plus what gets found. At this run's price per milestone, five
+  milestones is about $12, not $3.
+
+### 2026-11-24: what $3 can buy, from shipped tokens
+
+Counted from the platform DB and the kept builds, model-written code only (vendored files left out),
+DeepSeek at peak prices.
+
+| Path | Game | Dollars | Shipped code | Output tokens per shipped token | Dollars per Mtok shipped |
+|---|---|---|---|---|---|
+| One-shot | single html game | 0.21 | 33K | 3.6 | 6 |
+| One-shot | ghost | 0.28 | 24K | 5.8 | 12 |
+| One-shot and a fix | deckbuilder | 0.48 | 38K | 6.1 | 13 |
+| Studio | `potion-shop-6` | 3.01 | 103K | 12 | 29 |
+| Studio | `potion-shop-7` | 3.01 | 74K | 19 | 41 |
+| Studio | the five runs before those | 4.52 to 6.04 | 77K to 127K | 17 to 26 | 47 to 66 |
+
+Art is not in the studio meter: it ran on the local card and billed nothing. `potion-shop-7` made 94
+images in 1,586 GPU seconds, about $0.44 at the roughly $1.00 an hour a rented 5090 costs;
+`potion-shop-6` 96 images, about $0.45.
+
+Reading: the director's whole game is five milestones of which `potion-shop-7` finished one. A whole
+game of about 250K tokens for $3 needs $12 per Mtok shipped, which is the one-shot rate on games a
+tenth of that size, with nothing spent on art. The studio's best rate is $29. At these prices $3
+covers about one finished milestone with its art, and the whole game as planned is about $12 to $15.
+Nick, same day: "it seems like this is going to be impossible to get to $3 at these prices", and
+worse on rented cards than on DeepSeek.
+
+### 2026-11-24: `potion-shop-7` resumed for a second $3
+
+Nick's product shape, same day: a build uses as much of its compute as it can, and runs on past a
+milestone close into the next one; milestones are shown as progress and are not the unit of sale.
+So the question is what a second credit buys. `usd_cap` 3 to 6, same code (`2dddee7`), resumed from
+where the cap stopped it: milestone two 13 minutes in, 12 tickets committed, 4 accepted. The state at
+$3 is kept as `book-usd3.json`, `run-usd3.json`, `outcome-usd3.json` and
+`~/output/studio/potion-shop-7-usd3`.
+
+Measured: the cost of the cold cache on the first turn of each seat (about 435K tokens of live
+context, $0.13 if none of it is cached); dollars when milestone two closes, if it does; tickets
+added to milestone two after its first commit; the build at $6, played.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
