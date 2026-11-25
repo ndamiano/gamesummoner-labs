@@ -1727,6 +1727,57 @@ Measured: the cost of the cold cache on the first turn of each seat (about 435K 
 context, $0.13 if none of it is cached); dollars when milestone two closes, if it does; tickets
 added to milestone two after its first commit; the build at $6, played.
 
+### 2026-11-24: `potion-shop-7` at $6.01: the second $3 did not close milestone two
+
+Resumed 15:51, ended by budget at $6.01 and 4.52 h. No harness errors; the resume across the cap was
+clean and the cold start cost about $0.03 (95K uncached tokens in the first five minutes).
+
+| | First $3 | Second $3 |
+|---|---|---|
+| Milestone | one, closed at about $2.52 | two, not closed |
+| Planned tickets | 8 | 6, all accepted by 16:22 at about $4.00 |
+| Tickets added after the first commit | 13 | 30 |
+| Accepted | 19 | 33 of 36, 3 in flight at the cap |
+| Workers hired | 20 | 27 |
+| Shipped code (src, data, css) | 224 KB | 308 KB, 84 KB more |
+| Images | 94 in 1,586 s | 19 in 357 s |
+| Workers / director and leads | $2.00 / $0.98 | $2.35 / $0.63 |
+
+What the second credit bought, played with held keys for two days: recipe pages with a free brew, a
+line above the cauldron saying who the brew is for, essence matching and judgement, a customer queue
+that grows by day with returning faces, a recipe book, a dusk ramp in the forest, 38 more assets on
+disk. No console errors and no 404s this time. The loop is the same loop; milestones three to five
+(upgrades, the week and tithe, regions, the story) are untouched, 19 tickets in the backlog.
+
+Reading: the planned milestone-two work was done about $1.00 into the credit. The other $2.00 went on
+30 tickets the director added, most of them in pairs: a ux ticket that writes down how a clipped row
+or sentence should look, then an engineering ticket that applies it (T60/T61, T62/T63, T66/T67,
+T68/T69, T75/T76), plus sound, motion and a test-surface ticket. Each is a separate worker that reads
+the project cold. The commit gate does not limit this, because every one of them is a ticket for the
+milestone being built. The pattern is the same as the first credit and bigger: 13 added tickets
+there, 30 here.
+
+### 2026-11-25: found work is batched, and `potion-shop-8` planned
+
+In `potion-shop-7` the director added 13 tickets to milestone one and 30 to milestone two after the
+first commit. The leads raised 5 defects and 6 proposals in the whole run; the rest came from the
+director's own accept checks, one thing at a time, a ticket or a pair of tickets every ten minutes,
+each a fresh worker at about $0.09. Nick: tell them to "find all of the issues and batch them into
+tickets instead of individual tickets."
+
+Changed, wording drafted by Claude and not yet read word for word by Nick:
+
+- `system/director.txt`: what is found along the way is written down, not ticketed one at a time;
+  when the milestone's committed tickets are all accepted the director goes through the whole game
+  once and writes one ticket per lead holding everything that lead has to fix, committed together.
+- `system/studio.txt`: a lead finds all of what is wrong before telling the director, in one
+  alert_defect or one proposal.
+
+No harness change. `potion-shop-8`: same ask, DeepSeek V4.1 Flash, low reasoning, `usd_cap` 3.
+Measured: tickets added to milestone one after the first commit (13 last time) and what they cost
+($0.94); dollars when milestone one closes ($2.52); how far milestone two gets by $3; the build at
+$3, played.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

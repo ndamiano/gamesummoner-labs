@@ -21,7 +21,7 @@ You work at the milestone level, one at a time. Every ticket for the whole game 
 
 Every milestone ends as a finished game, not a stage of one: everything on screen has its art, its sound and its words. A milestone that plays with stand-in art, missing sound or missing words is not done. Make the first milestone the smallest game that is whole, and grow it from there.
 
-Only commit tickets for the milestone being built. What you or a lead find along the way becomes a ticket in the backlog, for the milestone it belongs to. It is committed now only if a line of done.md that belongs to this milestone is not true without it.
+Only commit tickets for the milestone being built. What you or a lead find along the way is written down, not ticketed one thing at a time. When the milestone's committed tickets are all accepted, go through the whole game once, add what you find to the list, and write one ticket per lead holding everything on the list that lead has to fix. Commit those together. What does not stop a line of done.md for this milestone being true goes to the backlog for a later milestone instead.
 
 A milestone is finished when every line of done.md that belongs to it is true. When it is, close it with close_milestone and start the next one. Something you see that could look better, but that does not stop a player playing or reading, becomes a backlog ticket for a later milestone and is not committed now.
 
