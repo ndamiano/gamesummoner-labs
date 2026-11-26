@@ -1778,6 +1778,38 @@ Measured: tickets added to milestone one after the first commit (13 last time) a
 ($0.94); dollars when milestone one closes ($2.52); how far milestone two gets by $3; the build at
 $3, played.
 
+### 2026-11-25: `potion-shop-8`: worse; the plan was three times the size and the build cannot be started
+
+Run e6c95c862ddb, labs commit `bb4f423`, ended by budget at $3.02 after 1.04 h. No harness errors.
+
+| | `potion-shop-7` | `potion-shop-8` |
+|---|---|---|
+| Planning | $0.07, 31 tickets | $0.13, 61 tickets |
+| Milestone one at the first commit | 8 tickets | 26 tickets |
+| Added to milestone one afterwards | 13 | 9, in seven separate commits from 15:59 on |
+| Milestone one | closed at about $2.52 | not closed: 27 accepted, 8 not finished |
+| Workers / director and leads | $2.00 / $0.98 | $1.91 / $1.11 |
+| Shipped code | 224 KB | 294 KB |
+
+The build opens on an empty dark screen: the title ticket (title, pause, saving) was one of the 8
+not started, and the title scene draws a flat colour and takes no input. A person cannot start the
+game. The shop room, player, brewing, inventory and day phases are in the code behind it. Counter,
+ledger, book, foraging (rejected once), sound and the first-day script were not finished.
+
+Reading:
+
+- The batching sentences did not do what they were for. The director still committed found work one
+  or two tickets at a time (T62 at 15:59, fifteen minutes after planning, with 20 committed tickets
+  still open), so "when the committed tickets are all accepted" was not waited for.
+- The result is dominated by the plan, which the change did not touch. Milestone one was cut into
+  26 tickets (seven ux tickets, one per screen, before any engineering), so each worker held a
+  thinner slice and engineering still ran as a chain behind them. `potion-shop-7`'s 8 whole tickets
+  closed the milestone; this run's 26 did not reach the title screen.
+- The director wrote milestones four and five (12 tickets) and withdrew them in the same turn that
+  ended planning.
+- One run each way: the size of the plan varies more from run to run than anything the batching
+  wording could move.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
