@@ -1,0 +1,7 @@
+The game's design:
+
+{premise}
+
+Break this down into milestones. Each milestone is the whole game so far, playable, with more in it than the one before. For each, say what a player can do after it that they could not do before. The studio builds the milestones in order, one at a time, and stops when its money runs out, so the player is surest to get what comes first.
+
+Write them to design/director/plan.json as a JSON list of {"name", "player_can"}, in the order they are built. When the file is written, respond with a simple done, and no tool call.

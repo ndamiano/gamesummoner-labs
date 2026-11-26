@@ -1,0 +1,17 @@
+The game's design:
+
+{premise}
+
+The milestones:
+
+{plan}
+
+The studio is now building milestone {n}, {called}. When it is finished, a player can: {player_can}
+
+{map}
+
+Write the tickets for what {lead} has to make for milestone {n}. Later milestones are ticketed when the studio reaches them. Creative's tickets for a milestone are finished before ux writes its tickets, and ux's before engineering writes its tickets, so what you can see in the project is what you have to work from.
+
+Each ticket is done by a new worker who knows nothing but the ticket and the files, so a ticket says what is wanted and how anyone can tell it is finished. Every worker starts by reading the project, which costs money, so a ticket is a whole piece of work and not one step of a piece. Your tickets are worked one at a time in the order you list them.
+
+Write them to design/{lead}/tickets-m{n}.json as a JSON list of {"title", "what", "done"}. An empty list is right when {lead} has nothing to make for this milestone. When the file is written, respond with a simple done, and no tool call.

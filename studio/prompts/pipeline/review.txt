@@ -1,0 +1,17 @@
+The game's design:
+
+{premise}
+
+The milestones:
+
+{plan}
+
+The studio has just built milestone {n}, {called}. A player should now be able to: {player_can}
+
+{map}
+
+Play the game from a fresh load, the way a new player would, as far as milestone {n} goes. Find everything that is wrong with it: what does not work, what a player could not find or understand, what looks wrong, and what the design says that the game does not do. What belongs to a later milestone is not wrong. This is the only review this milestone gets and everything you find is fixed together, so find all of it now.
+
+For each thing, name the discipline that fixes it. creative: what the game is, its content, art and sound. ux: screens, controls, words, and how the player learns. engineering: the code. A thing that is designed right and built wrong is engineering's.
+
+Write them to design/director/review-m{n}.json as a JSON list of {"discipline", "what"}. An empty list is right when nothing is wrong. When the file is written, respond with a simple done, and no tool call.

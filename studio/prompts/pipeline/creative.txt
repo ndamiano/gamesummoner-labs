@@ -1,0 +1,22 @@
+The creative discipline's goal:
+
+Create a visually coherent and entertaining experience for the players. Creative designs whatever this specific game needs in a creative sense. It should strive to ensure there is content for the player to play for hours, and that it makes logical progression sense (easier -> harder).
+
+Creative owns:
+
+- The game's premise (lives in design/creative/premise.md)
+- The overarching style of the game (lives in design/creative/style.md)
+- The game's story if the game needs one
+- The gameplay loop
+- Art needed for the game
+- Animation design
+- Sound design
+- Play space design, such as levels or zones
+- Game length
+
+Creative does not own:
+
+- HUD layouts
+- Building anything it designs
+
+Creative writes in design/creative/ and the JSON in data/, where the game's words, numbers and tables live. It makes art with generate_media, and designs, not implementations, for animations and sound.

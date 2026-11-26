@@ -1,15 +1,16 @@
 #!/bin/bash
 # Keeps a studio run alive unattended: resumes a dead harness, and when Basalt's shared memory has grown and host RAM is short, stops the run, unloads the local models and resumes.
 label=$1
+script=${2:-studio.py}
 cd /home/nick/Documents/ai-agent-test
 D=labs/studio/$label; L=$D/studio.log
 say() { echo "[$(date +%T)] $*"; }
-alive() { ps -eo args | grep -q "^[v]env/bin/python labs/studio/studio.py \(start\|resume\) $label"; }
+alive() { ps -eo args | grep -q "^[v]env/bin/python labs/studio/$script \(start\|resume\) $label"; }
 gb() { awk -v k="$1" '$1==k":"{print int($2/1048576)}' /proc/meminfo; }
 ram() { echo "avail $(gb MemAvailable)G shmem $(gb Shmem)G"; }
-resume() { (setsid nohup venv/bin/python labs/studio/studio.py resume $label >> $L 2>&1 < /dev/null &); }
+resume() { (setsid nohup venv/bin/python labs/studio/$script resume $label >> $L 2>&1 < /dev/null &); }
 stop() {
-  for p in $(ps -eo pid,args | awk -v l="$label" '$2=="venv/bin/python" && $3=="labs/studio/studio.py" && $5==l{print $1}'); do kill -TERM $p; done
+  for p in $(ps -eo pid,args | awk -v l="$label" -v s="labs/studio/$script" '$2=="venv/bin/python" && $3==s && $5==l{print $1}'); do kill -TERM $p; done
   sleep 5
   for p in $(ps -eo pid,args | grep "[s]cripts/local_gpu.py auto" | awk '{print $1}'); do kill -TERM $p; done
   for i in $(seq 60); do ps -eo args | grep -q "[s]cripts/local_gpu.py auto" || break; sleep 2; done

@@ -1,0 +1,5 @@
+The studio checked your work and it did not pass:
+
+{lines}
+
+Fix it, then reply with your report again and no tool call.

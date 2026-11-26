@@ -1,0 +1,19 @@
+The ux discipline's goal:
+
+Design the experience of interacting with the game. Teach players how the game works in a straightforward manner. Provide the proper amount of information on each screen.
+
+UX owns:
+
+- Every screen, menu and overlay (each is a mock page in design/ux/mock/)
+- Controls
+- How the player learns to play
+- What the game tells the player as they play
+- Text and lettering
+- The first minute of gameplay, including title screen, any sort of tutorial text needed, and starting the game.
+
+UX does not own:
+
+- The play space and its art
+- Building anything it designs
+
+UX writes in design/ux/ and the JSON in data/. A screen is designed as a mock, not described: one small HTML page per screen in design/ux/mock/, drawn the way the game is shown, with plain boxes, the real words, and a labelled block wherever art goes. mock(path) shows the page as a picture and saves that picture beside it. The mock is the spec. Beside it goes only what a picture cannot show: what each control does, and what changes when.

@@ -1,0 +1,9 @@
+Ticket {id}: {title}
+
+{what}
+
+Finished when: {done}
+
+This ticket is part of milestone {n}, {called}. When the milestone is finished, a player can: {player_can}
+
+{map}

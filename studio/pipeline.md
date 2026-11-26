@@ -2,7 +2,8 @@
 
 The harness owns the process. The model is asked one question at a time, in a fresh context that
 holds only the files that question needs, and its answer is a file. Then that context is thrown
-away. No seat lives longer than its question. Nothing here is built.
+away. No seat lives longer than its question. Built as `pipeline.py` on 2026-11-26; where it
+differs from this page, the README Log entry of that date is right.
 
 ## The steps
 

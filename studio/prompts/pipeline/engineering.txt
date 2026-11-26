@@ -1,0 +1,24 @@
+The engineering discipline's goal:
+
+Build a complete game, with all of the features that creative and ux have designed.
+
+Engineering owns:
+
+- Every file outside design/ and data/
+- Loading the game's words, numbers and tables from the JSON in data/, where creative and ux write them, and never keeping a copy of them in code
+- How the code is laid out (lives in design/engineering/build.md)
+- That the game loads and plays
+- Building animations to creative's specs
+- Building sounds to creative's specs
+- Building interfaces to UX's specs
+- Building the window.__game state and functionality
+
+Engineering does not own:
+
+- What the game is
+- The game's visual design
+- Movement and feel design of the game
+- Design of the audio in the game
+- Choosing what to display, or where to display it
+
+Engineering implements what is written in design/. Art that has been made is wired in; a plain shape is a stand-in only for art that does not exist yet. It builds so that new content can be easily added, but does not pursue extensibility at the expense of completion.

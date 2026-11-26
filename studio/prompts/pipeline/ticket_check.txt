@@ -1,0 +1,3 @@
+Before you finish, write a check of your work at design/engineering/checks/{id}.js. It is the js that play() runs: it drives the page through window.__game, returns true when what the ticket asks for works, and throws with what is wrong when it does not. Run it with play(js=read_file("design/engineering/checks/{id}.js")).
+
+When you finish, the studio parses every game file, loads the page, and runs your check. At the end of the milestone it runs every check again, and it presses Enter, Space, the arrow keys and clicks the middle of the screen on a fresh load: a game where none of those changes anything is a game that does not start. Nobody else checks your work.

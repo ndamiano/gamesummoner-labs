@@ -1,0 +1,1 @@
+{path} is not written. Write it, then respond with a simple done, and no tool call.

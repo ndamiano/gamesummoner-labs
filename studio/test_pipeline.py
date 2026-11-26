@@ -1,0 +1,155 @@
+"""The pipeline driven by a scripted model: no GPU, no run, no jobs. Real tools, real files, a real page."""
+import json
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import pipeline as lab
+from maestro.codegen.staging import game_dir, seed_vendor
+
+LIVE = ('<canvas id=c width=320 height=180></canvas><script>window.__game = {state: {wave: 1}};'
+        'addEventListener("keydown", () => { window.__game.state.wave += 1; });</script>')
+DEAD = '<canvas id=c width=320 height=180></canvas><script>window.__game = {state: {wave: 1}};</script>'
+PLAN = [{"name": "One stall", "player_can": "place a cat"}, {"name": "A market", "player_can": "play three waves"}]
+
+
+def write(path, content):
+    return f"print(write_file(path={path!r}, content={content if isinstance(content, str) else json.dumps(content)!r}))"
+
+
+class Scripted:
+    """Each step has its replies in order: a reply that starts with `print(` is a program, anything else is words with no call. A step with nothing left says done."""
+
+    def __init__(self, script):
+        self.script, self.seen, self.order = script, {}, []
+
+    def __call__(self, who, messages, schemas, cap):
+        self.seen.setdefault(who, []).append(messages)
+        if who not in self.order:
+            self.order.append(who)
+        reply = self.script[who].pop(0) if self.script.get(who) else "done"
+        calls = [{"function": {"name": "python", "arguments": json.dumps({"code": reply})}}] if reply.startswith("print(") else []
+        return {"choices": [{"message": {"content": "" if calls else reply, "tool_calls": calls}}], "usage": {"prompt_tokens": 1000}}
+
+    def told(self, who):
+        return "\n".join(m["content"] for m in self.seen[who][-1] if m["role"] == "user" and isinstance(m["content"], str))
+
+
+def make(tmp_path, script, **hooks):
+    out = tmp_path / "label"
+    out.mkdir(exist_ok=True)
+    (out / "ask.txt").write_text("a tower defense game where cats defend a fish market\n")
+    state = types.SimpleNamespace(run_id="dryrun", run_dir=tmp_path / "run")
+    game_dir(state.run_dir).mkdir(parents=True, exist_ok=True)
+    if not (game_dir(state.run_dir) / "lib").exists():
+        seed_vendor(state.run_dir)
+    model = Scripted(script)
+    line = lab.Line(out, state, "drybuild", model, 131072, **hooks)
+    line.renders = set
+    return line, model
+
+
+def opened_with(model, who):
+    return model.seen[who][0][1]["content"]
+
+
+def test_a_prompt_becomes_a_served_milestone_through_one_question_at_a_time_and_stops_at_the_money(tmp_path):
+    served = []
+
+    def watch(name):
+        if name.startswith("m2"):
+            raise lab.Over("stopped at $3.00 spent")
+    line, model = make(tmp_path, {
+        "premise": ["done", write("design/creative/premise.md", "Cats guard the stalls.")],
+        "plan": [write("design/director/plan.json", "not json"), "done", write("design/director/plan.json", PLAN)],
+        "m1-creative-lead": [write("design/creative/tickets-m1.json", []) + "\nprint(generate_media(id='cat', kind='sprite', subject='a cat', style='flat'))"],
+        "m1-ux-lead": [write("design/ux/tickets-m1.json", [{"title": "Controls", "what": "Say what each key does.", "done": "controls.md lists them"}])],
+        "m1-engineering-lead": [write("design/engineering/tickets-m1.json", [{"title": "The page", "what": "index.html with a wave.", "done": "wave goes up on a key"}])],
+        "T1": [write("design/ux/controls.md", "Any key sends a wave.") + "\n" + write("index.html", "not mine"), "controls written"],
+        "T2": [write("index.html", LIVE), "the page is written",
+               write("design/engineering/checks/T2.js", "await __press('KeyD', 100); return window.__game.state.wave === 2"), "checked"],
+        "m1-review": [write("design/director/review-m1.json", [{"discipline": "art", "what": "x"}]), "done",
+                      write("design/director/review-m1.json", [{"discipline": "ux", "what": "Nothing says which key."},
+                                                               {"discipline": "engineering", "what": "The wave is never drawn."}])],
+        "T3": [write("design/ux/controls.md", "Press any key to send a wave. The title says so."), "said which key"],
+        "T4": [write("design/engineering/checks/T4.js", "return true"), "drawn"],
+    }, watch=watch, serve=lambda tag: served.append((tag, (game_dir(tmp_path / "run") / "design/ux/controls.md").read_text())))
+    line.work_through()
+
+    assert line.ended == {"by": "budget", "summary": "stopped at $3.00 spent"}
+    assert model.order == ["premise", "plan", "m1-creative-lead", "m1-ux-lead", "T1", "m1-engineering-lead", "T2", "m1-review", "T3", "T4"]
+    assert line.book["plan"] == PLAN
+    assert [(t["id"], t["lead"], t["kind"], t["status"]) for t in line.book["tickets"]] == [
+        ("T1", "ux", "planned", "done"), ("T2", "engineering", "planned", "done"), ("T3", "ux", "fix", "done"), ("T4", "engineering", "fix", "done")]
+    assert [(m["n"], m["closed"]) for m in line.book["milestones"]] == [(1, True)]
+    assert served == [("", "Press any key to send a wave. The title says so.")]
+
+    assert "design/creative/premise.md is not written" in model.told("premise")
+    assert "it is not JSON" in model.told("plan")
+    assert "a tower defense game" in opened_with(model, "premise") and "a tower defense game" not in opened_with(model, "plan")
+    assert "Cats guard the stalls." in opened_with(model, "plan")
+    assert "Art is made by a worker on a ticket" in json.dumps(model.seen["m1-creative-lead"][-1])
+    tickets = opened_with(model, "m1-engineering-lead")
+    assert "1. One stall: place a cat" in tickets and "design/ux/controls.md" in tickets and "milestone 1, One stall" in tickets
+    assert "belongs to design/ux" not in model.told("T1") and "index.html" not in (game_dir(tmp_path / "run") / "design/ux/controls.md").read_text()
+    assert (game_dir(tmp_path / "run") / "index.html").read_text() == LIVE
+    built = model.told("T2")
+    assert "design/engineering/checks/T2.js, the check of this ticket, is not written" in built
+    assert built.count("The studio checked your work") == 1 and line.book["tickets"][1]["failed"] == ""
+    assert "'art', which is not one of creative, ux, engineering" in model.told("m1-review")
+    assert "Nothing says which key." in opened_with(model, "T3") and "never drawn" not in opened_with(model, "T3")
+    fix = opened_with(model, "T4")
+    assert "The wave is never drawn." in fix and "design/ux/controls.md" in fix.split("These files of theirs changed")[1]
+    assert "review" not in opened_with(model, "T2")
+    assert "T2: The page" in line.git("harness", [["log", "--oneline"]]) and "milestone 1" in line.git("harness", [["log", "--oneline", "-1"]])
+
+
+def test_a_game_that_does_not_start_is_repaired_twice_then_left_unserved_and_a_resumed_run_asks_nothing_twice(tmp_path):
+    served = []
+    script = {
+        "premise": [write("design/creative/premise.md", "Cats guard the stalls.")],
+        "plan": [write("design/director/plan.json", PLAN[:1])],
+        "m1-creative-lead": [write("design/creative/tickets-m1.json", [])],
+        "m1-ux-lead": [write("design/ux/tickets-m1.json", [])],
+        "m1-engineering-lead": [write("design/engineering/tickets-m1.json", [{"title": "The page", "what": "index.html.", "done": "it loads"}])],
+        "T1": [write("index.html", DEAD) + "\n" + write("design/engineering/checks/T1.js", "return false"), "done", "done"],
+        "m1-review": [write("design/director/review-m1.json", [])],
+    }
+
+    def watch(name):
+        if name == "T2" and not served:
+            served.append("stopped once")
+            raise lab.Over("stopped by the test")
+    line, model = make(tmp_path, script, watch=watch, serve=lambda tag: served.append(tag))
+    line.work_through()
+    assert line.ended["summary"] == "stopped by the test" and model.order[-1] == "T1"
+    assert len(model.seen["T1"]) == 3 and "T1.js: it returned false, not true" in line.book["tickets"][0]["failed"]
+
+    line, again = make(tmp_path, script, serve=lambda tag: served.append(tag))
+    line.work_through()
+    assert again.order == ["T2", "T3", "m1-review"]
+    assert [(t["id"], t["kind"], t["status"]) for t in line.book["tickets"]] == [("T1", "planned", "done"), ("T2", "repair", "done"), ("T3", "repair", "done")]
+    assert "the game does not start" in opened_with(again, "T2")
+    assert line.book["milestones"][0]["closed"] is False and "the game does not start" in line.book["milestones"][0]["failing"][0]
+    assert served == ["stopped once"]
+    assert line.ended["by"] == "harness"
+
+
+def test_a_creative_worker_that_asks_for_art_takes_no_turn_until_it_has_landed(tmp_path, monkeypatch):
+    monkeypatch.setattr(lab, "TICK", 0.05)
+    pending = [{"cat"}, {"cat"}, {"cat"}]
+    line, model = make(tmp_path, {"T1": ["print('asked')", "the cat is made"]})
+    line.book["plan"] = PLAN[:1]
+    calls = {"n": 0}
+
+    def renders():
+        calls["n"] += 1
+        return set() if calls["n"] == 1 or not pending else pending.pop()
+    line.renders = renders
+    line.work(line.ticket(1, "creative", "planned", "A cat", "One cat.", "it is in assets"))
+    assert len(model.seen["T1"]) == 2 and not pending
+    assert "Art has landed:\ncat did not render" in model.told("T1")

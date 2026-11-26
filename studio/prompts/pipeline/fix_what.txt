@@ -1,0 +1,3 @@
+The game was played at the end of milestone {n}. This is everything it found for {lead} to fix:
+
+{lines}

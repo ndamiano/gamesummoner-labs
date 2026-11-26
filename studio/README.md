@@ -1810,6 +1810,58 @@ Reading:
 - One run each way: the size of the plan varies more from run to run than anything the batching
   wording could move.
 
+### 2026-11-26: the process moves into the harness (`pipeline.py`), and `potion-shop-9` planned
+
+Nick, after `potion-shop-8`: "We're doing everything we can using the model, and minimal machinery
+and that's the opposite of what it should be." A harness change is absolute where a prompt is a
+request, so what is functionality (order, batching, when a thing is done, whether the game starts)
+belongs in the harness and what is quality belongs in prompts. The three fixes that failed this week
+were all functionality asked for in a prompt: batch what you find, only commit this milestone, the
+game must start.
+
+`pipeline.py` is the studio's steps as a program (`pipeline.md`), beside `studio.py`, which is
+unchanged. No seat lives longer than one question, and every answer is a file:
+
+1. creative: the prompt -> `design/creative/premise.md`
+2. director: the premise only -> `design/director/plan.json`, milestones as what a player can do
+3. per milestone, per lead in the order creative, ux, engineering: the lead writes
+   `design/<lead>/tickets-m<n>.json`, then a new worker does each ticket in order, so ux tickets
+   from creative's finished files and engineering from both
+4. an engineering ticket is checked when its worker stops (every file parses, the page loads,
+   `window.__game` appears, its own check returns true) and goes back to the same context once
+5. the whole game is checked (the above, every check script, and `probe.py`: a click in the middle,
+   Enter, Space, arrows and WASD must change the picture or `__game.state`); failures become a
+   repair ticket, two per milestone at most
+6. a reviewer who has not seen the game plays it once and writes `review-m<n>.json`, each finding
+   with its discipline
+7. one fix ticket per discipline from the findings; engineering's also lists the creative and ux
+   files the other two fixes changed
+8. the checks run again; a milestone that passes is committed and copied to
+   `~/output/studio/<label>`, which is what a player would get; one that fails is left unserved and
+   the run goes on. At the end the tree as it stood goes to `<label>-wip`.
+
+Decided for the first run, cheapest first: no director accept per ticket; workers have no lead to
+ask; one review and one fix round per milestone; leads ticket one milestone at a time, so there is
+no whole-game backlog. Not in it: meetings, messages, proposals, defects, questions, wait, the
+48-hour clock, commit_tickets, close_milestone, end_run, notes, git for the model. Only a worker can
+call generate_media. Prompts are 26 files and about 1,700 words in `prompts/pipeline/` (the old set
+is 98 files and about 6,000), plus the shared acting text; the discipline texts are Nick's lead
+prompts without their "how you work" process, and the rest is a draft he has not read.
+
+Known limits: steps run one at a time, so the wall clock will be longer than three leads in
+parallel. The start probe passes any page that animates or ticks on its own, so it catches a dead
+screen, not a title whose button it missed. The studio meter still does not count art.
+
+`test_pipeline.py`: three tests on a scripted model with real tools and a real page (a prompt to a
+served milestone and the cap; a game that does not start, repaired twice, left unserved, and a
+resume that asks nothing twice; art landing with no turn spent).
+
+`potion-shop-9`: the `potion-shop-7`/`8` ask and config ($3, low reasoning). Expected: fewer
+director and lead dollars (they were $0.98 and $1.11 of $3), at most three added tickets per
+milestone plus two repairs, and a build that starts. Watching: whether milestone one closes inside
+$3, how many tickets each lead writes, what a worker costs with no lead to ask, and whether the
+game still has the depth `potion-shop-7` had.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
