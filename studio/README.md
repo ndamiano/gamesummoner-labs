@@ -1938,6 +1938,26 @@ writing its own check), the whole-game checks failed on six earlier ticket check
 ticket fixed them, and the milestone was served before its review at 16:51, 2.7 h in. The review
 found 10 things.
 
+### 2026-12-04: `moon-sweep` looped on a context refusal Basalt words differently
+
+At 17:37, 3.6 h in, ux fix worker T20 (turn 86, 232,144 prompt tokens) asked for 30,000 output
+tokens in a 262,144 window and Basalt refused: "request exceeds the context window ... Send a
+smaller max_tokens (at most 29992 here)". The server keeps 8 tokens the harness does not know
+about, and its wording is not one of `build_steps._PROMPT_REFUSED`, so the harness slept a minute
+and sent the same request again, forever; the guard would not have seen it, because the log kept
+moving. Fixed without asking:
+
+- `pipeline.py` treats "exceeds the context" as a refused prompt, so the context is trimmed.
+- `moon-sweep/run.json` `n_ctx` 262144 -> 258048, so the output cap fits with room to spare.
+
+The pause was done badly: the old harness was inside its 60 s retry sleep and outlived my 30 s
+wait, so for a moment two harnesses shared one GPU runner and the old one's exit stopped it. A
+second full stop and a resume at 17:40 cleared it. About four minutes lost in all. Next time wait
+for the process to be gone before resuming.
+
+For the product: `_PROMPT_REFUSED` in `src/maestro/codegen/build_steps.py` does not match Basalt's
+refusal either. Not changed here; Nick to decide.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

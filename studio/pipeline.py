@@ -126,7 +126,7 @@ class Step:
         result = line.ask(self.name, MessageBuilder(c.system).extend(self.sendable()).build(), lab.SCHEMAS, cap)
         if result.get("error"):
             tiers.log(f"{self.name}: the turn failed: {result['error']}")
-            if any(marker in result["error"] for marker in build_steps._PROMPT_REFUSED):
+            if any(marker in result["error"] for marker in (*build_steps._PROMPT_REFUSED, "exceeds the context")):
                 c.prompt_tokens = line.ctx
             elif "compute budget" in result["error"]:
                 raise Over(result["error"])
