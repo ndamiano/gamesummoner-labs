@@ -532,8 +532,11 @@ class Agent:
         path = (root / str(args.get("path") or "")).resolve()
         if root not in path.parents or not path.is_file() or path.suffix.lower() not in PICTURES:
             return f"There is no image at {args.get('path')!r} in the project.", None
-        with Image.open(path) as im:
-            return f"{args['path']} is {im.width} by {im.height}.", path
+        try:
+            with Image.open(path) as im:
+                return f"{args['path']} is {im.width} by {im.height}.", path
+        except OSError:
+            return f"{args['path']} is not a readable image: its bytes are not {path.suffix.lower()[1:]} data.", None
 
     def mock(self, args):
         root, named = game_dir(self.team.run_dir).resolve(), str(args.get("path") or "")

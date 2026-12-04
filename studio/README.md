@@ -1924,6 +1924,20 @@ pages), whether later milestones keep earlier ones working, how workers hold up 
 this model, and whether the depth is there when Nick plays it. Not changed: the review still
 feeds one fix ticket per discipline however many findings it has.
 
+### 2026-12-04: `moon-sweep` crashed on an unreadable image; `view_image` now answers instead
+
+At 17:19, 3.1 h in, creative fix worker T19 called `view_image` on `assets/ground_dust.png`, a file
+it had written itself whose bytes are not an image. PIL raised, the harness died, and the guard's
+resume replayed the same turn into the same crash (two tracebacks). Nick is away, so fixed without
+asking: `studio.py` `view_image` catches the unreadable file and tells the model
+"<path> is not a readable image: its bytes are not png data." The wording is mine and unreviewed.
+Guard and harness were stopped for about two minutes; T19 finished at turn 110 after the resume.
+
+Before that: milestone 1's 17 planned tickets were done at 16:37 (T17 used all 150 turns without
+writing its own check), the whole-game checks failed on six earlier ticket checks, one repair
+ticket fixed them, and the milestone was served before its review at 16:51, 2.7 h in. The review
+found 10 things.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
