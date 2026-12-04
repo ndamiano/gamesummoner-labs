@@ -57,7 +57,7 @@ def opened_with(model, who):
     return model.seen[who][0][1]["content"]
 
 
-def test_a_prompt_becomes_a_served_milestone_through_one_question_at_a_time_and_stops_at_the_money(tmp_path):
+def test_a_prompt_becomes_a_milestone_served_before_its_review_and_again_after_its_fixes_and_stops_at_the_money(tmp_path):
     served = []
 
     def watch(name):
@@ -86,7 +86,8 @@ def test_a_prompt_becomes_a_served_milestone_through_one_question_at_a_time_and_
     assert [(t["id"], t["lead"], t["kind"], t["status"]) for t in line.book["tickets"]] == [
         ("T1", "ux", "planned", "done"), ("T2", "engineering", "planned", "done"), ("T3", "ux", "fix", "done"), ("T4", "engineering", "fix", "done")]
     assert [(m["n"], m["closed"]) for m in line.book["milestones"]] == [(1, True)]
-    assert served == [("", "Press any key to send a wave. The title says so.")]
+    assert served == [("", "Any key sends a wave."), ("", "Press any key to send a wave. The title says so.")]
+    assert line.book["served"] == 1
 
     assert "design/creative/premise.md is not written" in model.told("premise")
     assert "it is not JSON" in model.told("plan")
@@ -135,7 +136,7 @@ def test_a_game_that_does_not_start_is_repaired_twice_then_left_unserved_and_a_r
     assert [(t["id"], t["kind"], t["status"]) for t in line.book["tickets"]] == [("T1", "planned", "done"), ("T2", "repair", "done"), ("T3", "repair", "done")]
     assert "the game does not start" in opened_with(again, "T2")
     assert line.book["milestones"][0]["closed"] is False and "the game does not start" in line.book["milestones"][0]["failing"][0]
-    assert served == ["stopped once"]
+    assert served == ["stopped once"] and line.book["served"] is None
     assert line.ended["by"] == "harness"
 
 

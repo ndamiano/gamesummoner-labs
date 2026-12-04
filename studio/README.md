@@ -1862,6 +1862,68 @@ milestone plus two repairs, and a build that starts. Watching: whether milestone
 $3, how many tickets each lead writes, what a worker costs with no lead to ask, and whether the
 game still has the depth `potion-shop-7` had.
 
+### 2026-11-27: `potion-shop-9`: process cost gone, milestone one built and passing, not served
+
+Run c86b941a3231 on harness `d37e006`, $3.00 in 3.67 h, 1,021 turns, no restarts.
+
+| | `potion-shop-7` | `potion-shop-9` |
+|---|---|---|
+| Premise and plan | $0.07 | $0.007, 36 s; 11 milestones |
+| Director and leads | $0.98 | $0.07 (three ticketing steps) |
+| Milestone one tickets | 8 planned + 13 added | 21 planned (7 / 7 / 7), none added |
+| Creative workers | | $0.24, 7 to 27 turns each |
+| UX workers | | $1.00, 15 to 38 turns each |
+| Engineering workers | | $1.34, 50 to 150 turns each |
+| Review | | $0.30, 30 findings (14 creative, 8 ux, 8 engineering) |
+| Milestone one | closed at about $2.52 | every planned ticket done and the whole-game checks passing at about $2.65; not closed |
+| Shipped code / images | 224 KB / about 95 | 193 KB / 54 |
+
+What worked: every engineering ticket passed the harness checks the first time its worker stopped
+(no send-backs, no repair tickets), the order held, and nothing was ticketed outside the plan. The
+build starts: title, E, the shop room with the shopkeeper, and the seven check scripts, the last of
+which plays the whole day, pass.
+
+What did not:
+
+- The milestone was never served. The harness serves only after the review and the fix round, and
+  the money ran out in the first fix ticket. The game passed every check before the review started.
+  A harness mistake: a milestone that passes its checks should be served then, and again after fixes.
+- The review cost $0.30 and found 30 things; three fix tickets for 30 findings would not have fit
+  in what any $3 run has left.
+- T21 used all 150 turns ($0.38).
+- UX is a third of the run: one ticket per screen, each a loop of mock, look, revise.
+- 3.67 h, against 2.3 h, because steps run one at a time.
+
+Seen in the build (two screens, scripted): the title is good; in the shop the shopkeeper is tiny
+against a painted room that was drawn at another scale, and the kettle and its hearth float on the
+wall. The reviewer found both, and more of the same kind: art and space that do not agree.
+
+### 2026-12-04: `moon-sweep` planned: 48 hours on the local card, served on pass
+
+The first pipeline run on the local 5090 and the first on a clock instead of a dollar cap.
+
+Changed in `pipeline.py` since `potion-shop-9`:
+
+- A milestone is served as soon as its planned tickets are done and the whole-game checks pass,
+  before the review, and again when it is fixed and committed. `potion-shop-9` passed its checks
+  at about $2.65 and was never served.
+- `hours_cap` in a run's `config.json` stops the run where it stands, as `usd_cap` does. The clock
+  counts only while the harness is up.
+
+The run: `moon-sweep`, the paying customer's ask (the store blurb of a 3D co-op incremental game
+about sweeping moon dust, `ask.txt`), `{"entry": "qwen4-35b", "n_ctx": 262144, "hours_cap": 48}`.
+The model is Qwen4-35B-A3B NVFP4 on Basalt (`qwen4-35b-a3b-basalt` in llama-swap, a local
+`settings.json` entry), Nick's choice over Flash-Next: it runs beside ComfyUI with no swap and its
+window holds an engineering worker. It is not the production model, so nothing here transfers to
+Private as measured. Reasoning is the entry's `xhigh`.
+
+Expected: more than one milestone closed, since `potion-shop-9` built one in 1,021 turns and the
+local card gave about 360 turns an hour on `cats`. Watching: how many of the plan's milestones are
+served in 48 h, whether a 3D ask gets past the checks (the start probe was written against 2D
+pages), whether later milestones keep earlier ones working, how workers hold up at 150 turns on
+this model, and whether the depth is there when Nick plays it. Not changed: the review still
+feeds one fix ticket per discipline however many findings it has.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

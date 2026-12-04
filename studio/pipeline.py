@@ -4,8 +4,8 @@ premise, the director breaks it into milestones, and then for each milestone eac
 engineering) writes its tickets and a new worker does each one, in order. An engineering worker's ticket is checked
 when it finishes (every file parses, the page loads, its own check passes) and sent back once if it fails. At the end of
 a milestone the game is checked whole, repaired if it does not start, played once by a reviewer, and what the reviewer
-found is fixed as one ticket per discipline. A milestone that passes its checks is committed and served; the run ends
-when the plan is built or the money is gone. Progress is <label>/line.json and each context is saved every turn in
+found is fixed as one ticket per discipline. A milestone is served as soon as its tickets are done and it passes its checks, and again when it is fixed and
+committed; the run ends when the plan is built or the money or the hours are gone. Progress is <label>/line.json and each context is saved every turn in
 state/, so `resume` carries on. Everything the model is told is a text file in prompts/pipeline/, plus the acting and
 call descriptions it shares with studio.py, whose tools and helpers it uses.
 usage: pipeline.py start|resume <label>"""
@@ -208,7 +208,7 @@ class Line:
         self.ended = None
         kept = out / "line.json"
         self.book = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {
-            "done": [], "plan": [], "tickets": [], "reviews": {}, "milestones": []}
+            "done": [], "plan": [], "tickets": [], "reviews": {}, "milestones": [], "served": None}
 
     def keep(self):
         fresh = self.out / "line.tmp"
@@ -403,13 +403,24 @@ class Line:
         if parts:
             self.ticket(n, lead, "fix", text("fix_title", n=n), "\n\n".join(parts), text("fix_done"))
 
+    def show(self, n):
+        self.serve("")
+        self.book["served"] = n
+        self.keep()
+
+    def built(self, n):
+        if self.mend(n):
+            return tiers.log(f"milestone {n} built, failing its checks, not served")
+        self.show(n)
+        tiers.log(f"milestone {n} built and served, before its review")
+
     def milestone(self, n):
         tiers.log(f"milestone {n} starts: {self.book['plan'][n - 1]['name']}")
         for lead in LEADS:
             self.once(f"m{n}-{lead}-tickets", lambda: self.ticketing(n, lead))
             for t in [t for t in self.book["tickets"] if t["milestone"] == n and t["lead"] == lead and t["status"] == "open"]:
                 self.work(t)
-        self.mend(n)
+        self.once(f"m{n}-built", lambda: self.built(n))
         self.once(f"m{n}-review", lambda: self.review(n))
         for lead in LEADS:
             self.once(f"m{n}-fix-{lead}", lambda: self.fix(n, lead))
@@ -420,7 +431,7 @@ class Line:
         self.book["milestones"].append({"n": n, "closed": not failing, "failing": failing, "commit": commit, "at": time.time()})
         self.keep()
         if not failing:
-            self.serve("")
+            self.show(n)
         tiers.log(f"milestone {n} " + ("closed and served" if not failing else "left open, failing: " + "; ".join(failing)))
 
     def work_through(self):
@@ -451,6 +462,7 @@ def start(out):
     shutil.copytree(lab.GUIDES, game_dir(RunState(run).run_dir) / "docs" / "guides")
     meta = {"run": run, "build": build, "elapsed": 0, "entry": entry, "usd": 0,
             "n_ctx": chosen.get("n_ctx") or build_steps._n_ctx(entry), "usd_cap": chosen.get("usd_cap"),
+            "hours_cap": chosen.get("hours_cap"),
             "reasoning": chosen.get("reasoning"),
             "harness": subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip(),
             "uncommitted": subprocess.run(["git", "status", "--short", "."], cwd=HERE, capture_output=True, text=True).stdout.splitlines()}
@@ -486,6 +498,8 @@ def resume(out):
         services.ensure()
         if meta["usd_cap"] and meta["usd"] >= meta["usd_cap"]:
             raise Over(f"stopped where it stood at ${meta['usd']:.2f} spent")
+        if meta["hours_cap"] and meta["elapsed"] >= meta["hours_cap"] * 3600:
+            raise Over(f"stopped where it stood at {meta['elapsed'] / 3600:.1f} hours")
 
     def serve(tag):
         stage_for_play(state.run_dir, state.run_id)
@@ -507,7 +521,7 @@ def resume(out):
     tiers.games.move(line.run, "succeeded")
     outcome = {"run": line.run, **line.ended, "hours": round(meta["elapsed"] / 3600, 2), "usd": round(meta["usd"], 2),
                "turns": turns, "planned": len(line.book["plan"]), "closed": closed, "tickets": len(line.book["tickets"]),
-               "served": str(OUTPUT / "studio" / out.name) if closed else None, "as_it_stood": str(serve("-wip"))}
+               "served": str(OUTPUT / "studio" / out.name) if line.book["served"] else None, "as_it_stood": str(serve("-wip"))}
     (out / "outcome.json").write_text(json.dumps(outcome, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     tiers.log(f"done: {json.dumps(outcome, ensure_ascii=False)}")
 
