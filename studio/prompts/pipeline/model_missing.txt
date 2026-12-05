@@ -1,0 +1,1 @@
+There is no .glb file at `{path}` in the project.

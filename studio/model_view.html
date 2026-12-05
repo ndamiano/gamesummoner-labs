@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#20242c}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+import * as THREE from './three.module.js';
+import { GLTFLoader } from './GLTFLoader.js';
+const CELL = 320, COLS = 4;
+const gltf = await new Promise((ok, bad) => new GLTFLoader().load('./' + (new URLSearchParams(location.search).get('file') || 'astronaut.glb'), ok, undefined, bad));
+const clips = gltf.animations, rows = 1 + clips.length;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(CELL * COLS, CELL * rows); renderer.setScissorTest(true); renderer.setClearColor(0x20242c);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(3, 6, 4); scene.add(sun);
+const grid = new THREE.GridHelper(6, 12, 0x556070, 0x39404c); scene.add(grid);
+scene.add(gltf.scene);
+gltf.scene.updateMatrixWorld(true);
+gltf.scene.traverse(o => { if (o.isSkinnedMesh) { o.frustumCulled = false; o.computeBoundingBox(); } });
+const box = new THREE.Box3().setFromObject(gltf.scene), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+const reach = Math.max(size.x, size.y, size.z, 0.01) * 2.3;
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1000);
+const mixer = new THREE.AnimationMixer(gltf.scene);
+function shot(col, row, yaw) {
+  camera.position.set(mid.x + Math.sin(yaw) * reach, mid.y + size.y * 0.25, mid.z + Math.cos(yaw) * reach);
+  camera.lookAt(mid);
+  const y = CELL * (rows - 1 - row);
+  renderer.setViewport(col * CELL, y, CELL, CELL); renderer.setScissor(col * CELL, y, CELL, CELL); renderer.render(scene, camera);
+}
+function draw() {
+renderer.setScissorTest(true); renderer.setClearColor(0x20242c);
+[0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((yaw, col) => shot(col, 0, yaw));
+clips.forEach((clip, i) => {
+  const action = mixer.clipAction(clip); action.play();
+  for (let col = 0; col < COLS; col++) { mixer.setTime(clip.duration * col / COLS); shot(col, i + 1, Math.PI / 5); }
+  action.stop();
+});
+return !renderer.getContext().isContextLost();
+}
+draw();
+window.__draw = draw;
+window.__done = { clips: clips.map(c => [c.name, +c.duration.toFixed(2), c.tracks.length]), size: size.toArray().map(v => +v.toFixed(2)) };
+</script>

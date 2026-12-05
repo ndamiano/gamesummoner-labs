@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import textwrap
 import threading
 import time
@@ -24,6 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import studio as lab
+import models
 from studio import tiers
 
 from config import llm_models
@@ -41,9 +43,9 @@ from tools.execution_context import run_scope
 from workqueue import client as workqueue_client
 
 DIRECTOR, LEADS = lab.DIRECTOR, ("creative", "ux", "engineering")
-CALLS = {"creative": ["view_image"], "ux": ["view_image", "screenshot", "mock"],
-         "engineering": ["view_image", "screenshot", "test"], DIRECTOR: ["view_image", "screenshot"]}
-SAID = {**lab.SAID, "test": ()}
+CALLS = {"creative": ["view_image", "view_model", "blender"], "ux": ["view_image", "screenshot", "mock"],
+         "engineering": ["view_image", "view_model", "screenshot", "test"], DIRECTOR: ["view_image", "view_model", "screenshot"]}
+SAID = {**lab.SAID, "test": (), "view_model": ("path",), "blender": ("script", "out")}
 NODE = shutil.which("node") or str(Path.home() / ".nvm/versions/node/v22.22.0/bin/node")
 TEST_SECONDS = 10
 SUITE_CHARS = 6000
@@ -83,6 +85,8 @@ class Step:
         self.tools["play"] = play
         if not worker:
             self.tools["generate_media"] = lambda **_: {"ok": False, "error": text("art_is_a_ticket")}
+            if "blender" in self.tools:
+                self.tools["blender"] = lambda **_: text("art_is_a_ticket")
         self.saved = line.out / "state" / f"{name}.json"
         if self.saved.exists():
             self.cursor = BuildCursor(**json.loads(self.saved.read_text(encoding="utf-8")))
@@ -105,6 +109,37 @@ class Step:
 
     def test(self, args):
         return self.line.suite() or text("suite_passed"), None
+
+    def inside_project(self, named, suffix):
+        root = self.line.root.resolve()
+        path = (root / str(named or "")).resolve()
+        return path if root in path.parents and path.suffix.lower() == suffix else None
+
+    def view_model(self, args):
+        path = self.inside_project(args.get("path"), ".glb")
+        if not path or not path.is_file():
+            return text("model_missing", path=args.get("path")), None
+        shots = self.line.out / "shots"
+        taken = len(list(shots.glob(f"{self.name}-{self.cursor.turn:04d}-model-*.png")))
+        said, sheet = models.report(path, shots / f"{self.name}-{self.cursor.turn:04d}-model-{taken}.png")
+        return text("model_seen", path=args["path"], said=said), sheet
+
+    def blender(self, args):
+        script, out = self.inside_project(args.get("script"), ".py"), self.inside_project(args.get("out"), ".glb")
+        if not script or not script.is_file():
+            return text("blender_script", script=args.get("script")), None
+        made = {e.get("file") for e in assets.read_manifest(self.line.run_dir)}
+        if not out or out.parent != self.line.root.resolve() / "assets" or f"assets/{out.name}" in made:
+            return text("blender_out", out=args.get("out")), None
+        with tempfile.TemporaryDirectory() as work:
+            ran, log = models.blender(script, work, self.line.root.resolve())
+            wrote = Path(work) / "model.glb"
+            if not ran or not wrote.exists():
+                why = "" if not ran else "\n\n(the script finished and nothing was written at os.environ[\"OUT\"])"
+                return text("blender_failed", log=log[-models.LOG_CHARS:] + why), None
+            out.parent.mkdir(exist_ok=True)
+            shutil.copy2(wrote, out)
+        return self.view_model({"path": f"assets/{out.name}"})
 
     def save(self):
         self.saved.parent.mkdir(parents=True, exist_ok=True)

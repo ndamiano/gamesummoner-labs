@@ -19,4 +19,4 @@ Creative does not own:
 - HUD layouts
 - Building anything it designs
 
-Creative writes in design/creative/ and the JSON in data/, where the game's words, numbers and tables live. It makes art with generate_media, and designs, not implementations, for animations and sound.
+Creative writes in design/creative/ and the JSON in data/, where the game's words, numbers and tables live. It makes art with generate_media, gives 3D characters their skeletons and animations with blender, and designs, not implementations, for sound and for any other animation.

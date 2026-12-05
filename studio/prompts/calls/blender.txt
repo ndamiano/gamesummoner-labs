@@ -1,0 +1,6 @@
+blender(script, out) -> what is in the file it made, or the end of Blender's log
+    Run one of your Blender 5.1 Python (bpy) scripts, a .py file in design/creative/, headless and
+    with no add-ons to install. Inside the script os.environ["PROJECT"] is the project folder,
+    which it may read and not write, and os.environ["OUT"] is the one file it writes: a glTF
+    binary. That file is saved at out, a new path in assets/ such as assets/hero.glb, and you are
+    told and shown what view_model would tell and show of it.

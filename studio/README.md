@@ -2106,6 +2106,42 @@ effect at the harness's next restart.
 At 3.4 h, before this: engineering 7 of 11 tickets done, every one passing its checks first time,
 none on the 150-turn cap; `play` 2.6 s a turn; 16 tests in 46 ms.
 
+### 2026-12-05: `moon-sweep-2` paused at 6.2 h; 3D models and Blender for creative; `moon-sweep-3` planned
+
+`moon-sweep-2` closed milestone 1 at 4.81 h with a real 3D world and a hero that is a flat picture
+on a billboard. Its 20-milestone plan has nothing that would replace it, and in 6.2 h creative
+made about 31 art calls and not one with `kind="mesh"`. Nick paused it to find out whether the models
+can rig and animate in Blender. `labs/blender-astronaut` (2026-12-05) says yes on one ask each:
+all three models scripted a skinned astronaut with three clips, and Qwen4 rigged and animated a
+TRELLIS mesh it was handed in 135 s, texture intact. Nick: "Can we add this to the lab we were
+working on?"
+
+**What changed.**
+- `view_model(path)` for creative, engineering and the director: what a .glb holds (size, bones,
+  animation names, Blender's slice-by-slice measurements) and one picture of it in three.js, four
+  sides and four moments of each animation. `models.py`, `model_view.html`, `model_measure.py`.
+  2.3 s a call on the troll.
+- `blender(script, out)` for creative workers: runs a bpy script from the project in bubblewrap
+  (no network, home hidden, the project read-only), saves the one file it writes into `assets/`,
+  and answers as `view_model` does, or with the end of Blender's log. A lead is refused as it is
+  for `generate_media`. A name `generate_media` has used is refused, so a script cannot overwrite
+  the mesh it reads.
+- `prompts/guides/models.md` (new): a mesh for anything in a 3D world; A-pose, then a script, for
+  anything that bends; no animation left in the A-pose (the troll walked like a scarecrow); the
+  two Blender 5 facts that cost Qwen4 its failed rounds. One line each added to `art.md`,
+  `code.md` and `creative.txt`. All Claude's drafts.
+
+**Expected.** Milestone 1's hero is a 3D model with a skeleton and named animations that the game
+plays, and props in the world are meshes. Measured: `kind="mesh"` calls and `blender` calls in
+milestone 1, rounds per `blender` script, the time both add (`tooltime.py`), and what Nick thinks
+of the served milestone. Unknowns going in: TRELLIS has not run under this harness, and each mesh
+is a second pool swap on one card. Idea failure: creative still ships billboards with the guide
+in front of it, or the rigged models are too broken to serve.
+
+**Run.** `moon-sweep-3`: same ask, same model (Qwen4-35B-A3B), same 48-hour cap. `moon-sweep-2`
+stays paused and resumable; one card runs one of them. Started on Claude's call under Nick's
+standing rule for this lab (build the fix and run it), not on a separate go-ahead.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

@@ -1,0 +1,5 @@
+view_model(path) -> what is in it
+    Look at one 3D model in the project, a .glb file. You are told its size, its skeleton, its
+    animations by name and what Blender measures of it, slice by slice from bottom to top. When
+    the program ends you are shown it in three.js: a row of front, right side, back and left
+    side, then a row for each animation with four moments across its length.

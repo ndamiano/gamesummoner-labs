@@ -10,4 +10,5 @@ You write the game's code: any file outside design/. design/engineering/build.md
   HUD, a crosshair, bars — is its own canvas or plain HTML on top.
 - To change existing code, use edit_file. Never rewrite a whole file to change part of it.
 - Read a lib file's header comment before importing it.
+- A .glb model is loaded with GLTFLoader.js, which is beside three.module.js, and its animations are played by name with a THREE.AnimationMixer. view_model tells you a model's size and animation names and shows you each one.
 - Run check_syntax before you finish.

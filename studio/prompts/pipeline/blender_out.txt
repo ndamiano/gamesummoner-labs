@@ -1,0 +1,1 @@
+`{out}` cannot be written: a script's file is saved as a .glb directly in assets/, under a name generate_media has not used. Nothing was run.

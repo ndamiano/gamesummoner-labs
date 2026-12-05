@@ -156,3 +156,45 @@ def test_a_creative_worker_that_asks_for_art_takes_no_turn_until_it_has_landed(t
     line.work(line.ticket(1, "creative", "planned", "A cat", "One cat.", "it is in assets"))
     assert len(model.seen["T1"]) == 2 and not pending
     assert "Art has landed:\ncat did not render" in model.told("T1")
+
+
+CRATE = ('import os, bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\nbpy.ops.mesh.primitive_cube_add(size=2)\n'
+         'bpy.ops.export_scene.gltf(filepath=os.environ["OUT"], export_format="GLB")\n')
+
+
+def test_a_creative_worker_runs_a_blender_script_into_assets_and_is_told_and_shown_the_model_and_a_lead_is_not(tmp_path):
+    def watch(name):
+        if name == "m1-ux-lead":
+            raise lab.Over("stopped by the test")
+    crate = [{"title": "A crate", "what": "Model the crate.", "done": "assets/crate.glb exists"}]
+    line, model = make(tmp_path, {
+        "premise": [write("design/creative/premise.md", "Cats guard the stalls.")],
+        "plan": [write("design/director/plan.json", PLAN[:1])],
+        "m1-creative-lead": [write("design/creative/crate.py", CRATE) + "\nprint(blender(script='design/creative/crate.py', out='assets/crate.glb'))",
+                             write("design/creative/tickets-m1.json", crate)],
+        "T1": ["print(blender(script='design/creative/crate.py', out='index.glb'))\n"
+               "print(blender(script='design/creative/none.py', out='assets/crate.glb'))\n"
+               + write("design/creative/broken.py", "import bpy\nbpy.no_such_thing()\n")
+               + "\nprint(blender(script='design/creative/broken.py', out='assets/crate.glb'))",
+               "print(blender(script='design/creative/crate.py', out='assets/crate.glb'))",
+               "print(view_model(path='assets/crate.glb'))\nprint(view_model(path='assets/none.glb'))"],
+    }, watch=watch)
+    line.work_through()
+
+    root = game_dir(tmp_path / "run")
+    assert "Art is made by a worker on a ticket" in json.dumps(model.seen["m1-creative-lead"][-1])
+    refused, made, viewed = [m["content"] for m in line_tools(model, "T1")]
+    assert "`index.glb` cannot be written" in refused and "no .py file at `design/creative/none.py`" in refused
+    assert "no_such_thing" in refused and not (root / "index.glb").exists()
+    assert (root / "assets/crate.glb").read_bytes()[:4] == b"glTF"
+    for said in (made, viewed):
+        assert "assets/crate.glb:" in said and "skeleton: none" in said and "animations: none" in said
+        assert "in three.js it is 2 wide, 2 tall, 2 deep" in said and "8 vertices" not in said and "24 vertices" in said
+    assert "There is no .glb file at `assets/none.glb`" in viewed
+    shown = [m for m in model.seen["T1"][-1] if isinstance(m["content"], list)]
+    assert len(shown) == 2 and all(m["content"][0]["text"].startswith("What ") for m in shown)
+    assert "assets/crate.glb" in line.git("harness", [["show", "--stat", "--oneline", "HEAD"]])
+
+
+def line_tools(model, who):
+    return [m for m in model.seen[who][-1] if m["role"] == "tool"]
