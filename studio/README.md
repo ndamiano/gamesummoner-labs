@@ -1996,6 +1996,58 @@ line and so always ran to its limit.
 By 11 h: milestones 1 and 2 closed (4.2 h, 9.4 h), 4,706 turns, 7.8M output tokens, 7 tickets
 ended on the 150-turn cap and 4 of those failing their own check.
 
+### 2026-12-05: `moon-sweep` killed by Nick at 11.6 h: half the clock was real-time browser tests
+
+Run 73d9a742f394, Qwen4-35B-A3B on the local 5090, stopped at 01:48 at 11.63 h of 48 with T56
+in progress. 5,251 turns, 57 tickets, milestones 1 and 2 closed (4.2 h, 9.4 h), milestone 3 in
+engineering. No `outcome.json`; the run is resumable. Served build: `~/output/studio/moon-sweep`,
+milestone 2. Nick has not played it. From two scripted frames: top-down with a sprite astronaut on
+painted ground where the ask said 3D, four HUD panels over about a third of the screen, 0.1% of
+the pad clean after 20 s of sweeping.
+
+Why it was killed. Nick asked what the whole-game check pass was, and the answer was that every
+engineering worker is told (`prompts/pipeline/ticket_check.txt`, and `system/worker.txt` since
+`cats`; both Claude's drafts) to prove its ticket with a play script that drives the real page in
+real time, and the harness reruns all of them. Nick: "we have a fucking stupid ass choice for our
+tests to be real time in sequence actual playthroughs of the game." "This run is dead to me. This
+requires a fix."
+
+Where 11.63 h went (`tooltime.py`: a turn's tool time is its record time minus its model job's
+`finished_at`; all turns matched):
+
+| | Hours | Share |
+|---|---|---|
+| Model, queued to done | 5.41 | 47% |
+| Tool execution inside turns | 4.92 | 42% |
+| Harness between steps (check passes, commits) | 1.23 | 11% |
+
+Tool execution by the slowest tool in each program, at 11.5 h: `play` 922 turns, 234.6 min, mean
+15.3 s; `generate_media` 55 turns, 34.5 min (waiting on renders); `screenshot` 120 turns, 7.3 min;
+everything else (reads, writes, syntax, mocks, plain python) 22 min. With the check passes, real-time
+play is about 5 h, 43% of the clock, most of it with the GPU idle.
+
+The scripts cost three ways:
+
+- Wall time in `play`, above.
+- Harness reruns: 4 to 8 min a pass, several passes a milestone, one more script per engineering
+  ticket. Two of those passes per milestone were on an unchanged tree until 11.1 h.
+- Worker turns. 23 check scripts were 670 KB against 430 KB of game. By milestone 3 a ticket's
+  changes broke older scripts (T55 spent its last turns editing `checks/T33.js` over a quota
+  hard-coded as 13,650) and five of the six engineering tickets worked ended on the 150-turn cap
+  failing, two without writing their own check.
+
+Correction to 2026-11-18: "tool time is not a bottleneck" was a reading of `cats`, where the GPU
+idled 8.5% of the clock and 5.4 h of tool time hid under other seats' model calls. Nick: that
+8.5% was a cost, and tool CPU is compute wherever it runs. On a serial pipeline with a model at
+about 460 tok/s nothing hides it. Estimated the same way as above from turn gaps, browser-tool
+turns were about 8 to 12% of the local Flash-Next runs and 20 to 43% of the DeepSeek runs.
+
+What held: serve on pass (both milestones were served before their reviews), the hours cap
+untested, four harness faults fixed in flight (entries above). Not learned: whether Qwen4-35B-A3B
+is better than Flash-Next at this; nothing here compares them.
+
+Next: the tests are replaced before any other run. Plan to be agreed with Nick.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
