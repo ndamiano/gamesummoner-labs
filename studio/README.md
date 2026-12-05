@@ -2081,6 +2081,31 @@ closed at 4.2 h). Watching: whether the model separates rules from the page or f
 tests of rules miss what a real page would have caught (the probe and the reviewer are what is
 left for that), and whether workers still burn turns on older tickets' tests.
 
+### 2026-12-05: `moon-sweep-2`: one request that kills Basalt every time
+
+At 05:54, 3.8 h in, engineering worker T27 (turn 134, 146K prompt tokens) got a 503: "the engine
+exited (code 1), last error in its log: basalt: error: iq_embed_rows: invalid argument". The
+harness waited a minute and sent the same request; the engine restarted and died the same way,
+five times in six minutes. A plain request to the same engine, with the run paused, was answered.
+
+What the request was: the first turn after a run of six screenshot turns on which no picture was
+still shown (the last one, from turn 131, had just passed `IMAGE_TURNS`). Nothing in the text
+looked unusual: no special tokens, no odd bytes. Picture expiry had happened about 140 times in
+this run without trouble, so the cause is not known; it is an engine fault on the mainline Basalt
+build of 12-04, and one for Nick to pass on.
+
+Worked around without asking: in `state/T27.json` the turn-131 picture was marked as from turn
+132, so it stayed in the prompt one more turn. The run resumed at 06:01 and went straight
+through, including the turn where that picture then expired. The crashing state is kept as
+`state/T27.json.crash-0559`. About eight minutes lost.
+
+So this cannot loop again: `pipeline.py` now trims the context when the engine has exited twice
+on the same request (`ENGINE_EXITS`), which changes the request. That costs a compaction and takes
+effect at the harness's next restart.
+
+At 3.4 h, before this: engineering 7 of 11 tickets done, every one passing its checks first time,
+none on the 150-turn cap; `play` 2.6 s a turn; 16 tests in 46 ms.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

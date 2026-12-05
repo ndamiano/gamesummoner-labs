@@ -38,6 +38,7 @@ from maestro.codegen.tools import build_tools
 from maestro.state import RunState
 from maestro.tool_calls import parse_tool_calls
 from tools.execution_context import run_scope
+from workqueue import client as workqueue_client
 
 DIRECTOR, LEADS = lab.DIRECTOR, ("creative", "ux", "engineering")
 CALLS = {"creative": ["view_image"], "ux": ["view_image", "screenshot", "mock"],
@@ -53,6 +54,8 @@ FILE_BACK = 2
 REPAIRS = 2
 ART_SECONDS = 30 * 60
 TICK = 15
+RESULT_POLL = 0.02
+ENGINE_EXITS = 2
 RETRY = 60
 
 
@@ -71,6 +74,7 @@ class Step:
         self.line = self.team = line
         self.name, self.lead, self.opening = name, seat, opening
         self.inside, self.shown, self.told = True, [], [opening]
+        self.failed = 0
         self.tools = {**lab.owned_tools(line.tools, seat), **{call: self.spoken(call) for call in CALLS[seat]}}
         played = self.tools["play"]
 
@@ -138,13 +142,18 @@ class Step:
         result = line.ask(self.name, MessageBuilder(c.system).extend(self.sendable()).build(), lab.SCHEMAS, cap)
         if result.get("error"):
             tiers.log(f"{self.name}: the turn failed: {result['error']}")
+            self.failed += 1
             if any(marker in result["error"] for marker in (*build_steps._PROMPT_REFUSED, "exceeds the context")):
+                c.prompt_tokens = line.ctx
+            elif "the engine exited" in result["error"] and self.failed >= ENGINE_EXITS:
+                tiers.log(f"{self.name}: the engine has exited on this request {self.failed} times, trimming the context to change it")
                 c.prompt_tokens = line.ctx
             elif "compute budget" in result["error"]:
                 raise Over(result["error"])
             else:
                 time.sleep(RETRY)
             return None
+        self.failed = 0
         usage = result.get("usage") or {}
         if usage.get("prompt_tokens"):
             c.prompt_tokens = usage["prompt_tokens"]
@@ -495,6 +504,7 @@ def start(out):
 
 def resume(out):
     meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    workqueue_client._POLL_INTERVAL = RESULT_POLL
     state = RunState(meta["run"])
     conn = LLMConnector.for_entry(meta["entry"], n_ctx=meta["n_ctx"], job_timeout_seconds=lab.JOB_TIMEOUT)
     prices = (llm_models.entry(meta["entry"]).get("api") or {}).get("usd_per_mtok")
