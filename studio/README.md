@@ -2183,6 +2183,19 @@ worker's fix was to mute the tracks. About half the ticket went to finding that.
 Run stopped at 16:10 with T8 at turn 10, resumed on this commit. 0.85 h on the clock at the stop:
 model 0.57 h, `generate_media` waits 11.0 min, everything else under 6 min.
 
+### 2026-12-05: `moon-sweep-3`: `view_image` died on a path too long to be a file name
+
+At 2.35 h, T24 (the title screen) passed `view_image` what `screenshot` had answered, a JSON error
+several thousand characters long, as the path. `Path.is_file()` raises `OSError: File name too
+long` for that and does not answer False, so the harness died; the guard resumed it, the worker
+made the same call and it died again. An old fault in `studio.py`, not one of today's changes,
+and `mock`, `view_model` and `blender` had the same check. All four now ask through one
+`is_file` that answers False. Stopped at 17:41 after the second crash, resumed on this commit;
+about three minutes of the card lost.
+
+Seen in the same call and not fixed: the worker's `screenshot` script used `__press`, which exists
+in `play` and not in `screenshot`, and neither call's description says so.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

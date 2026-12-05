@@ -165,6 +165,13 @@ def shoot(root, js, out):
         return {"ok": False, "error": "the screenshot could not be taken: " + done.stderr[-400:]}
 
 
+def is_file(path):
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 def data_url(path):
     path = Path(path)
     if path.suffix == ".png":
@@ -530,7 +537,7 @@ class Agent:
     def view_image(self, args):
         root = game_dir(self.team.run_dir).resolve()
         path = (root / str(args.get("path") or "")).resolve()
-        if root not in path.parents or not path.is_file() or path.suffix.lower() not in PICTURES:
+        if root not in path.parents or not is_file(path) or path.suffix.lower() not in PICTURES:
             return f"There is no image at {args.get('path')!r} in the project.", None
         try:
             with Image.open(path) as im:
@@ -541,7 +548,7 @@ class Agent:
     def mock(self, args):
         root, named = game_dir(self.team.run_dir).resolve(), str(args.get("path") or "")
         page = (root / named).resolve()
-        if root not in page.parents or not page.is_file() or page.suffix.lower() != ".html":
+        if root not in page.parents or not is_file(page) or page.suffix.lower() != ".html":
             return text("events/mock_missing", path=named), None
         if owner(named) != self.lead:
             return text("events/not_yours", path=named, owner=owner(named)), None

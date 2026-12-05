@@ -190,7 +190,8 @@ def test_a_creative_worker_runs_a_blender_script_into_assets_and_is_told_and_sho
                + write("design/creative/broken.py", "import bpy\nbpy.no_such_thing()\n")
                + "\nprint(blender(script='design/creative/broken.py', out='assets/crate.glb'))",
                "print(blender(script='design/creative/crate.py', out='assets/crate.glb'))",
-               "print(view_model(path='assets/crate.glb'))\nprint(view_model(path='assets/none.glb'))"],
+               "print(view_model(path='assets/crate.glb'))\nprint(view_model(path='assets/none.glb'))\n"
+               "print(view_image(path='{\"script error\": \"' + 'x' * 5000 + '.png'))\nprint(view_model(path='x' * 5000 + '.glb'))"],
     }, watch=watch)
     line.work_through()
 
@@ -203,7 +204,7 @@ def test_a_creative_worker_runs_a_blender_script_into_assets_and_is_told_and_sho
     for said in (made, viewed):
         assert "assets/crate.glb:" in said and "skeleton: none" in said and "animations: none" in said
         assert "in three.js it is 2 wide, 2 tall, 2 deep" in said and "8 vertices" not in said and "24 vertices" in said
-    assert "There is no .glb file at `assets/none.glb`" in viewed
+    assert "There is no .glb file at `assets/none.glb`" in viewed and "There is no image at" in viewed and viewed.count("There is no .glb file") == 2
     shown = [m for m in model.seen["T1"][-1] if isinstance(m["content"], list)]
     assert len(shown) == 2 and all(m["content"][0]["text"].startswith("What ") for m in shown)
     assert "assets/crate.glb" in line.git("harness", [["show", "--stat", "--oneline", "HEAD"]])

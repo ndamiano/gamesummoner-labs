@@ -119,7 +119,7 @@ class Step:
 
     def view_model(self, args):
         path = self.inside_project(args.get("path"), ".glb")
-        if not path or not path.is_file():
+        if not path or not lab.is_file(path):
             return text("model_missing", path=args.get("path")), None
         shots = self.line.out / "shots"
         taken = len(list(shots.glob(f"{self.name}-{self.cursor.turn:04d}-model-*.png")))
@@ -128,7 +128,7 @@ class Step:
 
     def blender(self, args):
         script, out = self.inside_project(args.get("script"), ".py"), self.inside_project(args.get("out"), ".glb")
-        if not script or not script.is_file():
+        if not script or not lab.is_file(script):
             return text("blender_script", script=args.get("script")), None
         made = {e.get("file") for e in assets.read_manifest(self.line.run_dir)}
         if not out or out.parent != self.line.root.resolve() / "assets" or f"assets/{out.name}" in made:
