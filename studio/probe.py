@@ -1,6 +1,6 @@
 """Loads a game folder in a headless page and finds whether it starts: errors on load, whether window.__game appears,
 and whether a click in the middle, Enter, Space or a movement key changes the picture or window.__game.state.
-Reads {"root"} on stdin and prints {"ok", "loaded", "game", "moved", "errors"}."""
+Reads {"root"} on stdin and prints {"ok", "loaded", "game", "steps", "moved", "errors"}."""
 import json
 import sys
 from pathlib import Path
@@ -14,7 +14,7 @@ _STATE = "(() => { try { return JSON.stringify(window.__game.state) } catch (e) 
 def probe(root):
     from playwright.sync_api import sync_playwright
     errors, blocked = [], []
-    found = {"ok": True, "loaded": False, "game": False, "moved": False}
+    found = {"ok": True, "loaded": False, "game": False, "steps": False, "moved": False}
     with error_gate._serve(root) as base, sync_playwright() as pw:
         browser = error_gate._browser(pw)
         try:
@@ -24,6 +24,7 @@ def probe(root):
                 try:
                     page.wait_for_function("window.__game", timeout=10_000)
                     found["game"] = True
+                    found["steps"] = page.evaluate("typeof window.__game.step === 'function'")
                 except Exception:
                     pass
                 page.wait_for_timeout(500)

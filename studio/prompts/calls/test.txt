@@ -1,0 +1,2 @@
+test() -> what passed and what failed
+    Run every test in tests/ with node --test.

@@ -1,7 +1,10 @@
+"""Where a pipeline run's clock went: model time, tool time by the slowest tool in each program, and harness time between steps.
+usage: tooltime.py <label>"""
 import json,glob,re,sqlite3,bisect,collections,sys
-lab='/home/nick/Documents/ai-agent-test/labs/studio/moon-sweep'
+lab='/home/nick/Documents/ai-agent-test/labs/studio/'+(sys.argv[1] if len(sys.argv)>1 else 'moon-sweep')
+RUN=json.load(open(lab+'/run.json'))['run']
 db=sqlite3.connect('file:/home/nick/Documents/ai-agent-test/data/platform.db?mode=ro',uri=True)
-jobs=db.execute("select created_at,started_at,finished_at,exec_seconds,status from jobs where game_id='73d9a742f394' and queue='llm' and finished_at is not null order by finished_at").fetchall()
+jobs=db.execute("select created_at,started_at,finished_at,exec_seconds,status from jobs where game_id=? and queue='llm' and finished_at is not null order by finished_at",(RUN,)).fetchall()
 fin=[j[2] for j in jobs]
 recs=[]
 for p in glob.glob(lab+'/turns/*.jsonl'):
@@ -16,7 +19,7 @@ for p in glob.glob(lab+'/turns/*.jsonl'):
                 except Exception: code+=tc['function'].get('arguments','')
         recs.append((r['at'],step,code))
 recs.sort()
-TOOLS=['generate_media','play','screenshot','mock','view_image','check_syntax','write_file','edit_file','read_file','list_files','compose_world','check_off']
+TOOLS=['generate_media','play','test','screenshot','mock','view_image','check_syntax','write_file','edit_file','read_file','list_files','compose_world','check_off']
 tool=collections.Counter(); n=collections.Counter(); mx=collections.Counter(); calls=collections.Counter()
 llm_wall=llm_exec=between=unmatched=0; prev=None; big=[]
 for at,step,code in recs:

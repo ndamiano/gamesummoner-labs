@@ -1,5 +1,5 @@
-The studio parsed every game file, loaded the page, pressed Enter, Space, the arrow keys and clicked the middle of the screen, and ran every check in design/engineering/checks/. This is what did not pass:
+The studio parsed every game file, loaded the page, pressed Enter, Space, the arrow keys and clicked the middle of the screen, and ran every test in tests/. This is what did not pass:
 
 {lines}
 
-A check that is wrong because the design has changed since it was written is fixed in the check. Anything else is fixed in the game.
+A test that is wrong because the design has changed since it was written is fixed in the test. Anything else is fixed in the game.

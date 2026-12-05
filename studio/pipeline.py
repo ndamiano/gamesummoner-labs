@@ -2,7 +2,7 @@
 time in a fresh context that ends when it replies with no tool call, and what it leaves is a file: creative writes the
 premise, the director breaks it into milestones, and then for each milestone each lead in turn (creative, ux,
 engineering) writes its tickets and a new worker does each one, in order. An engineering worker's ticket is checked
-when it finishes (every file parses, the page loads, its own check passes) and sent back once if it fails. At the end of
+when it finishes (every file parses, the page loads, the whole node test suite passes inside ten seconds) and sent back once if it fails. At the end of
 a milestone the game is checked whole, repaired if it does not start, played once by a reviewer, and what the reviewer
 found is fixed as one ticket per discipline. A milestone is served as soon as its tickets are done and it passes its checks, and again when it is fixed and
 committed; the run ends when the plan is built or the money or the hours are gone. Progress is <label>/line.json and each context is saved every turn in
@@ -41,12 +41,16 @@ from tools.execution_context import run_scope
 
 DIRECTOR, LEADS = lab.DIRECTOR, ("creative", "ux", "engineering")
 CALLS = {"creative": ["view_image"], "ux": ["view_image", "screenshot", "mock"],
-         "engineering": ["view_image", "screenshot"], DIRECTOR: ["view_image", "screenshot"]}
+         "engineering": ["view_image", "screenshot", "test"], DIRECTOR: ["view_image", "screenshot"]}
+SAID = {**lab.SAID, "test": ()}
+NODE = shutil.which("node") or str(Path.home() / ".nvm/versions/node/v22.22.0/bin/node")
+TEST_SECONDS = 10
+SUITE_CHARS = 6000
+PLAY_SECONDS = 10
 TURNS = 150
 WORK_BACK = 1
 FILE_BACK = 2
 REPAIRS = 2
-CHECK_SECONDS = 60
 ART_SECONDS = 30 * 60
 TICK = 15
 RETRY = 60
@@ -68,6 +72,11 @@ class Step:
         self.name, self.lead, self.opening = name, seat, opening
         self.inside, self.shown, self.told = True, [], [opening]
         self.tools = {**lab.owned_tools(line.tools, seat), **{call: self.spoken(call) for call in CALLS[seat]}}
+        played = self.tools["play"]
+
+        def play(js, seconds=PLAY_SECONDS):
+            return played(js=js, seconds=min(float(seconds), PLAY_SECONDS))
+        self.tools["play"] = play
         if not worker:
             self.tools["generate_media"] = lambda **_: {"ok": False, "error": text("art_is_a_ticket")}
         self.saved = line.out / "state" / f"{name}.json"
@@ -77,7 +86,7 @@ class Step:
         calls = "\n".join(textwrap.indent(lab.text(f"calls/{call}"), "    ") for call in CALLS[seat])
         self.cursor = BuildCursor(build_id=line.build, max_steps=10 ** 9)
         self.cursor.started = True
-        self.cursor.system = "\n\n".join([system, lab.text("system/acting", calls=text("calls") + "\n\n" + calls)])
+        self.cursor.system = "\n\n".join([system, text("acting", calls=text("calls") + "\n\n" + calls, play_seconds=PLAY_SECONDS)])
         self.cursor.history = [{"role": "user", "content": opening}]
 
     def spoken(self, name):
@@ -87,8 +96,11 @@ class Step:
                 self.shown.append((name, image))
             return answer
         call.__signature__ = inspect.Signature([inspect.Parameter(arg, inspect.Parameter.POSITIONAL_OR_KEYWORD)
-                                                for arg in lab.SAID[name]])
+                                                for arg in SAID[name]])
         return call
+
+    def test(self, args):
+        return self.line.suite() or text("suite_passed"), None
 
     def save(self):
         self.saved.parent.mkdir(parents=True, exist_ok=True)
@@ -311,7 +323,7 @@ class Line:
         builds = t["lead"] == "engineering"
         opening = text("ticket", **{**self.about(t["milestone"]), **t})
         if builds:
-            opening += "\n\n" + text("ticket_check", id=t["id"])
+            opening += "\n\n" + text("ticket_check", id=t["id"], seconds=TEST_SECONDS)
         step = Step(self, t["id"], t["lead"], "\n\n".join([text("worker", lead=t["lead"]), text(t["lead"])]), opening, worker=True)
 
         def wrong():
@@ -323,16 +335,20 @@ class Line:
         self.commit(t["lead"], f"{t['id']}: {t['title']}")
         tiers.log(f"ticket {t['id']} done in {step.cursor.turn} turns" + (", still failing its checks" if failed else ""))
 
-    def played(self, path):
-        tiers.log(f"checking {path}")
-        found = self.tools["play"](js=self.read(path), seconds=CHECK_SECONDS)
-        if not found.get("ok"):
-            return f"{path}: {found.get('error')}"
-        errors = "; ".join(e["message"].splitlines()[0][:200] for e in found.get("errors") or [])
-        if errors:
-            return f"{path}: the page threw while it ran: {errors}"
-        if found.get("result") is not True:
-            return f"{path}: it returned {json.dumps(found.get('result'))[:200]}, not true"
+    def suite(self):
+        """Runs every test in tests/ under node, which may read the project and nothing else. Answers what is wrong."""
+        if not list((self.root / "tests").glob("*.test.js")):
+            return text("suite_missing")
+        (self.root / "package.json").write_text('{"type": "module"}\n', encoding="utf-8")
+        try:
+            done = subprocess.run([NODE, "--experimental-permission", f"--allow-fs-read={self.root}", "--no-warnings",
+                                   "--experimental-test-isolation=none", "--test", "--test-reporter=spec"],
+                                  cwd=self.root, capture_output=True, text=True, timeout=TEST_SECONDS)
+        except subprocess.TimeoutExpired:
+            return text("suite_slow", seconds=TEST_SECONDS)
+        if done.returncode:
+            said = (done.stdout + done.stderr).strip()
+            return text("suite_failed", said=said if len(said) <= SUITE_CHARS else "[…]\n" + said[-SUITE_CHARS:])
 
     def loads(self, presses):
         code = [f["path"] for f in self.tools["list_files"]()["files"] if f["path"].endswith(".js")
@@ -353,23 +369,24 @@ class Line:
             return lines or ["the page did not load"]
         if not found["game"]:
             lines.append("window.__game never appeared within 10 seconds of load")
+        elif not found["steps"]:
+            lines.append("window.__game.step is not a function, so nothing can move the game's time")
         elif presses and not found["moved"]:
             lines.append("on a fresh load, a click in the middle of the screen, Enter, Space, the arrow keys and WASD "
                          "changed nothing on the screen and nothing in window.__game.state: the game does not start")
         return lines
 
     def checked(self, t):
-        path = f"design/engineering/checks/{t['id']}.js"
+        path = f"tests/{t['id']}.test.js"
         lines = self.loads(presses=False)
         if not self.read(path):
-            return [*lines, f"{path}, the check of this ticket, is not written"]
-        return [*lines, *filter(None, [self.played(path)])]
+            return [*lines, f"{path}, the tests of this ticket, is not written"]
+        return [*lines, *filter(None, [self.suite()])]
 
     def sound(self):
         tree = self.git("harness", [["rev-parse", "HEAD"], ["status", "--porcelain"]])
         if self.proved[0] != tree:
-            checks = sorted(str(p.relative_to(self.root)) for p in (self.root / "design/engineering/checks").glob("*.js"))
-            self.proved = (tree, [*self.loads(presses=True), *filter(None, map(self.played, checks))])
+            self.proved = (tree, [*self.loads(presses=True), *filter(None, [self.suite()])])
         return self.proved[1]
 
     def mend(self, n):

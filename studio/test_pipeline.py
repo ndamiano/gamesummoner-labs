@@ -11,9 +11,11 @@ sys.path.insert(0, str(HERE))
 import pipeline as lab
 from maestro.codegen.staging import game_dir, seed_vendor
 
-LIVE = ('<canvas id=c width=320 height=180></canvas><script>window.__game = {state: {wave: 1}};'
+LIVE = ('<canvas id=c width=320 height=180></canvas><script>window.__game = {state: {wave: 1}, step(ms) {}};'
         'addEventListener("keydown", () => { window.__game.state.wave += 1; });</script>')
-DEAD = '<canvas id=c width=320 height=180></canvas><script>window.__game = {state: {wave: 1}};</script>'
+DEAD = '<canvas id=c width=320 height=180></canvas><script>window.__game = {state: {wave: 1}, step(ms) {}};</script>'
+PASSES = "import test from 'node:test';\nimport assert from 'node:assert';\ntest('a wave', () => assert.equal(1, 1));\n"
+FAILS = PASSES.replace('1, 1', '1, 2')
 PLAN = [{"name": "One stall", "player_can": "place a cat"}, {"name": "A market", "player_can": "play three waves"}]
 
 
@@ -71,12 +73,12 @@ def test_a_prompt_becomes_a_milestone_served_before_its_review_and_again_after_i
         "m1-engineering-lead": [write("design/engineering/tickets-m1.json", [{"title": "The page", "what": "index.html with a wave.", "done": "wave goes up on a key"}])],
         "T1": [write("design/ux/controls.md", "Any key sends a wave.") + "\n" + write("index.html", "not mine"), "controls written"],
         "T2": [write("index.html", LIVE), "the page is written",
-               write("design/engineering/checks/T2.js", "await __press('KeyD', 100); return window.__game.state.wave === 2"), "checked"],
+               write("tests/T2.test.js", PASSES), "checked"],
         "m1-review": [write("design/director/review-m1.json", [{"discipline": "art", "what": "x"}]), "done",
                       write("design/director/review-m1.json", [{"discipline": "ux", "what": "Nothing says which key."},
                                                                {"discipline": "engineering", "what": "The wave is never drawn."}])],
         "T3": [write("design/ux/controls.md", "Press any key to send a wave. The title says so."), "said which key"],
-        "T4": [write("design/engineering/checks/T4.js", "return true"), "drawn"],
+        "T4": [write("tests/T4.test.js", PASSES), "drawn"],
     }, watch=watch, serve=lambda tag: served.append((tag, (game_dir(tmp_path / "run") / "design/ux/controls.md").read_text())))
     line.work_through()
 
@@ -99,7 +101,7 @@ def test_a_prompt_becomes_a_milestone_served_before_its_review_and_again_after_i
     assert "belongs to design/ux" not in model.told("T1") and "index.html" not in (game_dir(tmp_path / "run") / "design/ux/controls.md").read_text()
     assert (game_dir(tmp_path / "run") / "index.html").read_text() == LIVE
     built = model.told("T2")
-    assert "design/engineering/checks/T2.js, the check of this ticket, is not written" in built
+    assert "tests/T2.test.js, the tests of this ticket, is not written" in built
     assert built.count("The studio checked your work") == 1 and line.book["tickets"][1]["failed"] == ""
     assert "'art', which is not one of creative, ux, engineering" in model.told("m1-review")
     assert "Nothing says which key." in opened_with(model, "T3") and "never drawn" not in opened_with(model, "T3")
@@ -117,7 +119,7 @@ def test_a_game_that_does_not_start_is_repaired_twice_then_left_unserved_and_a_r
         "m1-creative-lead": [write("design/creative/tickets-m1.json", [])],
         "m1-ux-lead": [write("design/ux/tickets-m1.json", [])],
         "m1-engineering-lead": [write("design/engineering/tickets-m1.json", [{"title": "The page", "what": "index.html.", "done": "it loads"}])],
-        "T1": [write("index.html", DEAD) + "\n" + write("design/engineering/checks/T1.js", "return false"), "done", "done"],
+        "T1": [write("index.html", DEAD) + "\n" + write("tests/T1.test.js", FAILS), "done", "done"],
         "m1-review": [write("design/director/review-m1.json", [])],
     }
 
@@ -128,7 +130,7 @@ def test_a_game_that_does_not_start_is_repaired_twice_then_left_unserved_and_a_r
     line, model = make(tmp_path, script, watch=watch, serve=lambda tag: served.append(tag))
     line.work_through()
     assert line.ended["summary"] == "stopped by the test" and model.order[-1] == "T1"
-    assert len(model.seen["T1"]) == 3 and "T1.js: it returned false, not true" in line.book["tickets"][0]["failed"]
+    assert len(model.seen["T1"]) == 3 and "The tests did not pass" in line.book["tickets"][0]["failed"] and "✖ a wave" in line.book["tickets"][0]["failed"]
 
     line, again = make(tmp_path, script, serve=lambda tag: served.append(tag))
     line.work_through()

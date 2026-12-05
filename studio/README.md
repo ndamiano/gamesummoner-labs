@@ -2048,6 +2048,39 @@ is better than Flash-Next at this; nothing here compares them.
 
 Next: the tests are replaced before any other run. Plan to be agreed with Nick.
 
+### 2026-12-05: tests are a node suite on stepped time; `moon-sweep-2` planned
+
+Nick, on a proposal to trial this as a later arm: "we are *in a lab*... I'm making big swings
+because we need to improve our output. I don't care about how it builds tests... What is important
+to me is that it builds tests that do not take 8 minutes to run, ideally taking less than seconds.
+Same with play." So the speed is made a harness rule and the rest is Claude's choice:
+
+- Time in the game moves only through `window.__game.step(ms)`; the frame loop is its only caller
+  in the page. The ticket check fails if `__game.step` is not a function.
+- An engineering ticket's proof is `tests/<id>.test.js`, node:test and node:assert, importing the
+  game's rules. The harness runs the whole suite with `node --test` after every engineering ticket
+  and at each whole-game check, and stops it at 10 s (`TEST_SECONDS`): a slow suite is a failed
+  check. The per-ticket play scripts in `design/engineering/checks/` and their reruns are gone.
+- node runs with `--experimental-permission --allow-fs-read=<game>` and no test isolation, so
+  model-written tests cannot write files or start processes. They can still open a socket.
+- Engineering workers have `test()`, which runs the suite and returns what node said.
+- `play` gives a script at most 10 s (`PLAY_SECONDS`, was 60); scripts move time with `step`.
+  `__press` and `__click` stay for finding out that real input reaches the game.
+- The browser probe (loads, `__game` appears, input changes something) is unchanged and is now the
+  only real-time check the harness runs.
+- New prompt files, all Claude's drafts: `pipeline/acting.txt` (the shared acting text with its
+  play paragraph rewritten and the node paragraph added), `pipeline/ticket_check.txt`,
+  `pipeline/repair_what.txt`, `pipeline/suite_*.txt`, `calls/test.txt`.
+
+Measured on a toy project: two test files, 39 ms.
+
+`moon-sweep-2`: the same ask, model and 48 h cap. `tooltime.py moon-sweep-2` at the first
+milestone close is the measure, against `moon-sweep` (tools 42% of the clock, harness between steps
+11%, `play` mean 15.3 s a turn, 7 of 23 engineering tickets ended on the turn cap, milestone 1
+closed at 4.2 h). Watching: whether the model separates rules from the page or fights it, whether
+tests of rules miss what a real page would have caught (the probe and the reviewer are what is
+left for that), and whether workers still burn turns on older tickets' tests.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
