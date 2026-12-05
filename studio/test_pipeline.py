@@ -16,6 +16,7 @@ LIVE = ('<canvas id=c width=320 height=180></canvas><script>window.__game = {sta
 DEAD = '<canvas id=c width=320 height=180></canvas><script>window.__game = {state: {wave: 1}, step(ms) {}};</script>'
 PASSES = "import test from 'node:test';\nimport assert from 'node:assert';\ntest('a wave', () => assert.equal(1, 1));\n"
 FAILS = PASSES.replace('1, 1', '1, 2')
+CUT = "Let me write the code. Here it is. "
 PLAN = [{"name": "One stall", "player_can": "place a cat"}, {"name": "A market", "player_can": "play three waves"}]
 
 
@@ -35,7 +36,9 @@ class Scripted:
             self.order.append(who)
         reply = self.script[who].pop(0) if self.script.get(who) else "done"
         calls = [{"function": {"name": "python", "arguments": json.dumps({"code": reply})}}] if reply.startswith("print(") else []
-        return {"choices": [{"message": {"content": "" if calls else reply, "tool_calls": calls}}], "usage": {"prompt_tokens": 1000}}
+        spent = cap if reply == CUT else 10
+        return {"choices": [{"message": {"content": "" if calls else reply, "tool_calls": calls}}],
+                "usage": {"prompt_tokens": 1000, "completion_tokens": spent}}
 
     def told(self, who):
         return "\n".join(m["content"] for m in self.seen[who][-1] if m["role"] == "user" and isinstance(m["content"], str))
@@ -160,6 +163,16 @@ def test_a_creative_worker_that_asks_for_art_takes_no_turn_until_it_has_landed(t
 
 CRATE = ('import os, bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\nbpy.ops.mesh.primitive_cube_add(size=2)\n'
          'bpy.ops.export_scene.gltf(filepath=os.environ["OUT"], export_format="GLB")\n')
+
+
+def test_a_reply_with_no_call_that_ran_to_its_token_limit_is_asked_again_and_is_not_the_report(tmp_path):
+    def watch(name):
+        if name == "plan":
+            raise lab.Over("stopped by the test")
+    line, model = make(tmp_path, {"premise": [write("design/creative/premise.md", "Cats guard the stalls."), CUT, "the premise is written"]}, watch=watch)
+    line.work_through()
+    assert len(model.seen["premise"]) == 3 and CUT not in json.dumps(model.seen["premise"][-1])
+    assert "premise" in line.book["done"] and "the premise" in line.git("harness", [["log", "--oneline", "-1"]])
 
 
 def test_a_creative_worker_runs_a_blender_script_into_assets_and_is_told_and_shown_the_model_and_a_lead_is_not(tmp_path):

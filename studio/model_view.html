@@ -36,7 +36,15 @@ clips.forEach((clip, i) => {
 return !renderer.getContext().isContextLost();
 }
 draw();
+const far = t => {
+  const n = t.getValueSize(), v = t.values; let most = 0;
+  for (let i = n; i < v.length; i += n) {
+    if (n === 4) { const dot = Math.abs(v[0] * v[i] + v[1] * v[i + 1] + v[2] * v[i + 2] + v[3] * v[i + 3]); most = Math.max(most, 2 * Math.acos(Math.min(1, dot)) * 180 / Math.PI); }
+    else most = Math.max(most, Math.hypot(v[i] - v[0], v[i + 1] - v[1], v[i + 2] - v[2]));
+  }
+  return [t.name, +most.toFixed(n === 4 ? 0 : 3)];
+};
 const moves = t => { const n = t.getValueSize(); return t.values.some((v, i) => Math.abs(v - t.values[i % n]) > 1e-4); };
 window.__draw = draw;
-window.__done = { clips: clips.map(c => [c.name, +c.duration.toFixed(2), c.tracks.length, c.tracks.filter(moves).length]), size: size.toArray().map(v => +v.toFixed(2)) };
+window.__done = { clips: clips.map(c => [c.name, +c.duration.toFixed(2), c.tracks.length, c.tracks.filter(moves).length, c.tracks.filter(moves).map(far)]), size: size.toArray().map(v => +v.toFixed(2)) };
 </script>

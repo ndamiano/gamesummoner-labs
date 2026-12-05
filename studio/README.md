@@ -2158,6 +2158,31 @@ not edited under a live run; stop, edit, resume.
 The worker had found the dead clips by itself before the change and was already isolating the
 cause in Blender's exporter.
 
+### 2026-12-05: `moon-sweep-3`: a reply cut off at its token limit was taken as a ticket's report
+
+T7 (the hero) ended at turn 109 with no call and 27,463 tokens of "Let me write the code. Here it
+is. Making the call." on repeat. Its context was at 226K of 258K, so 27.5K was all the room the
+reply had; it ran to that limit, and `turn` took a reply with no call as the worker's report. The
+ticket closed on it with its checks unfinished. `assets/contractor.glb` was already good by then
+(turn 91: upright, arms down, hop, idle, jump, land and walk all moving), so nothing was rolled
+back; T7's report in `line.json` is the babble.
+
+Fix: a reply with no call that spent its whole allowance is not a report. It is dropped, the
+context is trimmed and the turn is asked again, twice at most. The engine does not hand back a
+finish reason, so the test is tokens spent against the cap.
+
+Second change in the same stop. T7 twice wrote its own parser for the .glb's binary animation
+data, got it wrong, and chased corruption that was its parser (15 to 20 of its 109 turns), because
+`view_model` gave it no numbers for motion. It now says, for each animation, how far each moving
+track gets from where it starts (`root.position 0.53`, `upper_arm_r.quaternion 58°`).
+
+Also learnt from T7, for the guide before the next run: clips stacked on NLA tracks that all cover
+frame 0 write a pose into the skeleton at export (the hero came out crouched, then lying down); the
+worker's fix was to mute the tracks. About half the ticket went to finding that.
+
+Run stopped at 16:10 with T8 at turn 10, resumed on this commit. 0.85 h on the clock at the stop:
+model 0.57 h, `generate_media` waits 11.0 min, everything else under 6 min.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

@@ -91,8 +91,12 @@ def picture(glb, out):
             finally:
                 browser.close()
                 server.shutdown()
-    clips = ", ".join(f"{name!r} {seconds} s, {moving} of its {tracks} tracks change" for name, seconds, tracks, moving in seen["clips"]) or "none"
-    return out, f"in three.js it is {seen['size'][0]} wide, {seen['size'][1]} tall, {seen['size'][2]} deep; animations: {clips}"
+    lines = [f"in three.js it is {seen['size'][0]} wide, {seen['size'][1]} tall, {seen['size'][2]} deep"]
+    for name, seconds, tracks, moving, far in seen["clips"]:
+        lines.append(f"animation {name!r}, {seconds} s, {moving} of its {tracks} tracks change"
+                     + (" (the most each gets from where it starts: " + ", ".join(
+                         f"{track} {most}" + ("°" if track.endswith(".quaternion") else "") for track, most in far) + ")" if far else ""))
+    return out, "\n".join(lines)
 
 
 def report(glb, out):

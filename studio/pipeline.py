@@ -58,6 +58,8 @@ ART_SECONDS = 30 * 60
 TICK = 15
 RESULT_POLL = 0.02
 ENGINE_EXITS = 2
+CUTS = 2
+CUT_SLACK = 64
 RETRY = 60
 
 
@@ -76,7 +78,7 @@ class Step:
         self.line = self.team = line
         self.name, self.lead, self.opening = name, seat, opening
         self.inside, self.shown, self.told = True, [], [opening]
-        self.failed = 0
+        self.failed = self.cut = 0
         self.tools = {**lab.owned_tools(line.tools, seat), **{call: self.spoken(call) for call in CALLS[seat]}}
         played = self.tools["play"]
 
@@ -198,6 +200,11 @@ class Step:
         content = message.get("content") or ""
         calls = [tc for tc in (message.get("tool_calls") or []) if tc.get("function", {}).get("name")]
         calls = calls or parse_tool_calls(content, lab.SCHEMAS)
+        if not calls and usage.get("completion_tokens", 0) >= cap - CUT_SLACK and self.cut < CUTS:
+            self.cut += 1
+            tiers.log(f"{self.name}: a reply with no call ran to its {cap}-token limit, so it is not a report; trimming the context and asking again")
+            c.prompt_tokens = line.ctx
+            return None
         c.turn += 1
         reply = {"role": "assistant", "content": content}
         if message.get("reasoning_content"):
