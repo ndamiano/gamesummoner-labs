@@ -33,7 +33,7 @@ while true; do
     resume; sleep 90; continue
   fi
   age=$(( $(date +%s) - $(stat -c %Y $L) ))
-  if [ $age -gt 900 ]; then
+  if [ $age -gt 2700 ]; then
     say "STALL: studio.log silent ${age}s; $(ram); stopping and resuming; last: $(tail -n 1 $L | cut -c1-160)"
     stop; resume; sleep 90; continue
   fi

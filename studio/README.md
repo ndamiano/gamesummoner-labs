@@ -1958,6 +1958,22 @@ for the process to be gone before resuming.
 For the product: `_PROMPT_REFUSED` in `src/maestro/codegen/build_steps.py` does not match Basalt's
 refusal either. Not changed here; Nick to decide.
 
+### 2026-12-04: `moon-sweep`: the guard was about to kill a long check pass
+
+At 23:28, 9.2 h in, `studio.log` had been silent 729 s: milestone 2's last whole-game check pass
+was running (21 check scripts, a fresh browser each, up to a minute apiece) and the harness logs
+nothing while it does. The guard calls 900 s of silence a stall and stops the run; a resume would
+have started the same pass again and been stopped again, forever, since the pass only grows.
+Caught about three minutes before it fired. Fixed without asking, harness not restarted:
+
+- `guard.sh` stall threshold 900 s -> 2700 s, guard restarted.
+- `pipeline.py` logs "checking <path>" before each check script, so the log moves; this takes
+  effect at the harness's next restart.
+
+Milestone 2 so far: served before its review at 22:17 (8.2 h), one repair; the review found 7.
+Five of its eight engineering tickets ended on the 150-turn cap, two of them failing their own
+check. The check pass took about 6 min at the first serve and more than 12 at the close.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

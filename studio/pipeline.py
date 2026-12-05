@@ -323,6 +323,7 @@ class Line:
         tiers.log(f"ticket {t['id']} done in {step.cursor.turn} turns" + (", still failing its checks" if failed else ""))
 
     def played(self, path):
+        tiers.log(f"checking {path}")
         found = self.tools["play"](js=self.read(path), seconds=CHECK_SECONDS)
         if not found.get("ok"):
             return f"{path}: {found.get('error')}"
