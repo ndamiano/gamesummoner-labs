@@ -2142,6 +2142,22 @@ in front of it, or the rigged models are too broken to serve.
 stays paused and resumable; one card runs one of them. Started on Claude's call under Nick's
 standing rule for this lab (build the fix and run it), not on a separate go-ahead.
 
+### 2026-12-05: `moon-sweep-3`: Claude crashed the run by editing the viewer under it
+
+At 0.6 h the first rigged hero (T7, `assets/contractor.glb`: a TRELLIS astronaut, 20 bones, five
+named clips) came back with every animation row identical. The file has 60 channels a clip and no
+motion in any, and `view_model` had said only each clip's name and length. Claude made it say how
+many tracks of each clip change ("0 of its 60 tracks change") by editing `model_view.html` and
+`models.py` with the run live, meaning it for the next resume. The page is read from disk on every
+call and the module is not, so the next `view_model` got four values where the loaded code took
+three and the harness died at 16:00 (`ValueError: too many values to unpack`). The guard resumed
+it in under a minute on the new code and T7 carried on from its saved turn. Cost: about one minute
+of the card and one repeated turn. Rule for this lab: a file the harness reads at call time is
+not edited under a live run; stop, edit, resume.
+
+The worker had found the dead clips by itself before the change and was already isolating the
+cause in Blender's exporter.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

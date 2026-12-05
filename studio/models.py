@@ -91,7 +91,7 @@ def picture(glb, out):
             finally:
                 browser.close()
                 server.shutdown()
-    clips = ", ".join(f"{name!r} {seconds} s" for name, seconds, _ in seen["clips"]) or "none"
+    clips = ", ".join(f"{name!r} {seconds} s, {moving} of its {tracks} tracks change" for name, seconds, tracks, moving in seen["clips"]) or "none"
     return out, f"in three.js it is {seen['size'][0]} wide, {seen['size'][1]} tall, {seen['size'][2]} deep; animations: {clips}"
 
 

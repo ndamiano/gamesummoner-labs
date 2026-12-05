@@ -36,6 +36,7 @@ clips.forEach((clip, i) => {
 return !renderer.getContext().isContextLost();
 }
 draw();
+const moves = t => { const n = t.getValueSize(); return t.values.some((v, i) => Math.abs(v - t.values[i % n]) > 1e-4); };
 window.__draw = draw;
-window.__done = { clips: clips.map(c => [c.name, +c.duration.toFixed(2), c.tracks.length]), size: size.toArray().map(v => +v.toFixed(2)) };
+window.__done = { clips: clips.map(c => [c.name, +c.duration.toFixed(2), c.tracks.length, c.tracks.filter(moves).length]), size: size.toArray().map(v => +v.toFixed(2)) };
 </script>
