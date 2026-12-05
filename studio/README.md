@@ -1974,6 +1974,28 @@ Milestone 2 so far: served before its review at 22:17 (8.2 h), one repair; the r
 Five of its eight engineering tickets ended on the 150-turn cap, two of them failing their own
 check. The check pass took about 6 min at the first serve and more than 12 at the close.
 
+### 2026-12-05: `moon-sweep`: a check pass is not repeated on an unchanged tree
+
+Nick asked what the whole-game check pass is and why it took 18 minutes. Measured from the log: a
+pass was 4 to 6 min in milestone 1 and 8 min in milestone 2 (23 check scripts, about 20 s each,
+real-time play in a fresh browser, GPU idle), and the 18 minutes at milestone 2's close was two
+passes back to back on the same tree: `milestone()` checks after each discipline's fix ticket and
+then once more to close. 57 minutes of the first 11 hours went on passes.
+
+Changed mid-run, 11.1 h in: `Line.sound()` keeps its last answer with the tree it was for (HEAD
+plus `git status`) and answers from it when nothing has changed. This also skips the pass after a
+discipline that had no fix ticket. Not changed: the pass still grows by one script per
+engineering ticket.
+
+The restart cost about seven minutes, the same way as on 12-04: the old GPU runner takes longer
+to exit than I waited, the new harness's runner stops when it finds it, and the harness then waits
+on a job nobody is serving. What works: stop guard and harness, wait until no `local_gpu.py`
+process is left (it took over a minute), then resume. The wait loop I used matched its own command
+line and so always ran to its limit.
+
+By 11 h: milestones 1 and 2 closed (4.2 h, 9.4 h), 4,706 turns, 7.8M output tokens, 7 tickets
+ended on the 150-turn cap and 4 of those failing their own check.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next

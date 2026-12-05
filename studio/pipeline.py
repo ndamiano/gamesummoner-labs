@@ -206,6 +206,7 @@ class Line:
         self.tools = build_tools(state, build)
         self.root = game_dir(self.run_dir)
         self.ended = None
+        self.proved = (None, [])
         kept = out / "line.json"
         self.book = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {
             "done": [], "plan": [], "tickets": [], "reviews": {}, "milestones": [], "served": None}
@@ -365,8 +366,11 @@ class Line:
         return [*lines, *filter(None, [self.played(path)])]
 
     def sound(self):
-        checks = sorted(str(p.relative_to(self.root)) for p in (self.root / "design/engineering/checks").glob("*.js"))
-        return [*self.loads(presses=True), *filter(None, map(self.played, checks))]
+        tree = self.git("harness", [["rev-parse", "HEAD"], ["status", "--porcelain"]])
+        if self.proved[0] != tree:
+            checks = sorted(str(p.relative_to(self.root)) for p in (self.root / "design/engineering/checks").glob("*.js"))
+            self.proved = (tree, [*self.loads(presses=True), *filter(None, map(self.played, checks))])
+        return self.proved[1]
 
     def mend(self, n):
         """Works the milestone's open tickets, then repairs what the whole-game checks find. Answers what still fails."""
