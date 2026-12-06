@@ -2371,3 +2371,21 @@ in M6), so milestones after the first take less time than `moon-sweep-3`'s 2.6 t
 the game grows. Measured: tickets at the cap by milestone, hours per milestone, output tokens per
 milestone (3.3M to 3.8M before), and what Nick sees in the served build. Idea failure: the capped share
 still climbs, or the game is visibly worse for the same hours.
+
+### 2026-12-06: `moon-sweep-4` killed at two minutes; plan, `creature-rpg`
+
+Nick stopped `moon-sweep-4` as it started: three runs of one ask are enough for an engine that is
+meant to be general, and the next run is a different game. He chose a 3D creature-collecting RPG from
+three Claude offered; `creature-rpg/ask.txt` is Claude's wording. He also chose to have the notes in
+the data files stripped: `tidy.unnoted` removes every key that starts with `_`, at any depth, from
+`data/*.json` when it is saved and tells the worker (`pipeline/notes_removed.txt`); `creative.txt`
+says a data file holds values only. On `moon-sweep-3`'s data this takes 985 KB to 622 KB (427 keys).
+Its twelve test files then all fail to load, because that game also kept real figures under `_` keys
+(`machines._power.formulas`, `_cell`, `_plot`) and its loader requires them. A new run is told before
+it writes any, and a worker whose `_` key held a figure is told the moment it is removed.
+
+Everything else is as planned for `moon-sweep-4`: comments stripped from `.js`, files at most 32 KB,
+same model, window and 48 h cap, one run. Expected and measured as written there, against
+`moon-sweep-3` as the only comparison, which is a different game: tickets at the turn cap by milestone,
+hours and output tokens per milestone, and what Nick sees. New in this ask: about a dozen creatures
+as rigged meshes where Moon Sweepers had one hero, turn-based battles, and menus that carry the game.

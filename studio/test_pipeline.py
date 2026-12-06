@@ -253,6 +253,7 @@ def test_a_worker_is_told_when_its_comments_are_removed_and_a_file_over_the_limi
         "plan": [write("design/director/plan.json", PLAN[:1])],
         "m1-creative-lead": [write("design/creative/tickets-m1.json", notes)],
         "T1": [write("design/creative/wave.js", "// the wave\nexport const wave = 1; // one\n"),
+               write("data/wave.json", {"_note": "why", "cats": [{"hp": 3, "_why": "three is enough"}]}),
                write("design/creative/notes.md", "word " * 8000), "the notes are written",
                write("design/creative/notes.md", "short"), "the notes are short now"],
     }, watch=watch)
@@ -262,6 +263,7 @@ def test_a_worker_is_told_when_its_comments_are_removed_and_a_file_over_the_limi
     assert (root / "design/creative/wave.js").read_text() == "export const wave = 1;\n"
     told = model.told("T1")
     assert "they were just removed from: `design/creative/wave.js` (1 lines)" in told
+    assert json.loads((root / "data/wave.json").read_text()) == {"cats": [{"hp": 3}]} and "`data/wave.json` (2 keys)" in told
     assert "These are over: `design/creative/notes.md` (40 KB)" in told
     assert "did not pass" in told and "over the 32 KB a file may be" in told
     assert line.book["tickets"][0]["failed"] == "" and (root / "design/creative/notes.md").read_text() == "short"

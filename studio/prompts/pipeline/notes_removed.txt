@@ -1,0 +1,1 @@
+A data file holds values and nothing else, so keys that start with `_` are removed when it is saved, and they were just removed from: {files}. Those files were also rewritten with two-space indents: read the lines again before you edit them. Write no such keys.

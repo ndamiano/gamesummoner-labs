@@ -249,7 +249,9 @@ class Step:
         before = line.renders() if draws else set()
         started = time.time() - 1
         build_steps._apply(self.tools, c, tc, line.run_dir)
-        gone, big = tidy.swept(line.root, started)
+        gone, notes, big = tidy.swept(line.root, started)
+        if notes:
+            self.say(text("notes_removed", files=", ".join(f"`{name}` ({keys} keys)" for name, keys in notes.items())))
         if gone:
             self.say(text("comments_removed", files=", ".join(f"`{name}` ({lines} lines)" for name, lines in gone.items())))
         if big:

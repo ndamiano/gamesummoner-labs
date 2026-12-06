@@ -1,5 +1,6 @@
-"""Keeps the files a studio run writes readable in one go: comments are taken out of its JavaScript when it is saved, and
-a text file over LIMIT bytes is named so the worker splits it."""
+"""Keeps the files a studio run writes readable in one go: comments are taken out of its JavaScript and `_` keys out of
+its data JSON when they are saved, and a text file over LIMIT bytes is named so the worker splits it."""
+import json
 import shutil
 import subprocess
 import tempfile
@@ -110,6 +111,26 @@ def uncommented(path):
     return source.count("\n") - fresh.count("\n")
 
 
+def _values(found, gone):
+    if isinstance(found, dict):
+        gone.extend(key for key in found if key.startswith("_"))
+        return {key: _values(value, gone) for key, value in found.items() if not key.startswith("_")}
+    return [_values(value, gone) for value in found] if isinstance(found, list) else found
+
+
+def unnoted(path):
+    """Rewrites a .json file without the keys that start with `_`, at any depth, and answers how many went."""
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return 0
+    gone = []
+    kept = _values(found, gone)
+    if gone:
+        path.write_text(json.dumps(kept, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return len(gone)
+
+
 def ours(root):
     for path in sorted(root.rglob("*")):
         name = path.relative_to(root).as_posix()
@@ -118,8 +139,8 @@ def ours(root):
 
 
 def swept(root, since):
-    """Tidies what was written at or after `since`: answers {file: comment lines removed} and {file: bytes} of the files now over LIMIT."""
-    gone, big = {}, {}
+    """Tidies what was written at or after `since`: answers {file: comment lines removed}, {file: note keys removed} and {file: bytes} of the files now over LIMIT."""
+    gone, notes, big = {}, {}, {}
     for name, path in ours(root):
         if path.stat().st_mtime < since:
             continue
@@ -127,9 +148,13 @@ def swept(root, since):
             lines = uncommented(path)
             if lines:
                 gone[name] = lines
+        if path.suffix.lower() == ".json" and name.startswith("data/"):
+            keys = unnoted(path)
+            if keys:
+                notes[name] = keys
         if path.stat().st_size > LIMIT:
             big[name] = path.stat().st_size
-    return gone, big
+    return gone, notes, big
 
 
 def oversized(root):
