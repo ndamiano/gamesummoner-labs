@@ -9,6 +9,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import pipeline as lab
+import tidy
 from maestro.codegen.staging import game_dir, seed_vendor
 
 LIVE = ('<canvas id=c width=320 height=180></canvas><script>window.__game = {state: {wave: 1}, step(ms) {}};'
@@ -226,3 +227,41 @@ def test_a_reminder_that_closes_the_history_after_a_tool_result_is_dropped_and_n
     for roles in (("user",), ("user", "user"), ("user", "assistant", "user"), ("user", "assistant", "tool")):
         kept = said(*roles)
         assert not lab.without_reminder(kept) and len(kept) == len(roles)
+
+
+STRIPS = [
+    ("const a = 1; // one\nconst b = 2;\n", "const a = 1;\nconst b = 2;\n"),
+    ("// top\n/* block\n   more */\nexport const url = 'http://x/y'; /* in line */ const c = 3;\n", "export const url = 'http://x/y';   const c = 3;\n"),
+    ("const r = /\\/\\/[/*]/.test(s) ? a / b / c : `x // ${ y /* gone */ + `z /* kept */` } // kept`;\n",
+     "const r = /\\/\\/[/*]/.test(s) ? a / b / c : `x // ${ y   + `z /* kept */` } // kept`;\n"),
+    ("a\n\n// gone\n\n\nb\n", "a\n\nb\n"),
+]
+
+
+@pytest.mark.parametrize("written, left", STRIPS)
+def test_comments_are_stripped_from_javascript_and_strings_templates_and_regexes_are_left_as_written(written, left):
+    assert tidy.stripped(written) == left
+
+
+def test_a_worker_is_told_when_its_comments_are_removed_and_a_file_over_the_limit_keeps_its_ticket_from_passing(tmp_path):
+    def watch(name):
+        if name == "m1-ux-lead":
+            raise lab.Over("stopped by the test")
+    notes = [{"title": "Notes", "what": "Write the notes.", "done": "design/creative/notes.md exists"}]
+    line, model = make(tmp_path, {
+        "premise": [write("design/creative/premise.md", "Cats guard the stalls.")],
+        "plan": [write("design/director/plan.json", PLAN[:1])],
+        "m1-creative-lead": [write("design/creative/tickets-m1.json", notes)],
+        "T1": [write("design/creative/wave.js", "// the wave\nexport const wave = 1; // one\n"),
+               write("design/creative/notes.md", "word " * 8000), "the notes are written",
+               write("design/creative/notes.md", "short"), "the notes are short now"],
+    }, watch=watch)
+    line.work_through()
+
+    root = game_dir(tmp_path / "run")
+    assert (root / "design/creative/wave.js").read_text() == "export const wave = 1;\n"
+    told = model.told("T1")
+    assert "they were just removed from: `design/creative/wave.js` (1 lines)" in told
+    assert "These are over: `design/creative/notes.md` (40 KB)" in told
+    assert "did not pass" in told and "over the 32 KB a file may be" in told
+    assert line.book["tickets"][0]["failed"] == "" and (root / "design/creative/notes.md").read_text() == "short"

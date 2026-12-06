@@ -2319,3 +2319,55 @@ Fix: on a second engine exit, a reminder that closes the history straight after 
 dropped and the request is asked again (`without_reminder`); trimming is the answer only when there is
 no such message. The reminder repeats the ticket, which the opening message still carries. About
 0.6 h of clock lost to the loop and the diagnosis.
+
+### 2026-12-06: `moon-sweep-3` stopped by Nick at 19.2 h, inside the review of milestone 6
+
+Why: the project outgrew the window. Engineering's planned tickets that ended at the 150-turn cap
+with checks failing, by milestone: 1 of 11, 7 of 9, 7 of 11, 8 of 10, 10 of 11, 12 of 12. Five M6
+tickets profiled: the first edit lands at turn 37 to 73, one never wrote a file, each read 700 to
+1,000 KB of tool output against a 258K-token window, was trimmed one to three times and read the same
+files again (`src/main.js` 30 times in one ticket). The files are the cause: `design/creative/sound.md`
+410 KB, `src/factory.js` 281 KB, `src/ui/hud.js` 202 KB, `src/contractor.js` 156 KB.
+
+Comments, counted on the stop: `src/` is 1,877 KB in 24 files, 34% of its lines and 54% of its bytes
+are comments (`src/ui/hud.js` 66%, `src/ui/pause.js` 63%). `tests/` is 30% comment bytes. `data/*.json`
+is 985 KB, 42% of it prose under `_note`-style keys.
+
+Where the first 10.6 h went (`tooltime.py`): model 82%, tools 16% (play 33 min at 2.9 s mean). Output
+tokens 14.2M: 72% thinking, 27% code and tool arguments; creative and ux tickets 44% of output; turns
+that only read or search 55 to 60%. Generation speed is the same at 200K context as at 60K (about
+480 tokens per engine second).
+
+Five milestones closed in 15.3 h (3.2, 5.9, 8.8, 11.4, 15.3 h); `moon-sweep-2` closed one in 4.81 h.
+The hero is a TRELLIS mesh rigged and animated by a worker's Blender script, eight clips, used in play.
+Nick, on the videos of the M3 build: "It looks real." Next: Nick asked for files kept small, by prompt
+and enforced by the harness.
+
+### 2026-12-06: plan, `moon-sweep-4`: small files and no comments
+
+Nick: "stop it here and do a prompt change saying keep files small, and a harness change is fine to
+enforce that", and of the comments, "have the harness strip them out". Claude read 26 of the 2,884
+comment blocks in `moon-sweep-3`'s `src/`: 79% of comment bytes cite a design doc, 47% name a ticket,
+and the few worth having (an order two calls must run in) are a sentence inside ten lines.
+
+Changed, all in the harness and its prompts:
+- `tidy.py`: after every program a worker runs, comments are taken out of each `.js` file it wrote
+  (strings, template literals and regular expressions left alone; a file that parsed before and does
+  not after is left as written), and the worker is told which files (`pipeline/comments_removed.txt`).
+  On `moon-sweep-3`'s code this takes `src/` and `tests/` from 2,276 KB to 1,160 KB, every file still
+  parses and 143 of its 144 tests pass; the one that fails reads a source file for its comments.
+- A text file the studio writes is at most 32 KB. A worker that writes a bigger one is told at once
+  (`pipeline/too_big.txt`), and no ticket of any discipline passes its checks while one exists. `lib/`,
+  `docs/`, `assets/` and the three.js files are exempt.
+- Prompt lines (Claude's drafts): `worker.txt` and `guides/code.md` say files are small and comments
+  are not written; `tickets.txt` says a ticket names only what its worker has to read;
+  `guides/models.md` gains the NLA-mute finding from `moon-sweep-3`'s T7.
+
+Not changed: the `_note` prose in `data/*.json` (42% of those files), thinking, the turn cap.
+
+Same ask, model, window and 48 h cap as `moon-sweep-3`, one run. Expected: engineering's planned
+tickets finish inside their turns in every milestone (they went from 1 of 11 capped in M1 to 12 of 12
+in M6), so milestones after the first take less time than `moon-sweep-3`'s 2.6 to 3.9 h and not more as
+the game grows. Measured: tickets at the cap by milestone, hours per milestone, output tokens per
+milestone (3.3M to 3.8M before), and what Nick sees in the served build. Idea failure: the capped share
+still climbs, or the game is visibly worse for the same hours.

@@ -1,0 +1,1 @@
+A file in this project is at most {limit} KB, so that anyone working on it can read it whole. These are over: {files}. Split each into smaller files, by what each part is for, before you go on; your ticket is not finished while one is over.

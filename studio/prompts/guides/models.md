@@ -15,6 +15,6 @@ A character or a creature needs a skeleton and animations, and a mesh has neithe
 
 A model can also be built whole in a script, from primitives with plain colours, when a simple shape serves the game better than a detailed one.
 
-In Blender 5.1: each animation is its own action, keyed with keyframe_insert on the pose bones and placed on its own NLA track named for it, which is what the exporter turns into a named animation. An action has no fcurves attribute.
+In Blender 5.1: each animation is its own action, keyed with keyframe_insert on the pose bones and placed on its own NLA track named for it, which is what the exporter turns into a named animation. An action has no fcurves attribute. Tracks stacked on one armature all play at frame 0 unless they are muted, and the exporter then writes a skeleton bent by every one of them: mute every track but the one being keyed or exported, and check the rest pose in the picture you are shown.
 
 Write each model's path, its size and its animation names in design/creative/style.md, where engineering will look for them.

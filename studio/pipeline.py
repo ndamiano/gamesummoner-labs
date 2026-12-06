@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import studio as lab
 import models
+import tidy
 from studio import tiers
 
 from config import llm_models
@@ -246,7 +247,13 @@ class Step:
                                      "content": lab.text("events/no_tool", call=tc["function"]["name"])})
         draws, self.shown = self.lead == "creative", []
         before = line.renders() if draws else set()
+        started = time.time() - 1
         build_steps._apply(self.tools, c, tc, line.run_dir)
+        gone, big = tidy.swept(line.root, started)
+        if gone:
+            self.say(text("comments_removed", files=", ".join(f"`{name}` ({lines} lines)" for name, lines in gone.items())))
+        if big:
+            self.say(text("too_big", limit=tidy.LIMIT // 1000, files=line.sizes(big)))
         asked = line.renders() - before if draws else set()
         if asked:
             self.say(line.landed(self.name, asked))
@@ -393,13 +400,20 @@ class Line:
         step = Step(self, t["id"], t["lead"], "\n\n".join([text("worker", lead=t["lead"]), text(t["lead"])]), opening, worker=True)
 
         def wrong():
-            lines = self.checked(t) if builds else []
+            lines = [*(self.checked(t) if builds else []), *self.oversized()]
             return text("check_failed", lines="\n".join(f"- {line}" for line in lines)) if lines else None
         t["report"], failed = step.run(wrong, WORK_BACK)
         t["status"], t["failed"], t["turns"] = "done", failed or "", step.cursor.turn
         self.keep()
         self.commit(t["lead"], f"{t['id']}: {t['title']}")
         tiers.log(f"ticket {t['id']} done in {step.cursor.turn} turns" + (", still failing its checks" if failed else ""))
+
+    def sizes(self, big):
+        return ", ".join(f"`{name}` ({size // 1000} KB)" for name, size in big.items())
+
+    def oversized(self):
+        big = tidy.oversized(self.root)
+        return [f"these files are over the {tidy.LIMIT // 1000} KB a file may be, and each is to be split into smaller files: {self.sizes(big)}"] if big else []
 
     def suite(self):
         """Runs every test in tests/ under node, which may read the project and nothing else. Answers what is wrong."""

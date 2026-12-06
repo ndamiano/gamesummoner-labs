@@ -1,0 +1,1 @@
+Comments are removed from every .js file the studio writes, and they were just removed from: {files}. Those files are now shorter than what you wrote: read the lines again before you edit them. Write no comments; say what needs saying in your report.
