@@ -217,3 +217,12 @@ def test_a_creative_worker_runs_a_blender_script_into_assets_and_is_told_and_sho
 
 def line_tools(model, who):
     return [m for m in model.seen[who][-1] if m["role"] == "tool"]
+
+
+def test_a_reminder_that_closes_the_history_after_a_tool_result_is_dropped_and_nothing_else_is():
+    said = lambda *roles: [{"role": role, "content": role} for role in roles]
+    closed = said("user", "assistant", "tool", "user")
+    assert lab.without_reminder(closed) and [m["role"] for m in closed] == ["user", "assistant", "tool"]
+    for roles in (("user",), ("user", "user"), ("user", "assistant", "user"), ("user", "assistant", "tool")):
+        kept = said(*roles)
+        assert not lab.without_reminder(kept) and len(kept) == len(roles)

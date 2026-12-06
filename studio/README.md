@@ -2291,3 +2291,31 @@ Fix: `models.is_glb` reads the four magic bytes. `blender` answers with `blender
 wrote ... is not a binary .glb file") and copies nothing; `view_model` answers with the new
 `pipeline/model_not_glb.txt` (Claude's draft) for a `.glb` path that is not one. The test's worker now
 does both. Resumed with the guard.
+
+### 2026-12-06: `moon-sweep-3` closed milestone 5 at 15.3 h
+
+M5 (the Factory) restarted at 03:25 after the Blender crash, was reviewed with 6 findings at 06:36
+and closed and served at 06:57: 3.5 h from the resume. No harness faults in it. The served build has
+`src/factory.js`, `src/ui/build.js` and a factory block in the state (plots, machines, stores, power).
+Build mode opens with Tab over a certified zone's plot, and a zone is certified at its quota (450 kg
+in zone 1), so a fresh save shows nothing of M5: Claude has no picture of it and has not seen it work.
+Five milestones in 15.3 h.
+
+### 2026-12-06: `moon-sweep-3` stuck 20 minutes on a request the engine exits on
+
+At 09:04, in M6, worker T165's context was trimmed at turn 127 and every request after it ended with
+`basalt: error: iq_embed_rows: invalid argument` and an engine exit. The harness's answer to a repeated
+exit is to trim the context again, which rebuilds the same request, so it failed 33 times in a row.
+The harness stayed alive and kept logging, so neither the guard nor the stall alarm fired; the hourly
+check found it at 09:24.
+
+Reproduced outside the harness from the saved state (`moon-sweep-3/faults/T165-engine-exit-messages.json`
+with the one-tool schema, 147K tokens): the engine exits in 2 s. The same messages without the tool
+schema are accepted, and so are the same messages without the last one, the "earlier turns were
+trimmed" reminder that follows the last tool result. A short last message is accepted, the full 15 KB
+one is not, and adding a few words does not change it. The cause inside Basalt is not found.
+
+Fix: on a second engine exit, a reminder that closes the history straight after a tool result is
+dropped and the request is asked again (`without_reminder`); trimming is the answer only when there is
+no such message. The reminder repeats the ticket, which the opening message still carries. About
+0.6 h of clock lost to the loop and the diagnosis.

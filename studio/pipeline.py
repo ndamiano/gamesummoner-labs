@@ -71,6 +71,14 @@ def text(name, **slots):
     return lab.text(f"pipeline/{name}", **slots)
 
 
+def without_reminder(history):
+    """Drops a user message that closes the history straight after a tool result; says whether it did."""
+    if len(history) > 2 and history[-1]["role"] == "user" and history[-2]["role"] == "tool":
+        history.pop()
+        return True
+    return False
+
+
 class Step:
     screenshot, view_image, mock = lab.Agent.screenshot, lab.Agent.view_image, lab.Agent.mock
 
@@ -187,8 +195,11 @@ class Step:
             if any(marker in result["error"] for marker in (*build_steps._PROMPT_REFUSED, "exceeds the context")):
                 c.prompt_tokens = line.ctx
             elif "the engine exited" in result["error"] and self.failed >= ENGINE_EXITS:
-                tiers.log(f"{self.name}: the engine has exited on this request {self.failed} times, trimming the context to change it")
-                c.prompt_tokens = line.ctx
+                if without_reminder(c.history):
+                    tiers.log(f"{self.name}: the engine has exited on this request {self.failed} times, asking again without the reminder that follows the last tool result")
+                else:
+                    tiers.log(f"{self.name}: the engine has exited on this request {self.failed} times, trimming the context to change it")
+                    c.prompt_tokens = line.ctx
             elif "compute budget" in result["error"]:
                 raise Over(result["error"])
             else:
