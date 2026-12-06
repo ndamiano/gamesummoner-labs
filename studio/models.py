@@ -43,6 +43,11 @@ def blender(script, work, project=None):
     return not done.returncode, (done.stdout + done.stderr).strip()
 
 
+def is_glb(path):
+    with open(path, "rb") as file:
+        return file.read(4) == b"glTF"
+
+
 def contents(path):
     raw = path.read_bytes()
     doc = json.loads(raw[20:20 + struct.unpack("<I", raw[12:16])[0]])

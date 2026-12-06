@@ -2196,6 +2196,34 @@ about three minutes of the card lost.
 Seen in the same call and not fixed: the worker's `screenshot` script used `__press`, which exists
 in `play` and not in `screenshot`, and neither call's description says so.
 
+### 2026-12-05: `moon-sweep-3`: milestone 1 closed at 3.2 h with a rigged 3D hero
+
+Built and served at 2.7 h, reviewed (14 found: 6 creative, 6 ux, 2 engineering), fixed in three
+tickets with no repair, closed and served at 3.19 h. `moon-sweep-2` closed its milestone 1 at
+4.81 h. 30 tickets, none left failing its checks.
+
+**The new path.** Unasked, the creative lead planned a mesh Lander (T6), a mesh hero with a
+skeleton (T7) and its working animations (T8). T5 asked for five prop meshes in one program and
+all landed (23 art jobs, 17.2 s mean on the card). The hero is a TRELLIS astronaut, 20 bones,
+eight clips (idle, walk, hop, jump, land, sweep, haul, dump), with a toothbrush and a hopper box
+on their own bones. T7 took 109 turns, about half of them on clips stacked at frame 0 corrupting
+the export; T8 took 49 with the per-track motion numbers in `view_model`. Engineering loaded the
+model and plays the clips: Claude's screenshots show the sweep pose in the game. The worker also
+used `blender` for scripts that write nothing and only print measurements, which was not planned
+and costs 5 to 10 s a call.
+
+**Time at 2.7 h.** Tools 0.48 h: `generate_media` waits 11.0 min, `play` 7.3 min at 2.9 s a call,
+`screenshot` 2.8 min, `test` 0.3 min for 342 runs. `blender` and `view_model` are inside the 3.7
+min of programs with no listed tool; `tooltime.py` does not name them yet.
+
+**The review** found nothing broken in the hero or its clips. It found the toothbrush too small to
+see, the piles tinted dark, the ground cross-fade backwards, no collision (walking into the Lander
+blanked the screen), and a sweep arc that follows the last movement and not the camera. After the
+fixes Claude sees pink piles, a drawn arc and a readable title; the shadow is still a hard black
+blob and the toothbrush is still not visible. Creative's fix ticket stopped at the 150-turn cap.
+Not checked by Claude: a whole sweep-and-dump loop by hand. Nick has six screenshots and has not
+judged them.
+
 ## Outcome
 
 One run, `cats` (`6a4b385c7a09`), "a tower defense game where cats defend a fish market", Flash-Next
@@ -2231,3 +2259,35 @@ flight are in the Log; the last two were a worker started on a delivered ticket 
 
 **Verdict.** The org chart as built buys polish by measurement and no depth. Not adopted as is.
 Nick reads the whole lab, file by file, before the next run.
+
+### 2026-12-05: `moon-sweep-3` closed milestone 2 at 5.9 h
+
+M2 (tools, attachments, suit upgrades) started at 18:33, built and served at 20:50, reviewed with 13
+findings, closed and served at 21:18: 2.7 h for the milestone, no harness faults in it. On the served
+build Q opens a three-panel wheel (tools, attachments, suit) with a twelve-tier tool ladder, prices
+and the milestone each later tier unlocks in. Claude's scripted play (walk forward 5 s, hold the
+mouse 7 s) still collects 0 kg, as at milestone 1; whether that is the script or the game is not
+settled, since the full sweep-and-dump loop has not been played by hand.
+
+### 2026-12-06: `moon-sweep-3` closed milestone 3 at 8.8 h
+
+M3 (nine zones, the Moon Meter) started at 21:18, built and served at 23:49, reviewed with 10
+findings, closed and served at 00:10: 2.9 h, no harness faults. On the served build M opens a sector
+map listing nine zones, each with its own grime type, rule, required tool tier, price per kg, quota
+and share of the Moon; zones 2 to 9 show as gated. Three milestones in 8.8 h; `moon-sweep-2` had one
+closed at 4.81 h and was paused at 6.22 h inside its second.
+
+### 2026-12-06: `moon-sweep-3` closed milestone 4 at 11.4 h, then crashed on a Blender script that wrote no model
+
+M4 (combo, flick, rich patches) closed and served at 02:48 after a review of 7 findings: 2.6 h. In
+M5, worker T118's Blender script finished without error and left a file at `$OUT` that is not a
+binary glTF. `blender` checked only that the file existed, copied it into `assets/` and handed it to
+`view_model`, whose reading of the GLB header raised `JSONDecodeError`. The turn replays on resume, so
+the guard used its five resumes in seven minutes and gave up at 03:16; the hourly check found it at
+03:24. About 0.6 h of clock lost, counting the 20 minutes before the first crash that the replay
+repeats.
+
+Fix: `models.is_glb` reads the four magic bytes. `blender` answers with `blender_failed` ("what it
+wrote ... is not a binary .glb file") and copies nothing; `view_model` answers with the new
+`pipeline/model_not_glb.txt` (Claude's draft) for a `.glb` path that is not one. The test's worker now
+does both. Resumed with the guard.

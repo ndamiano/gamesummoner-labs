@@ -188,8 +188,11 @@ def test_a_creative_worker_runs_a_blender_script_into_assets_and_is_told_and_sho
         "T1": ["print(blender(script='design/creative/crate.py', out='index.glb'))\n"
                "print(blender(script='design/creative/none.py', out='assets/crate.glb'))\n"
                + write("design/creative/broken.py", "import bpy\nbpy.no_such_thing()\n")
-               + "\nprint(blender(script='design/creative/broken.py', out='assets/crate.glb'))",
+               + "\nprint(blender(script='design/creative/broken.py', out='assets/crate.glb'))\n"
+               + write("design/creative/text.py", "import os\nopen(os.environ['OUT'], 'w').write('not a model')\n")
+               + "\nprint(blender(script='design/creative/text.py', out='assets/text.glb'))",
                "print(blender(script='design/creative/crate.py', out='assets/crate.glb'))",
+               write("design/creative/text.glb", "not a model") + "\nprint(view_model(path='design/creative/text.glb'))\n"
                "print(view_model(path='assets/crate.glb'))\nprint(view_model(path='assets/none.glb'))\n"
                "print(view_image(path='{\"script error\": \"' + 'x' * 5000 + '.png'))\nprint(view_model(path='x' * 5000 + '.glb'))"],
     }, watch=watch)
@@ -200,6 +203,8 @@ def test_a_creative_worker_runs_a_blender_script_into_assets_and_is_told_and_sho
     refused, made, viewed = [m["content"] for m in line_tools(model, "T1")]
     assert "`index.glb` cannot be written" in refused and "no .py file at `design/creative/none.py`" in refused
     assert "no_such_thing" in refused and not (root / "index.glb").exists()
+    assert "is not a binary .glb file)" in refused and not (root / "assets/text.glb").exists()
+    assert "`design/creative/text.glb` is not a binary .glb file" in viewed
     assert (root / "assets/crate.glb").read_bytes()[:4] == b"glTF"
     for said in (made, viewed):
         assert "assets/crate.glb:" in said and "skeleton: none" in said and "animations: none" in said

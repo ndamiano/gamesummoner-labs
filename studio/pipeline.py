@@ -121,6 +121,8 @@ class Step:
         path = self.inside_project(args.get("path"), ".glb")
         if not path or not lab.is_file(path):
             return text("model_missing", path=args.get("path")), None
+        if not models.is_glb(path):
+            return text("model_not_glb", path=args["path"]), None
         shots = self.line.out / "shots"
         taken = len(list(shots.glob(f"{self.name}-{self.cursor.turn:04d}-model-*.png")))
         said, sheet = models.report(path, shots / f"{self.name}-{self.cursor.turn:04d}-model-{taken}.png")
@@ -136,8 +138,10 @@ class Step:
         with tempfile.TemporaryDirectory() as work:
             ran, log = models.blender(script, work, self.line.root.resolve())
             wrote = Path(work) / "model.glb"
-            if not ran or not wrote.exists():
-                why = "" if not ran else "\n\n(the script finished and nothing was written at os.environ[\"OUT\"])"
+            if not ran or not wrote.exists() or not models.is_glb(wrote):
+                why = "" if not ran else "\n\n(the script finished and " + (
+                    "what it wrote at os.environ[\"OUT\"] is not a binary .glb file)" if wrote.exists()
+                    else "nothing was written at os.environ[\"OUT\"])")
                 return text("blender_failed", log=log[-models.LOG_CHARS:] + why), None
             out.parent.mkdir(exist_ok=True)
             shutil.copy2(wrote, out)
