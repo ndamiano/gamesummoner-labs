@@ -567,7 +567,7 @@ def start(out):
     meta = {"run": run, "build": build, "elapsed": 0, "entry": entry, "usd": 0,
             "n_ctx": chosen.get("n_ctx") or build_steps._n_ctx(entry), "usd_cap": chosen.get("usd_cap"),
             "hours_cap": chosen.get("hours_cap"),
-            "reasoning": chosen.get("reasoning"),
+            "reasoning": chosen.get("reasoning"), "max_tokens": chosen.get("max_tokens"),
             "harness": subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip(),
             "uncommitted": subprocess.run(["git", "status", "--short", "."], cwd=HERE, capture_output=True, text=True).stdout.splitlines()}
     (out / "run.json").write_text(json.dumps(meta), encoding="utf-8")
@@ -587,7 +587,7 @@ def resume(out):
 
     def ask(name, messages, schemas, cap):
         effort = {"reasoning": meta["reasoning"]} if meta.get("reasoning") else {}
-        result = conn.generate_with_tools(messages, schemas, max_tokens=cap, **effort)
+        result = conn.generate_with_tools(messages, schemas, max_tokens=meta.get("max_tokens") or cap, **effort)
         usage = result.get("usage") or {}
         if prices and usage:
             cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0)

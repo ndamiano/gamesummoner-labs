@@ -2389,3 +2389,100 @@ same model, window and 48 h cap, one run. Expected and measured as written there
 `moon-sweep-3` as the only comparison, which is a different game: tickets at the turn cap by milestone,
 hours and output tokens per milestone, and what Nick sees. New in this ask: about a dozen creatures
 as rigged meshes where Moon Sweepers had one hero, turn-based battles, and menus that carry the game.
+
+### 2026-12-06: `creature-rpg` paused by Nick at 9.1 h, inside the milestone 4 review
+
+Run `7bc431027293` on labs commit `98af01d`, one run, no faults, no resumes. Stopped by hand (guard,
+harness, `local_gpu.py auto`); state is on disk and it resumes with `pipeline.py resume creature-rpg`.
+The game names itself Mirrow. Against `moon-sweep-3`, a different game on the harness before `tidy.py`:
+
+| Milestone | `creature-rpg` closed | engineering planned tickets at the 150-turn cap | output tokens | `moon-sweep-3` closed | at the cap | output tokens |
+|---|---|---|---|---|---|---|
+| 1 | 2.3 h | 0 of 9 | 1.77M | 3.2 h | 1 of 11 | 3.94M |
+| 2 | 5.2 h | 3 of 7 | 2.32M | 5.9 h | 7 of 9 | 3.68M |
+| 3 | 6.6 h | 0 of 4 | 1.40M | 8.8 h | 7 of 11 | 3.97M |
+| 4 | built 9.0 h, in review | 1 of 5 | 2.50M so far | 11.4 h | 8 of 10 | 3.51M |
+
+No studio-written file is over 32 KB: 181 files, 1,934 KB, the largest 30 KB; `src/` and `tests/` are
+79 files, 680 KB. `moon-sweep-3` at its stop (19.2 h, six milestones built) had 75 files over 32 KB,
+the largest 651 KB, and 36 files in `src/` and `tests/` at 2,292 KB. Output was 8.07M tokens in 9.1 h,
+0.88M an hour, against 1.34M an hour over the first 10.6 h of `moon-sweep-3`.
+
+The capped tickets here are a different failure from the one this run was for. The two profiled (T45
+the duel, T46 the throw) never read a large file: T45's 150 turns held 63 `play`, 24 `screenshot`, 28
+`check_syntax` and 24 `test` calls, T46's 55, 25, 22 and 31. They ran out of turns debugging a
+mechanic in the browser. The engineering fix tickets of milestones 2 and 3 also ended at 150.
+
+Assets at 7.3 h: 23 generated meshes, 2 built in Blender, 8 rigged (player, one person, six creatures)
+with 69 clips from model-written Blender scripts over a shared `riglib.py` the model wrote. The six
+creatures have the same ten clip names and durations; the four quadrupeds share one motion set with
+changes, so about three distinct sets.
+
+By Claude's eye on captures of the served builds: title, third-person walk, pause, a duel with three
+bars, a throw meter with pips, a "Salt Marches" banner and a prompt on being seen all appear, with no
+page errors. The player stood in its bind pose in milestone 1 and not after. The creatures are the
+best-looking thing; the world is a flat pale beach under a grey sky with a boat and little else. The
+Ledger and party screens did not appear in a scripted capture, which may be the script. Nick has the
+videos and has not played it. Verdict so far: small files and stripping held for four milestones and
+the run is ahead of `moon-sweep-3` on hours and tokens at each one; one run, different game.
+
+### 2026-12-07: `creature-rpg` resumed 03:45, paused by Nick at 16.5 h inside milestone 7
+
+Nick gave the card back overnight. Resumed on the same code (`98af01d`; the lab commit at resume was
+refused by the session's permission check, so `run.json` records `README.md` as uncommitted). No
+faults, no guard resumes. Stopped by hand at 11:08 in engineering ticket T163; state is on disk.
+
+| Milestone | closed | engineering planned tickets at the 150-turn cap | output tokens | `moon-sweep-3` closed | at the cap |
+|---|---|---|---|---|---|
+| 1 | 2.3 h | 0 of 9 | 1.77M | 3.2 h | 1 of 11 |
+| 2 | 5.2 h | 3 of 7 | 2.32M | 5.9 h | 7 of 9 |
+| 3 | 6.6 h | 0 of 4 | 1.40M | 8.8 h | 7 of 11 |
+| 4 | 9.8 h | 1 of 5 | 2.96M | 11.4 h | 8 of 10 |
+| 5 | 12.9 h | 3 of 7 | 3.42M | 15.3 h | 10 of 11 |
+| 6 | 15.4 h | 0 of 4 | 2.63M | not closed at 19.2 h | 12 of 12 |
+| 7 | open | 0 of 2 so far | 1.24M so far | | |
+
+15.83M output tokens in 16.5 h. No studio-written file over 32 KB at any check: 365 files, 4,155 KB
+at the stop, several within 300 bytes of the limit. Seven of 36 engineering planned tickets ended at
+the cap across six milestones, against 45 of 64 in `moon-sweep-3`, and the count did not rise with the
+milestone number. One ticket (T118, milestone 5) ended at the cap still failing its checks. The
+engineering fix ticket that follows each review ended at 150 turns in milestones 2 to 6.
+
+By Claude's eye on captures of the served builds, moving the player by setting its position: the
+Ledger opens as a two-page book; a creature's "It has seen you" prompt shows in the Salt Marches; the
+Cinderlands ground is red; its town has one well-made person, standing in the bind pose, and a cluster
+of stalls. The milestone 5 town site, cave mouth and ward hall showed water, a bare ramp and blank
+grey. Milestone 4 showed a dark band over the top half of the view that was not diagnosed. The world
+throughout is untextured ground under a grey sky with few objects, far apart; the plan's scope (towns,
+caves, halls, dozens of species in data) runs well ahead of what is on screen. Nick has the videos and
+has not played it.
+
+Verdict: the change this run was for worked, on one run of a different game: files stayed small, the
+turn-cap rate stayed low and flat, and six milestones closed in less time than `moon-sweep-3` took for
+five. What is left is not file size: tickets that run out of turns debugging in the browser, the
+review-fix ticket, and a world with little in it.
+
+### 2026-12-07: plan, `penguin-sled`: the studio on Meta's Muse Ember, `usd_cap` 40
+
+Nick's ask, after pricing `creature-rpg`'s tokens three ways: its 16.5 h (26.2M missed input, 1,029M
+cached, 15.8M output over 10,974 calls) come to about $18 at Muse Ember's list prices, $33 at
+DeepSeek's peak prices and $55 on a card at $3.36 an hour. That is a replay of the local engine's
+counts and its 97.5% cache hits, not a measurement. This run is the measurement: one run, a new ask
+in Nick's words ("A game about penguin sledding"), no comparison run.
+
+Entry `muse-ember` in local settings: `muse-ember-1.0` at `https://api.meta.ai/v1`, $0.10 input,
+$0.004 cached input and $0.50 output per million tokens, reasoning `max` (Nick's choice, the
+provider's default; `none` is refused). A request over 200K input tokens is billed at three times
+those prices in full and settings hold one price, so `n_ctx` is 200,000 and no request crosses.
+
+Harness: a label's `config.json` may now carry `max_tokens`, which replaces the harness's per-call
+output cap (30,000 or the room left in `n_ctx`) on every call. Here it is 65,536, because reasoning
+tokens count against the cap and the provider's window is 1M, so the cap need not fit inside `n_ctx`.
+
+Probe before the run, three things: a tool call and its result round-trip on our request body; usage
+arrives as `prompt_tokens_details.cached_tokens`, which the meter already reads; the cache hits, but
+a 7.6K prompt missed at 0 s and 5 s and hit at 25 s, so turns a second or two apart may pay full
+price for the newest part of the prompt. Chat Completions does not carry reasoning between turns.
+
+Measured: dollars and hours per milestone, the cache hit rate against the local 97.5%, output and
+reasoning tokens per turn, tickets at the turn cap, and what Nick sees.
