@@ -575,11 +575,21 @@ def start(out):
     resume(out)
 
 
+class Keyed(LLMConnector):
+    key = None
+
+    def _payload(self, *args, **kwargs):
+        payload = super()._payload(*args, **kwargs)
+        if self.key:
+            payload["prompt_cache_key"] = self.key
+        return payload
+
+
 def resume(out):
     meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
     workqueue_client._POLL_INTERVAL = RESULT_POLL
     state = RunState(meta["run"])
-    conn = LLMConnector.for_entry(meta["entry"], n_ctx=meta["n_ctx"], job_timeout_seconds=lab.JOB_TIMEOUT)
+    conn = Keyed.for_entry(meta["entry"], n_ctx=meta["n_ctx"], job_timeout_seconds=lab.JOB_TIMEOUT)
     prices = (llm_models.entry(meta["entry"]).get("api") or {}).get("usd_per_mtok")
     services = tiers.Services(out)
     services.ensure()
@@ -587,6 +597,7 @@ def resume(out):
 
     def ask(name, messages, schemas, cap):
         effort = {"reasoning": meta["reasoning"]} if meta.get("reasoning") else {}
+        conn.key = f"{meta['run']}-{name}" if prices else None
         result = conn.generate_with_tools(messages, schemas, max_tokens=meta.get("max_tokens") or cap, **effort)
         usage = result.get("usage") or {}
         if prices and usage:

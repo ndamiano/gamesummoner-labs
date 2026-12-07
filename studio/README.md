@@ -2486,3 +2486,20 @@ price for the newest part of the prompt. Chat Completions does not carry reasoni
 
 Measured: dollars and hours per milestone, the cache hit rate against the local 97.5%, output and
 reasoning tokens per turn, tickets at the turn cap, and what Nick sees.
+
+### 2026-12-07: `penguin-sled` paused at 2.6 h and $3.43 to send a cache key
+
+Nick's ask after the first numbers. At 2.36 h: $2.94, 1,465 calls, 83.6% of input tokens cached,
+milestones 1 and 2 closed (about 1.1 h and 2.35 h), no faults. Input that missed the cache was $1.70
+of the $2.94, more than output ($0.90), and the hit rate had not moved since 38 minutes in (84.2%).
+
+Probe, a fresh 10K prompt repeated six times per series, one series each: with no key every call
+missed for 34 s; with `prompt_cache_key` the second call hit, 2.7 s in (10,100 of 10,448); with the
+key and `prompt_cache_retention` "24h" the third call hit, 7.4 s in. The provider has no way to
+write a cache ahead of a call. Earlier in this section a no-key prompt hit at 25 s, so without a key
+a hit is a matter of where the request lands.
+
+Harness: for an `api` entry every request now carries `prompt_cache_key`, the run id and the
+worker's name (`6a5b1645c46d-T41`), so one worker's turns share a key. Nothing the model reads
+changes. Paused at 18:44 inside T41 (milestone 3), resumed on this commit; the calls before the
+pause are the no-key figure and the calls after are the keyed one, in one run.
