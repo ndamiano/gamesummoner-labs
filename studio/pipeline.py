@@ -64,7 +64,7 @@ ENGINE_EXITS = 2
 CUTS = 2
 CUT_SLACK = 64
 RETRY = 60
-OUT_CHARS = 64_000
+OUT_CHARS = 20_000
 BRIEF_CHARS = 120_000
 NAMED = re.compile(r"(?<![\w/.-])((?:[\w-]+/)*[\w.-]+\.(?:js|json|md|html|css|txt))\b")
 

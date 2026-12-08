@@ -2584,3 +2584,16 @@ The plan said a trimmed worker would get its ticket back without the files; it d
 Harness: when a context is trimmed, the files are taken out of its first message (`Step.unbrief`),
 leaving the ticket. Paused at 06:34 inside T37, resumed on this commit; trims before it are the old
 behaviour.
+
+### 2026-12-08: `creature-rpg-2` paused again at 06:52: the 64K output cut is put back to 20K
+
+After the fix above, T37 (milestone 2, engineering) still ended at the cap, trimmed 11 times in 150
+turns, its tests never written. Trimming was not the fault this time: its programs printed 30K to
+50K characters a turn (line-numbered dumps of several files), 10K to 14K tokens, so after each trim
+the window was full again within 6 to 10 turns and what was trimmed was read again. `penguin-sled`,
+same model and window with the 20K cut, trimmed 6 of 99 workers once each. A larger cut lets a turn
+read more, and the model reads all it is let.
+
+Harness: `OUT_CHARS` back to 20,000; the note that output was cut stays. Resumed in T38. Change 2 of
+this run's four is withdrawn: from here the run measures tickets one per file, the files a ticket
+comes with, and documents as folders.

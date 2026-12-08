@@ -298,7 +298,7 @@ def test_tickets_split_across_files_are_all_worked_in_name_order_and_each_worker
                                 + "\n" + write("design/engineering/tickets-m1/02-readout.json", rows[1])
                                 + "\n" + write("design/engineering/tickets-m1/01-rules.json", {"title": "Rules"}), "done",
                                 write("design/engineering/tickets-m1/01-rules.json", rows[0])],
-        "T1": ["print('x' * 70000)", "done"],
+        "T1": ["print('x' * 30000)", "done"],
     }, watch=watch)
     (tmp_path / "run" / "secret.md").write_text("outside the project")
     line.work_through()
@@ -316,4 +316,4 @@ def test_tickets_split_across_files_are_all_worked_in_name_order_and_each_worker
     step.unbrief()
     assert step.cursor.history[0]["content"] == "Ticket T1: Rules"
     cut = model.seen["T1"][1][-1]["content"]
-    assert len(cut) < lab.OUT_CHARS + 400 and "only the first 64000 are shown here" in cut
+    assert len(cut) < lab.OUT_CHARS + 400 and "only the first 20000 are shown here" in cut
