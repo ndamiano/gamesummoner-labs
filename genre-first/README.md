@@ -211,3 +211,8 @@ picture also got the builder to use the art tool unprompted. Rendering assets by
 the model wire them in was a detour from Nick's question and was stopped. Continued as
 `labs/mockup-first` (the chain with nobody in it, on the bakery ghost ask). Section:
 `docs/experiments.md` 2026-11-09.
+
+**2026-11-12, Nick's grade, given after the mockup-first battery:** the note-plus-mockup arm of
+`1730d01639bc` is an **8**. That is the arm with the hand-written mockup prompt, the hand pick of
+four and the hand-written note; the same chain with nobody in it scored 4 (bakery) and 3 to 7 on
+the DeepSeek battery (`labs/mockup-first`).
