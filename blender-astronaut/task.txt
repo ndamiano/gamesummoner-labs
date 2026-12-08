@@ -1,0 +1,15 @@
+Write one Python script for Blender 5.1 (bpy). It is run headless with no add-ons you have to install:
+
+    blender -b --factory-startup --python script.py
+
+The script builds a low-poly cartoon astronaut for a browser game and exports it as one glTF binary file at os.path.join(os.environ["OUT"], "astronaut.glb").
+
+The astronaut:
+- Chunky, readable proportions: big helmet, short limbs, a body a child could draw. Built from primitives and simple modelling, about 1.8 units tall, standing on z = 0, facing -Y.
+- A white pressure suit, safety-orange blocks on the shoulders, chest panel and boots, a hi-vis yellow band around the helmet, a near-black glass visor, a white backpack, and a toothbrush with a yellow head held in the right hand. Colours are plain material base colours, no textures.
+- One armature with named bones (hips, spine, head, upper and lower arms, hands, upper and lower legs, feet), and the mesh skinned to it so that every part follows its bone.
+- Three looping animations, exported as separate glTF animations with exactly these names: "idle" (breathing, a slight sway), "hop" (a low-gravity hop: crouch, a slow floating rise with the legs tucked, a soft landing) and "sweep" (the right arm sweeps the toothbrush side to side in front of the body).
+
+Rules: no files are read, nothing is downloaded, the only file written is the .glb. The export must include the skin and the three animations.
+
+Reply with the whole script in one ```python block and nothing after it.

@@ -1,0 +1,5 @@
+Blender ran your script and it did not finish. This is the end of what it printed:
+
+{log}
+
+Reply with the whole corrected script in one ```python block and nothing after it.

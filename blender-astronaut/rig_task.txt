@@ -1,0 +1,20 @@
+Write one Python script for Blender 5.1 (bpy). It is run headless with no add-ons you have to install:
+
+    blender -b --factory-startup --python script.py
+
+A textured character mesh, made by an image-to-3D model, is at os.environ["MESH"] (a glTF binary file). The script imports it, gives it a skeleton, skins the mesh to that skeleton, animates it, and exports the result as one glTF binary file at os.path.join(os.environ["OUT"], "rigged.glb").
+
+This is what Blender reports about the mesh after importing it:
+
+{report}
+
+The picture is the mesh as it is now, loaded in three.js, the renderer the game uses: front, right side, back and left side.
+
+What the game needs:
+- The character's shape and texture exactly as they are. The mesh is one connected surface with one material; it is not rebuilt or repainted.
+- One armature with named bones (hips, spine, head, upper and lower arms, hands, upper and lower legs, feet) placed inside the body where this character's joints really are, and every vertex weighted so that each part of the body follows its bone and the surface bends at the joints without tearing or dragging a neighbouring part along.
+- Three looping animations, exported as separate glTF animations with exactly these names: "idle" (breathing, a slight sway), "walk" (a walk in place: legs alternate, arms swing opposite) and "attack" (the right arm swings down and forward as if striking with a sword).
+
+Rules: the only file read is the mesh, nothing is downloaded, the only file written is rigged.glb. The export must include the skin, the texture and the three animations.
+
+Reply with the whole script in one ```python block and nothing after it.

@@ -1,0 +1,7 @@
+Blender ran your script. This is what is in rigged.glb:
+
+{report}
+
+The picture is that file loaded in three.js, the renderer the game uses. Top row: front, right side, back and left side at rest. Then one row per animation, four moments across its length, seen from the front right.
+
+Look at it as the game's art director would. If the character has changed shape or lost its texture at rest, or any animation is wrong, missing, broken or ugly (a limb that does not move, a surface that tears, stretches or drags another part with it), reply with the whole improved script in one ```python block and nothing after it. If you would ship it as it is, reply with the single word DONE.
