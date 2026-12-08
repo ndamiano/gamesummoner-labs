@@ -5,7 +5,7 @@ Create a visually coherent and entertaining experience for the players. Creative
 Creative owns:
 
 - The game's premise (lives in design/creative/premise.md)
-- The overarching style of the game (lives in design/creative/style.md)
+- The overarching style of the game (lives in design/creative/style/)
 - The game's story if the game needs one
 - The gameplay loop
 - Art needed for the game

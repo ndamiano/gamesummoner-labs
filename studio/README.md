@@ -2535,3 +2535,40 @@ Kept: the game as it stood at the stop is the run's game folder; the milestone 5
 `~/output/studio/penguin-sled`. The per-ticket snapshots in the run's `game.git` gave the game at
 milestone 2's close (commit `1d617ab`, 18:28, $2.92 spent), exported to
 `~/output/studio/penguin-sled-3usd`: what $3 bought.
+
+### 2026-12-08: plan, `creature-rpg-2`: tickets one per file, workers start with their reads, documents as folders
+
+Found in `penguin-sled` and `creature-rpg`, the evidence for this run:
+
+- `creature-rpg` lost 99 planned tickets. A lead's milestone plan was one file,
+  `design/<lead>/tickets-m<n>.json`, about 3.2 KB a ticket; at 9 to 13 tickets it went over 32 KB, the
+  harness told the lead to split it, the lead moved tickets into `tickets-m5-part2.json` and the like,
+  and the harness read only the first file. None of the 99 duplicates a ticket it kept. Among them:
+  "Make the Tide wildkin of the Salt Marches", "Lay out The Green Reach", "Cinderhook — six places,
+  seven people". The empty world that run showed is, in part, tickets never worked.
+- A program's output is cut at 20,000 characters with no word that it was (`pyexec/runner.py`
+  `MAX_STDOUT`), while a file may be 32 KB: 341 of 3,643 results in `penguin-sled` hit the cut, and
+  workers re-read files in slices (T47: `run.js[:20000]`, then `[7000:]`, then `[4000:7500]`).
+- In `penguin-sled`, a worker took a median 9 turns (p90 31) and read a median 111K characters (p90
+  269K) before its first write. `design/engineering/build.md` was read 107 times by 99 workers. File
+  reads are 43% of what is resent each turn, weighted by the turns left; 36% of read volume named a
+  file the same worker had already touched.
+- 97 of `creature-rpg`'s 170 tickets pointed workers at sections of documents (535 references such as
+  animation.md `## Wildkin clips`), and its largest design documents sit at 31.6 to 32 KB.
+
+Harness and prompts (labs only; production is unchanged):
+
+1. A lead writes each ticket as its own file, `design/<lead>/tickets-m<n>/01-….json`, one JSON object;
+   the harness takes every file in name order, and `none.json` holding `{}` says there are none.
+2. The run raises the output cut to 64,000 characters and says when it was cut (`output_cut.txt`).
+3. A worker's first message carries the guides, `design/engineering/build.md` for engineering, and
+   every project text file its ticket names, as they stand, up to 120,000 characters; names that do
+   not fit are listed. `worker.txt` no longer asks the worker to find its guide.
+4. A design document is a folder with one small file per part (`worker.txt`, `tickets.txt`,
+   `creative.txt`, guides `art.md` and `models.md`), so a ticket names just the parts it needs.
+
+Run: the `creature-rpg` ask on Muse Ember, `penguin-sled`'s config (`usd_cap` 40, `n_ctx` 200,000,
+`max_tokens` 65,536). One run, four changes together, so what changed cannot be split between them.
+Measured: dollars and hours at each milestone's close (milestone 2 against `penguin-sled`'s $2.92, a
+different game), turns and characters read before a worker's first write, tickets ending at the
+150-turn cap, planned tickets per milestone against what was worked, and what Nick sees.

@@ -1,5 +1,6 @@
 """The pipeline driven by a scripted model: no GPU, no run, no jobs. Real tools, real files, a real page."""
 import json
+import shutil
 import sys
 import types
 from pathlib import Path
@@ -23,6 +24,11 @@ PLAN = [{"name": "One stall", "player_can": "place a cat"}, {"name": "A market",
 
 def write(path, content):
     return f"print(write_file(path={path!r}, content={content if isinstance(content, str) else json.dumps(content)!r}))"
+
+
+def tickets(lead, rows, n=1):
+    folder = f"design/{lead}/tickets-m{n}"
+    return "\n".join(write(f"{folder}/{i:02d}.json", row) for i, row in enumerate(rows, 1)) if rows else write(f"{folder}/none.json", {})
 
 
 class Scripted:
@@ -53,6 +59,7 @@ def make(tmp_path, script, **hooks):
     game_dir(state.run_dir).mkdir(parents=True, exist_ok=True)
     if not (game_dir(state.run_dir) / "lib").exists():
         seed_vendor(state.run_dir)
+        shutil.copytree(lab.lab.GUIDES, game_dir(state.run_dir) / "docs" / "guides")
     model = Scripted(script)
     line = lab.Line(out, state, "drybuild", model, 131072, **hooks)
     line.renders = set
@@ -72,9 +79,9 @@ def test_a_prompt_becomes_a_milestone_served_before_its_review_and_again_after_i
     line, model = make(tmp_path, {
         "premise": ["done", write("design/creative/premise.md", "Cats guard the stalls.")],
         "plan": [write("design/director/plan.json", "not json"), "done", write("design/director/plan.json", PLAN)],
-        "m1-creative-lead": [write("design/creative/tickets-m1.json", []) + "\nprint(generate_media(id='cat', kind='sprite', subject='a cat', style='flat'))"],
-        "m1-ux-lead": [write("design/ux/tickets-m1.json", [{"title": "Controls", "what": "Say what each key does.", "done": "controls.md lists them"}])],
-        "m1-engineering-lead": [write("design/engineering/tickets-m1.json", [{"title": "The page", "what": "index.html with a wave.", "done": "wave goes up on a key"}])],
+        "m1-creative-lead": [tickets("creative", []) + "\nprint(generate_media(id='cat', kind='sprite', subject='a cat', style='flat'))"],
+        "m1-ux-lead": [tickets("ux", [{"title": "Controls", "what": "Say what each key does.", "done": "controls.md lists them"}])],
+        "m1-engineering-lead": [tickets("engineering", [{"title": "The page", "what": "index.html with a wave.", "done": "wave goes up on a key"}])],
         "T1": [write("design/ux/controls.md", "Any key sends a wave.") + "\n" + write("index.html", "not mine"), "controls written"],
         "T2": [write("index.html", LIVE), "the page is written",
                write("tests/T2.test.js", PASSES), "checked"],
@@ -100,8 +107,8 @@ def test_a_prompt_becomes_a_milestone_served_before_its_review_and_again_after_i
     assert "a tower defense game" in opened_with(model, "premise") and "a tower defense game" not in opened_with(model, "plan")
     assert "Cats guard the stalls." in opened_with(model, "plan")
     assert "Art is made by a worker on a ticket" in json.dumps(model.seen["m1-creative-lead"][-1])
-    tickets = opened_with(model, "m1-engineering-lead")
-    assert "1. One stall: place a cat" in tickets and "design/ux/controls.md" in tickets and "milestone 1, One stall" in tickets
+    leading = opened_with(model, "m1-engineering-lead")
+    assert "1. One stall: place a cat" in leading and "design/ux/controls.md" in leading and "milestone 1, One stall" in leading
     assert "belongs to design/ux" not in model.told("T1") and "index.html" not in (game_dir(tmp_path / "run") / "design/ux/controls.md").read_text()
     assert (game_dir(tmp_path / "run") / "index.html").read_text() == LIVE
     built = model.told("T2")
@@ -120,9 +127,9 @@ def test_a_game_that_does_not_start_is_repaired_twice_then_left_unserved_and_a_r
     script = {
         "premise": [write("design/creative/premise.md", "Cats guard the stalls.")],
         "plan": [write("design/director/plan.json", PLAN[:1])],
-        "m1-creative-lead": [write("design/creative/tickets-m1.json", [])],
-        "m1-ux-lead": [write("design/ux/tickets-m1.json", [])],
-        "m1-engineering-lead": [write("design/engineering/tickets-m1.json", [{"title": "The page", "what": "index.html.", "done": "it loads"}])],
+        "m1-creative-lead": [tickets("creative", [])],
+        "m1-ux-lead": [tickets("ux", [])],
+        "m1-engineering-lead": [tickets("engineering", [{"title": "The page", "what": "index.html.", "done": "it loads"}])],
         "T1": [write("index.html", DEAD) + "\n" + write("tests/T1.test.js", FAILS), "done", "done"],
         "m1-review": [write("design/director/review-m1.json", [])],
     }
@@ -185,7 +192,7 @@ def test_a_creative_worker_runs_a_blender_script_into_assets_and_is_told_and_sho
         "premise": [write("design/creative/premise.md", "Cats guard the stalls.")],
         "plan": [write("design/director/plan.json", PLAN[:1])],
         "m1-creative-lead": [write("design/creative/crate.py", CRATE) + "\nprint(blender(script='design/creative/crate.py', out='assets/crate.glb'))",
-                             write("design/creative/tickets-m1.json", crate)],
+                             tickets("creative", crate)],
         "T1": ["print(blender(script='design/creative/crate.py', out='index.glb'))\n"
                "print(blender(script='design/creative/none.py', out='assets/crate.glb'))\n"
                + write("design/creative/broken.py", "import bpy\nbpy.no_such_thing()\n")
@@ -251,7 +258,7 @@ def test_a_worker_is_told_when_its_comments_are_removed_and_a_file_over_the_limi
     line, model = make(tmp_path, {
         "premise": [write("design/creative/premise.md", "Cats guard the stalls.")],
         "plan": [write("design/director/plan.json", PLAN[:1])],
-        "m1-creative-lead": [write("design/creative/tickets-m1.json", notes)],
+        "m1-creative-lead": [tickets("creative", notes)],
         "T1": [write("design/creative/wave.js", "// the wave\nexport const wave = 1; // one\n"),
                write("data/wave.json", {"_note": "why", "cats": [{"hp": 3, "_why": "three is enough"}]}),
                write("design/creative/notes.md", "word " * 8000), "the notes are written",
@@ -267,3 +274,42 @@ def test_a_worker_is_told_when_its_comments_are_removed_and_a_file_over_the_limi
     assert "These are over: `design/creative/notes.md` (40 KB)" in told
     assert "did not pass" in told and "over the 32 KB a file may be" in told
     assert line.book["tickets"][0]["failed"] == "" and (root / "design/creative/notes.md").read_text() == "short"
+
+
+def test_tickets_split_across_files_are_all_worked_in_name_order_and_each_worker_starts_with_the_files_its_ticket_names(tmp_path, monkeypatch):
+    monkeypatch.setattr(lab, "BRIEF_CHARS", 9000)
+
+    def watch(name):
+        if name == "T4":
+            raise lab.Over("stopped by the test")
+    rows = [{"title": "Rules", "what": "Code the round from design/creative/battle.md `## Damage` into src/round.js, "
+                                      "after reading design/creative/roster.md, ../secret.md, lib/three.module.js and src/missing.js.",
+             "done": "the round runs"},
+            {"title": "Readout", "what": "Draw design/ux/readout.md.", "done": "bars show"},
+            {"title": "Sound", "what": "Play design/creative/sound.md.", "done": "it sounds"}]
+    line, model = make(tmp_path, {
+        "premise": [write("design/creative/premise.md", "Cats guard the stalls.")],
+        "plan": [write("design/director/plan.json", PLAN[:1])],
+        "m1-creative-lead": [write("design/creative/battle.md", "## Damage\nMight minus guard.")
+                             + "\n" + write("design/creative/roster.md", "r" * 9000) + "\n" + tickets("creative", [])],
+        "m1-ux-lead": [tickets("ux", [])],
+        "m1-engineering-lead": [write("design/engineering/build.md", "One module per rule.")
+                                + "\n" + write("design/engineering/tickets-m1/10-sound.json", rows[2])
+                                + "\n" + write("design/engineering/tickets-m1/02-readout.json", rows[1])
+                                + "\n" + write("design/engineering/tickets-m1/01-rules.json", {"title": "Rules"}), "done",
+                                write("design/engineering/tickets-m1/01-rules.json", rows[0])],
+        "T1": ["print('x' * 70000)", "done"],
+    }, watch=watch)
+    (tmp_path / "run" / "secret.md").write_text("outside the project")
+    line.work_through()
+
+    assert [(t["id"], t["title"]) for t in line.book["tickets"] if t["kind"] == "planned"] == [("T1", "Rules"), ("T2", "Readout"), ("T3", "Sound")]
+    assert "design/engineering/tickets-m1/01-rules.json cannot be used: it has no what, done" in model.told("m1-engineering-lead")
+    opened = opened_with(model, "T1")
+    assert "=== docs/guides/code.md ===" in opened and "=== design/engineering/build.md ===\nOne module per rule." in opened
+    assert "=== design/creative/battle.md ===\n## Damage\nMight minus guard." in opened
+    assert "outside the project" not in opened and "three.module.js ===" not in opened and "src/missing.js ===" not in opened
+    assert "=== design/creative/roster.md" not in opened and "did not fit here; read them as you need them: design/creative/roster.md" in opened
+    assert "=== design/engineering/build.md" not in opened_with(model, "m1-ux-lead")
+    cut = model.seen["T1"][1][-1]["content"]
+    assert len(cut) < lab.OUT_CHARS + 400 and "only the first 64000 are shown here" in cut

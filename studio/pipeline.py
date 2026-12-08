@@ -12,6 +12,7 @@ usage: pipeline.py start|resume <label>"""
 import inspect
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -35,6 +36,7 @@ from llm_clients.connector import LLMConnector
 from llm_clients.message_builder import MessageBuilder
 from maestro.codegen import assets, build_steps, snapshots
 from maestro.codegen.build_state import BuildCursor
+from maestro.codegen.pyexec import runner
 from maestro.codegen.run import create_run, open_ask
 from maestro.codegen.staging import game_dir, seed_vendor, stage_for_play
 from maestro.codegen.tools import build_tools
@@ -62,6 +64,9 @@ ENGINE_EXITS = 2
 CUTS = 2
 CUT_SLACK = 64
 RETRY = 60
+OUT_CHARS = 64_000
+BRIEF_CHARS = 120_000
+NAMED = re.compile(r"(?<![\w/.-])((?:[\w-]+/)*[\w.-]+\.(?:js|json|md|html|css|txt))\b")
 
 
 class Over(Exception):
@@ -70,6 +75,20 @@ class Over(Exception):
 
 def text(name, **slots):
     return lab.text(f"pipeline/{name}", **slots)
+
+
+def said_whole(run):
+    """runner.run, telling the model when what its program printed was cut at the limit."""
+    def ran(code, tools, root, *args, **kwargs):
+        outcome = run(code, tools, root, *args, **kwargs)
+        if len(outcome.stdout) >= runner.MAX_STDOUT:
+            outcome.stdout += "\n\n" + text("output_cut", chars=runner.MAX_STDOUT)
+        return outcome
+    return ran
+
+
+runner.MAX_STDOUT = OUT_CHARS
+runner.run = said_whole(runner.run)
 
 
 def without_reminder(history):
@@ -83,7 +102,7 @@ def without_reminder(history):
 class Step:
     screenshot, view_image, mock = lab.Agent.screenshot, lab.Agent.view_image, lab.Agent.mock
 
-    def __init__(self, line, name, seat, system, opening, worker=False):
+    def __init__(self, line, name, seat, system, opening, worker=False, brief=""):
         self.line = self.team = line
         self.name, self.lead, self.opening = name, seat, opening
         self.inside, self.shown, self.told = True, [], [opening]
@@ -106,7 +125,7 @@ class Step:
         self.cursor = BuildCursor(build_id=line.build, max_steps=10 ** 9)
         self.cursor.started = True
         self.cursor.system = "\n\n".join([system, text("acting", calls=text("calls") + "\n\n" + calls, play_seconds=PLAY_SECONDS)])
-        self.cursor.history = [{"role": "user", "content": opening}]
+        self.cursor.history = [{"role": "user", "content": "\n\n".join(filter(None, [opening, brief]))}]
 
     def spoken(self, name):
         def call(**kw):
@@ -331,6 +350,50 @@ class Line:
                 return None, text("invalid", path=path, why=f"item {i} has {keys[0]} {row[keys[0]]!r}, which is not one of {', '.join(allowed)}")
         return [{key: str(row[key]).strip() for key in keys} for row in rows], None
 
+    def tickets(self, path, keys):
+        """The tickets a lead was asked to write, one JSON file each in the folder at path, in the order of their
+        names; an empty object stands for none. Answers them, or what is wrong."""
+        folder = self.root / path
+        files = sorted(folder.glob("*.json")) if folder.is_dir() else []
+        if not files:
+            return None, text("missing", path=f"{path}/")
+        rows = []
+        for file in files:
+            name = f"{path}/{file.name}"
+            try:
+                row = json.loads(file.read_text(encoding="utf-8"))
+            except ValueError as error:
+                return None, text("invalid", path=name, why=f"it is not JSON ({error})")
+            if not isinstance(row, dict):
+                return None, text("invalid", path=name, why="it is not a JSON object")
+            empty = [key for key in keys if not str(row.get(key) or "").strip()]
+            if row and empty:
+                return None, text("invalid", path=name, why=f"it has no {', '.join(empty)}")
+            if row:
+                rows.append({key: str(row[key]).strip() for key in keys})
+        return rows, None
+
+    def brief(self, t):
+        """What a worker would read first, given with its ticket: the guides, engineering's layout for an engineering
+        ticket, and the project's text files the ticket names, as they stand, while they fit in BRIEF_CHARS."""
+        root = self.root.resolve()
+        named = [f"docs/guides/{p.name}" for p in sorted((root / "docs" / "guides").glob("*.md"))]
+        named += ["design/engineering/build.md"] if t["lead"] == "engineering" else []
+        shown, left, room = [], [], BRIEF_CHARS
+        for path in dict.fromkeys(named + NAMED.findall(t["what"])):
+            file = (root / path).resolve()
+            if (root not in file.parents or not file.is_file() or file.suffix not in tidy.TEXT
+                    or path.startswith("lib/") or file.name in lab.SEEDED):
+                continue
+            body = file.read_text(encoding="utf-8", errors="replace").strip()
+            if len(body) > room:
+                left.append(path)
+                continue
+            room -= len(body)
+            shown.append(f"=== {path} ===\n{body}")
+        said = [text("brief", files="\n\n".join(shown))] if shown else []
+        return "\n\n".join(said + ([text("brief_left", files=", ".join(left))] if left else []))
+
     def landed(self, name, asked):
         until, stalled = time.time() + ART_SECONDS, time.time() + tiers.STALL
         while self.renders() & asked and time.time() < until:
@@ -384,13 +447,13 @@ class Line:
         return t
 
     def ticketing(self, n, lead):
-        path = f"design/{lead}/tickets-m{n}.json"
+        path = f"design/{lead}/tickets-m{n}"
         keys = ("title", "what", "done")
         step = Step(self, f"m{n}-{lead}-lead", lead, "\n\n".join([text("lead", lead=lead), text(lead)]),
                     text("tickets", lead=lead, **self.about(n)))
-        if step.run(lambda: self.rows(path, keys)[1])[1]:
+        if step.run(lambda: self.tickets(path, keys)[1])[1]:
             return tiers.log(f"milestone {n}: {lead} wrote no usable tickets")
-        for row in self.rows(path, keys)[0]:
+        for row in self.tickets(path, keys)[0]:
             self.ticket(n, lead, "planned", **row)
         self.commit(lead, f"milestone {n}: {lead}'s tickets")
 
@@ -399,7 +462,8 @@ class Line:
         opening = text("ticket", **{**self.about(t["milestone"]), **t})
         if builds:
             opening += "\n\n" + text("ticket_check", id=t["id"], seconds=TEST_SECONDS)
-        step = Step(self, t["id"], t["lead"], "\n\n".join([text("worker", lead=t["lead"]), text(t["lead"])]), opening, worker=True)
+        step = Step(self, t["id"], t["lead"], "\n\n".join([text("worker", lead=t["lead"]), text(t["lead"])]), opening,
+                    worker=True, brief=self.brief(t))
 
         def wrong():
             lines = [*(self.checked(t) if builds else []), *self.oversized()]
