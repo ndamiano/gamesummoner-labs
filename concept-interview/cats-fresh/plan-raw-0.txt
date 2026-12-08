@@ -1,0 +1,148 @@
+```json
+[
+  {
+    "name": "Draw Path Grid",
+    "stage": "Create a top-down 12x8 tile grid. Draw three gray square spawn markers, connected square path cells, and one red target square. Make path cells walkable, spawn markers and target fixed, and leave other tiles empty.",
+    "done": "A player sees a 12x8 grid with three spawn squares, a path of square cells, and a red target square.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Move Enemy Squares",
+    "stage": "Add round gray enemy squares that spawn at one marker, follow the path cells to the target, and disappear when they touch the target. Use one fixed speed and health value.",
+    "done": "A player sees gray squares leave a spawn marker, walk along the path, and vanish at the target.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Place Turret Square",
+    "stage": "Make the cursor able to click an empty tile beside the path and place one gray square turret there. Block placement on path, spawn, target, and occupied tiles.",
+    "done": "A player clicks an empty side tile and a gray turret square appears.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Turret Range Rate",
+    "stage": "Give the gray turret a fixed radius and a fixed shooting interval. Make it target the nearest enemy in radius and fire a small square projectile at that interval.",
+    "done": "A player sees gray turrets fire square projectiles at nearby gray enemies at a steady rate.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Show Hit Mark",
+    "stage": "When a square projectile reaches an enemy, draw a brief white flash or dot on the enemy and reduce its health by a fixed amount.",
+    "done": "A player sees a brief white mark on an enemy each time a projectile hits.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Enemy Health Bars",
+    "stage": "Draw a small health bar above every enemy square. Reduce the bar whenever a hit mark is applied.",
+    "done": "A player sees enemy health bars shrink after each hit.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Remove Dead Enemies",
+    "stage": "When an enemy health bar reaches zero, remove the enemy, its health bar, and any pending projectile aimed at it. Keep no reward yet.",
+    "done": "A player sees an enemy square disappear when its health bar is empty.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Animate Market Thieves",
+    "stage": "Replace every gray enemy square with flat vector thief sprites: a gull, a raccoon, and a mouse. Give each a simple two-frame walk, flap, or scuttle. Keep path following, health, speed, and death removal exactly the same.",
+    "done": "A player sees animated gulls, raccoons, and mice walking the path instead of gray squares.",
+    "reads": ["# 0. CONCEPT", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Replace Cat Defenders",
+    "stage": "Replace gray turret squares with flat vector crate tiles and three cat defender sprites: Crate Cat, Tuna Cat, and Chalk Cat. Add internal test switching for the sprite only; no player-facing selection or rules. Keep placement, range, rate, targeting, and damage exactly the same.",
+    "done": "A player sees crate tiles with cat sprites instead of gray turret squares when placing a defender.",
+    "reads": ["# 0. CONCEPT", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Replace Hit Marks",
+    "stage": "Replace the white hit flash with flat vector short hit motions: small thwack puffs for Crate Cat, arcing tin splash marks for Tuna Cat, and chalk tag marks for Chalk Cat. Keep the same hit timing, damage, and health reduction.",
+    "done": "A player sees different short hit effects on enemies based on the defender sprite.",
+    "reads": ["# 0. CONCEPT", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Paint Market Background",
+    "stage": "Replace the plain grid with a flat vector Night Shift fish market: saturated stalls around edges, wet scuffed decorated aisles, leaking fish bins at spawn markers, a Freshness Seal target, decoy chalkboards, and customer queue props. Keep tile collision, path following, and target behavior unchanged.",
+    "done": "A player sees the market aisles, bins, seal, and props instead of gray tiles.",
+    "reads": ["# 0. CONCEPT", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Top Counters",
+    "stage": "Add a top HUD with health, score, wave number, and currency counters drawn as hand-lettered chalkboard-style placeholder text. Use fixed fake values and do not change gameplay.",
+    "done": "A player sees health, score, wave number, and currency counters at the top.",
+    "reads": ["# 1. DECISIONS"]
+  },
+  {
+    "name": "Add Build Menu",
+    "stage": "Add a bottom build menu with buttons for Crate Cat, Tuna Cat, and Chalk Cat. Clicking a button selects that defender sprite for placement, while placement rules remain free and unchanged.",
+    "done": "A player clicks a bottom button and places the selected cat type on a valid crate tile.",
+    "reads": ["# 0. CONCEPT", "# 1. DECISIONS"]
+  },
+  {
+    "name": "Add Menu Button",
+    "stage": "Add a visible menu button during play. Clicking it opens a placeholder menu screen with buttons for title, pause, settings, game over, and level select.",
+    "done": "A player clicks the menu button and sees placeholder screen buttons.",
+    "reads": ["# 1. DECISIONS"]
+  },
+  {
+    "name": "Add Title Screen",
+    "stage": "Add a real title screen as the first screen and reachable from the menu button. Draw a cartoon cat knocking on a hand-lettered chalkboard that says Defend the Fish Market. Add Start, Settings, and Level Select buttons that load placeholder screens.",
+    "done": "A player sees the title screen and can choose Start, Settings, or Level Select.",
+    "reads": ["# 1. DECISIONS", "## A Session"]
+  },
+  {
+    "name": "Add Pause Screen",
+    "stage": "Make the menu button during play open a pause overlay. Freeze the game while open and add Resume, Settings, Restart Level, and Quit to Title buttons; keep restart and quit as placeholder reloads.",
+    "done": "A player pauses during play, the game freezes, and can resume or restart.",
+    "reads": ["# 1. DECISIONS"]
+  },
+  {
+    "name": "Add Settings Screen",
+    "stage": "Add a settings screen reachable from title and pause. Add controls for difficulty, reduced motion, and colour-blind safe palette. Wire the toggles to stored placeholder values only; do not add balance numbers or new gameplay systems.",
+    "done": "A player can open settings and toggle difficulty, reduced motion, and colour-blind safe palette.",
+    "reads": ["# 1. DECISIONS"]
+  },
+  {
+    "name": "Add Game Over Screen",
+    "stage": "Add a level failure screen reachable from a debug trigger. Draw it as a silly market-closure placeholder with Try Again and Level Select buttons, and make Try Again reload the current scene.",
+    "done": "A player sees a game over screen and can try again or go to level select.",
+    "reads": ["# 1. DECISIONS", "## A Session"]
+  },
+  {
+    "name": "Add Level Select",
+    "stage": "Add a level select screen reachable from title and game over. List a handful of placeholder levels in a sequence. Selecting a level loads the current market scene.",
+    "done": "A player sees level select and chooses a level that loads the game.",
+    "reads": ["# 1. DECISIONS", "## A Session"]
+  },
+  {
+    "name": "Add Currency Costs",
+    "stage": "Add a currency system with a starting coin amount, fixed coin rewards when enemies die, and fixed costs for Crate, Tuna, and Chalk cats. Draw simple coin crumbs when enemies die. Show each cat cost in the build menu and block placement when the player cannot pay.",
+    "done": "A player sees the coin counter change, earns coins from defeated enemies, and cannot place a cat without enough coins.",
+    "reads": ["# 0. CONCEPT", "# 1. DECISIONS"]
+  },
+  {
+    "name": "Add Wave Difficulty",
+    "stage": "Add five timed waves. Increase enemy count, health, and speed each wave while keeping spawn points, paths, and placement rules fixed. Show the current wave in the top counter.",
+    "done": "A player sees later waves send more and tougher enemies over time.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Lives And End",
+    "stage": "Make the Freshness Seal have health and show it in the top health counter. Reduce it when an enemy reaches the target, and show the game over screen when it reaches zero. Return to level select with a temporary clear message after the fifth wave.",
+    "done": "A player sees the market health drop when enemies reach the seal and gets game over or level clear returns.",
+    "reads": ["# 1. DECISIONS", "## A Session"]
+  },
+  {
+    "name": "Add Level Sequence",
+    "stage": "Create three simple levels with different path layouts, spawn points, and wave settings. Unlock the next level after clearing the current one, and keep each level short.",
+    "done": "A player clears a level, unlocks the next one, and can select it from level select.",
+    "reads": ["# 1. DECISIONS", "## A Session"]
+  },
+  {
+    "name": "Tune Early Balance",
+    "stage": "Play the first two levels and tune costs, starting coins, enemy health, enemy speed, wave sizes, and tower damage until early rounds are losable with nothing placed and winnable with a few cats placed well. Do not add new systems.",
+    "done": "A player can lose early rounds by placing nothing and win early rounds by placing a few cats well.",
+    "reads": ["# 1. DECISIONS"]
+  }
+]
+```

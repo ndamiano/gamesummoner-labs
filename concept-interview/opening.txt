@@ -1,0 +1,11 @@
+A user asked for a browser game:
+
+{ask}
+
+Your team has decided what kind of game it is:
+
+{state}
+
+And the writer has written the game we want:
+
+{bible}

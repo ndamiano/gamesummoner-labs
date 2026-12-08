@@ -1,0 +1,222 @@
+```json
+[
+  {
+    "name": "Draw Market Path",
+    "stage": "Create one top-down placeholder map with a fixed dashed path from two square spawn markers to a central square target. Mark small empty circles beside the path as future placement spots, but make them do nothing yet. Use plain grey shapes and no market art.",
+    "done": "The player sees a top-down map with a path from spawn markers to a central target.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "# 1. DECISIONS"
+    ]
+  },
+  {
+    "name": "Move Pest Dots",
+    "stage": "Make plain circles spawn at the spawn markers and move along the fixed path to the central target. Use a fixed speed and let them stop at the target for now.",
+    "done": "Plain circles appear at spawn markers and walk along the path to the target.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "# 1. DECISIONS"
+    ]
+  },
+  {
+    "name": "Add Target Health",
+    "stage": "Add a plain health counter to the central target. When a moving dot reaches it, reduce target health and show a placeholder restart control when the health reaches zero.",
+    "done": "The target health drops when dots reach it, and a placeholder restart appears at zero.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Place Defender Dots",
+    "stage": "Add a bottom placeholder tray with one selectable grey tower card. Clicking a marked empty spot beside the path places a grey tower there, using the same click-to-place interaction for every spot.",
+    "done": "The player can select the placeholder tower and place grey towers on marked spots.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "# 1. DECISIONS"
+    ]
+  },
+  {
+    "name": "Show Range Rate",
+    "stage": "Give each grey tower a visible range ring and a fixed attack rate. Add a plain crosshair cursor that the player can move; the tower aims at the cursor and fires at a dot along that aimed line when one is inside the range.",
+    "done": "Placed towers show range, aim at the cursor, and fire at a steady rate.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "# 1. DECISIONS"
+    ]
+  },
+  {
+    "name": "Add Hit Marks",
+    "stage": "When a shot line reaches a dot, draw a tiny white flash or X over the dot for one short frame. Keep health changes invisible for now.",
+    "done": "Dots flash with a hit mark when a tower shot reaches them.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "# 1. DECISIONS"
+    ]
+  },
+  {
+    "name": "Add Enemy Health Bars",
+    "stage": "Give each dot a small health bar above it. Make hit marks reduce that visible health by one per hit.",
+    "done": "Enemies show health bars that shrink when hit.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "# 1. DECISIONS"
+    ]
+  },
+  {
+    "name": "Remove Dead Dots",
+    "stage": "When an enemy health bar reaches zero, remove the dot and increase a plain coin counter by one. Use no coin art yet.",
+    "done": "Dead dots disappear and the coin counter goes up.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "# 1. DECISIONS"
+    ]
+  },
+  {
+    "name": "Add Simple Waves",
+    "stage": "Make dots spawn in timed waves with a brief pause between waves. Show a plain wave number and keep counts small and fixed.",
+    "done": "Dots arrive in numbered waves with pauses between them.",
+    "reads": [
+      "# 2. HOW IT IS BUILT",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Replace Pest Art",
+    "stage": "Replace grey dots with two flat-vector pest kinds: Fish-Snatching Gulls and Ice-Cart Raccoons. Give each a simple two-frame movement animation, but keep the same path movement, health, and rewards.",
+    "done": "Enemies look like gulls and raccoons with simple movement animations.",
+    "reads": [
+      "# 0. CONCEPT",
+      "## Content"
+    ]
+  },
+  {
+    "name": "Replace Cat Towers",
+    "stage": "Replace grey towers with three apron-cat defender sprites: Fishmonger, Frost-Counter, and Tuna-Lure. Make them selectable in the existing tray, but keep the same placement, range, rate, and damage rules.",
+    "done": "The player can choose and place three cat tower sprites that behave like the placeholder tower.",
+    "reads": [
+      "# 0. CONCEPT",
+      "## Content"
+    ]
+  },
+  {
+    "name": "Replace Hit Motions",
+    "stage": "Replace generic hit flashes with concept-appropriate shot and impact motions: fish-bone pellet lines, icy brine splashes, and tuna lure arcs. Use these only as visual effects for the existing hit events.",
+    "done": "Different cat types show fish-bone, brine, or lure motions when hitting enemies.",
+    "reads": [
+      "# 0. CONCEPT",
+      "## World"
+    ]
+  },
+  {
+    "name": "Replace Market Floor",
+    "stage": "Replace the placeholder map, path, target, and spawn markers with the Sashimi Bazaar floor: stalls, ice crates, hand-lettered signs, glowing alley-mouth spawn signs, aisles, and the central Market Heart. Keep every existing rule and interaction exactly the same.",
+    "done": "The game looks like a hand-built fish market floor with a Market Heart and market placement spots.",
+    "reads": [
+      "# 0. CONCEPT",
+      "## World"
+    ]
+  },
+  {
+    "name": "Replace Placement Spots",
+    "stage": "Replace empty circles with market placement spots drawn as stall fronts, crate lids, and awnings. Keep their existing placement behavior and range rules.",
+    "done": "Placement spots look like stall fronts, crate lids, and awnings while still accepting towers.",
+    "reads": [
+      "# 0. CONCEPT",
+      "## World"
+    ]
+  },
+  {
+    "name": "Replace Market Hand",
+    "stage": "Replace the bottom tray with the paw-print Market Hand and replace the plain cursor with a paw-shaped reticle. Do not add new cards, actions, or screens.",
+    "done": "The build tray and cursor look like the Market Hand and paw reticle.",
+    "reads": [
+      "# 0. CONCEPT",
+      "## World"
+    ]
+  },
+  {
+    "name": "Replace Coin Restart",
+    "stage": "Replace the plain coin counter art with fish-scale coins and replace the placeholder restart control with a paw-print stamp. Keep the existing currency and restart behavior.",
+    "done": "Coins appear as fish-scale coins and failure shows a paw-print restart.",
+    "reads": [
+      "# 0. CONCEPT",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Add Top HUD",
+    "stage": "Draw hand-lettered top counters for Market Heart health, a placeholder score, wave number, and currency over the working map. Use the flat saturated palette but do not change gameplay values.",
+    "done": "The player sees health, score, wave number, and currency counters at the top.",
+    "reads": [
+      "# 1. DECISIONS",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Add Build Menu",
+    "stage": "Turn the Market Hand into a bottom build menu that lists the three cat defenders as market-card buttons. Show icons and empty price slots, but do not add costs or purchases in this step.",
+    "done": "The bottom build menu shows three cat defender buttons with icons.",
+    "reads": [
+      "# 1. DECISIONS",
+      "## Content"
+    ]
+  },
+  {
+    "name": "Add Menu Screens",
+    "stage": "Add a menu button that opens placeholder title, pause, settings, game over, and level select screens. Settings shows toggles for reduced motion, colour-blind safe palette, and difficulty options, but they do not need to affect gameplay yet.",
+    "done": "The menu button opens each decided screen without changing the game loop.",
+    "reads": [
+      "# 1. DECISIONS",
+      "## A Session",
+      "## Resolution"
+    ]
+  },
+  {
+    "name": "Add Defender Costs",
+    "stage": "Make each cat defender subtract currency when placed and block placement when the player cannot pay. Use simple placeholder prices for now.",
+    "done": "Placing cats spends coins and insufficient coins blocks the placement.",
+    "reads": [
+      "# 1. DECISIONS",
+      "## Content"
+    ]
+  },
+  {
+    "name": "Add Difficulty Ramp",
+    "stage": "Increase enemy count, health, speed, and spawn pressure across waves. Keep the ramp gradual and use plain placeholder numbers for now.",
+    "done": "Later waves contain more, tougher, faster pests.",
+    "reads": [
+      "# 1. DECISIONS",
+      "## Content"
+    ]
+  },
+  {
+    "name": "Add Level End",
+    "stage": "Add a level win when all waves for the level finish, showing the current score and level select. Add a level loss when Market Heart health reaches zero, showing the game over screen and restart.",
+    "done": "Completing waves ends the level with score, and losing the Heart ends with restart.",
+    "reads": [
+      "# 1. DECISIONS",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Add Handful Levels",
+    "stage": "Create several simple levels with different Market Heart paths, spawn points, enemy mixes, prices, and difficulty ramps. Wire them into the level select screen and the level end flow.",
+    "done": "The player can choose different market levels and see their own layout and waves.",
+    "reads": [
+      "# 1. DECISIONS",
+      "## Content"
+    ]
+  },
+  {
+    "name": "Balance Early Rounds",
+    "stage": "Play the first level and tune prices, enemy health, wave sizes, and tower damage until doing nothing can lose, but placing a few cats well wins the early rounds. Leave later levels rough but not broken.",
+    "done": "The first level is losable if ignored and winnable with a few well-placed cats.",
+    "reads": [
+      "# 1. DECISIONS",
+      "## A Session",
+      "## Content"
+    ]
+  }
+]
+```

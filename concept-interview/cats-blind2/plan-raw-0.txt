@@ -1,0 +1,240 @@
+```json
+[
+  {
+    "name": "Add Flat Alley Path",
+    "stage": "Create a single flat top-down rectangle as the game map. Draw a placeholder path from three spawn boxes on the edge to one center box. Use plain gray shapes and no market art.",
+    "done": "The player sees a gray map with a path from three spawn boxes to a center box.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Spawn Walking Dots",
+    "stage": "Make three circular enemy dots appear at the spawn boxes. Move each dot along the path toward the center using one plain speed.",
+    "done": "The player sees enemy dots walking down the path toward the center.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Add Center Health",
+    "stage": "Give the center box a plain health number and a visible placeholder health bar. When an enemy dot reaches the center, reduce that health by one and remove the arrived dot.",
+    "done": "The player sees the center health bar shrink when an enemy dot reaches it.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Drag Defender Cards",
+    "stage": "Add a placeholder hand bar at the bottom with three square cards. Let the player drag one card onto a marked counter spot beside the path and drop a square defender there.",
+    "done": "The player can drag a card onto a counter and see a square defender placed there.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Add Range Rate",
+    "stage": "Give each square defender a visible plain radius circle and a simple fire rate. Make it shoot a placeholder projectile at the first enemy dot inside that radius.",
+    "done": "The player sees placed squares fire at enemy dots inside their circles.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Add Hit Marks",
+    "stage": "When a projectile reaches an enemy dot, show a brief placeholder hit mark on that dot. Use a simple white flash or X mark.",
+    "done": "The player sees a brief mark on each enemy hit by a defender.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Add Enemy Health Bars",
+    "stage": "Give enemy dots plain health values and draw a small health bar above each dot. Reduce that bar when a hit mark occurs.",
+    "done": "The player sees enemy health bars shrink after hits.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Remove Dead Enemies",
+    "stage": "When an enemy health bar reaches zero, remove that enemy dot and stop it from blocking or being targeted.",
+    "done": "The player sees enemy dots disappear when their health bars reach zero.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Add Wave Timer",
+    "stage": "Add a plain timer that counts down and then spawns a small group of enemy dots at the spawn boxes. Repeat this as endless placeholder waves.",
+    "done": "The player sees timed groups of enemy dots arrive as waves.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT"
+    ]
+  },
+  {
+    "name": "Draw Market Background",
+    "stage": "Replace the gray rectangle and counter markers with a bright, flat fish-market alley background. Draw market stalls, counters, and flat floor shapes in saturated colors. Keep every placeholder system working exactly as it is.",
+    "done": "The player sees the same playable map as a bright fish-market alley.",
+    "reads": [
+      "# 0. CONCEPT",
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT",
+      "# 3. THE GAME WE WANT",
+      "## World"
+    ]
+  },
+  {
+    "name": "Draw Path And Goal",
+    "stage": "Replace the path, spawn boxes, and center box with market visuals: glowing awning mouths, crates, ice tubs, perches, and a fish crate at the center. Keep the same path points and movement.",
+    "done": "The player sees enemies enter glowing awning mouths and walk through crates and ice tubs toward a fish crate.",
+    "reads": [
+      "# 0. CONCEPT",
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT",
+      "# 3. THE GAME WE WANT",
+      "## World"
+    ]
+  },
+  {
+    "name": "Draw Concept Enemies",
+    "stage": "Replace enemy dots with simple flat shapes for gossip seagulls, crate raccoons, and crab thieves. Add only a simple walk animation and keep the same health, movement, and damage behavior.",
+    "done": "The player sees seagulls, raccoons, and crabs walking along the path instead of dots.",
+    "reads": [
+      "# 0. CONCEPT",
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT",
+      "## Content"
+    ]
+  },
+  {
+    "name": "Draw Concept Cat Cards",
+    "stage": "Replace placeholder defender cards and square defenders with three cat-market cards and matching cat defender shapes: spray-bottle cat, tuna-lure cat, and yarn-cannon cat. Keep the same placement, range, rate, and damage behavior.",
+    "done": "The player sees cat cards in the hand and matching cat defenders appear on counters.",
+    "reads": [
+      "# 0. CONCEPT",
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT",
+      "## Content"
+    ]
+  },
+  {
+    "name": "Draw Concept Hit Motions",
+    "stage": "Replace generic hit marks with simple attack motions: spray bottle splash, tuna lure tug, and yarn cannon bounce. Keep the same hit detection, health loss, and death removal.",
+    "done": "The player sees spray, lure, and yarn effects when cat defenders shoot.",
+    "reads": [
+      "# 0. CONCEPT",
+      "# 1. DECISIONS",
+      "# 2. HOW IT IS BUILT",
+      "## World"
+    ]
+  },
+  {
+    "name": "Add Top Counters",
+    "stage": "Add a top HUD with hand-lettered labels and plain counters for health, score, wave number, and currency. Use crisp flat bars and numbers, but keep the values plain.",
+    "done": "The player sees health, score, wave number, and currency at the top in hand-lettered UI.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Add Bottom Build Menu",
+    "stage": "Turn the placeholder hand bar into a bottom build menu with hand-lettered market-card frames for the three cat cards and plain cost numbers. Keep the existing drag behavior.",
+    "done": "The player sees a bottom menu with three cat cards and costs, and can still drag them.",
+    "reads": [
+      "# 0. CONCEPT",
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Add Menu Button",
+    "stage": "Add a visible hand-lettered menu button that opens a blank placeholder menu overlay. Show labeled buttons for title, pause, settings, game over, and level select, but do not build real screens yet.",
+    "done": "The player can press a hand-lettered menu button and see placeholder menu buttons.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Add Menu Screens",
+    "stage": "Make those menu buttons open simple hand-lettered title, pause, settings, game over, and level select screens. Include basic start, resume, restart, back, and settings toggle controls.",
+    "done": "The player can move through hand-lettered placeholder screens for title, pause, settings, game over, and level select.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## A Session",
+      "## Resolution"
+    ]
+  },
+  {
+    "name": "Add Costs And Coins",
+    "stage": "Make each cat card cost currency, deduct the cost on placement, and block placement when the player cannot pay. Make defeated enemies award plain coins and update the currency counter.",
+    "done": "The player spends coins to place cats and earns coins from defeated enemies.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## Content",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Make Waves Harder",
+    "stage": "Increase enemy health, wave size, and spawn speed as wave number rises. Use plain ramp values and keep the same wave system.",
+    "done": "The player sees later waves with more and tougher enemies.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## Content",
+      "## A Session"
+    ]
+  },
+  {
+    "name": "Add Lives And End",
+    "stage": "Tie the center health to fish fill, show game over when it empties, and let the player restart the same level.",
+    "done": "The player sees a game over screen and can restart when the fish crate empties.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## A Session",
+      "## Resolution"
+    ]
+  },
+  {
+    "name": "Add Level Sequence",
+    "stage": "Add a handful of levels with different layouts, spawn points, enemy mixes, prices, and stronger waves. Connect them through the level select screen as a sequence.",
+    "done": "The player can start a new market area with a different layout and enemy mix.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## Content",
+      "## A Session",
+      "## Resolution"
+    ]
+  },
+  {
+    "name": "Balance Early Rounds",
+    "stage": "Play the first levels and tune costs, enemy health, wave spacing, and rewards until the early rounds are losable with nothing placed and winnable with a few cats placed well.",
+    "done": "The first rounds feel losable with no defense and winnable with a few cats placed well.",
+    "reads": [
+      "# 1. DECISIONS",
+      "# 3. THE GAME WE WANT",
+      "## Content",
+      "## A Session"
+    ]
+  }
+]
+```

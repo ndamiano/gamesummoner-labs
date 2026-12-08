@@ -1,0 +1,142 @@
+```json
+[
+  {
+    "name": "Draw Market Path",
+    "stage": "Create a top-down rectangle as the market area and a central square as the defended point. Draw a blue winding path from an edge spawn circle to the central point. Add square placeholder slots beside the path for future towers.",
+    "done": "A player sees a placeholder market with a path from a spawn point to the defended point and empty slots beside it.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Spawn Walking Enemies",
+    "stage": "Make the red spawn circle create one black circle enemy at a time. Give each enemy a plain health value and make it move along the path toward the central point at a fixed speed. When it reaches the point, it disappears for now.",
+    "done": "A player sees black circles leave the spawn point and march along the path toward the market center.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Tower Placement",
+    "stage": "Add a bottom bar with three identical black square tower icons. Clicking an icon selects it, shows a ghost square on the cursor, and clicking an empty slot places a black square tower. Give each placed tower a plain placeholder cost value.",
+    "done": "A player can click a tower icon, click a slot beside the path, and see a black square tower placed there.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Range and Fire Rate",
+    "stage": "Give each placed tower a visible gray range ring. Towers scan for enemies inside the ring and fire simple dot projectiles toward the nearest enemy at a fixed fire rate.",
+    "done": "A player sees towers show range rings and shoot at enemies inside those rings.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Show Hit Marks",
+    "stage": "When a projectile contacts an enemy, draw a brief white flash on the enemy and remove the projectile. Keep the flash short and obvious, but do not add particles or new rules yet.",
+    "done": "A player sees a white flash on an enemy every time a projectile hits.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Enemy Health Bars",
+    "stage": "Give every enemy a health bar above it. Projectile hits reduce health by a plain amount, and the bar shrinks as health falls.",
+    "done": "A player sees enemy health bars decrease when towers hit them.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Remove Dead Enemies",
+    "stage": "When an enemy health reaches zero, remove the enemy and its health bar from the game. Show a tiny yellow coin marker at its position for one second, but keep currency counting separate.",
+    "done": "A player sees killed enemies disappear and a brief coin marker appear.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Wave Spawner",
+    "stage": "Replace one-by-one spawning with a simple wave list. Each wave spawns a set number of enemies with short delays, then waits for a placeholder timer before the next wave.",
+    "done": "A player sees enemies arrive in timed groups instead of one at a time.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Market Point Health",
+    "stage": "Give the central point a health value. When an enemy reaches it, reduce point health and flash the point red, then remove the enemy.",
+    "done": "A player sees the defended point lose health and flash red when enemies reach it.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add Currency and Game Over",
+    "stage": "Make the coin marker add a placeholder currency value to a top counter. If point health reaches zero, stop the level and show a plain game over panel with a restart button.",
+    "done": "A player sees currency increase from kills and can restart after the point health is gone.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Replace Enemies With Seagulls",
+    "stage": "Replace black circle enemies with flat vector seagull shapes. Add a simple darting animation and keep the existing path movement, health, and hit behavior. Use saturated bright colors and crisp edges.",
+    "done": "A player sees seagull-shaped enemies moving along the path with a simple animation.",
+    "reads": ["# 0. CONCEPT", "# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Replace Enemies With Raccoons",
+    "stage": "Add a second enemy kind as flat vector raccoons with pot-lid armor visuals. Use the existing enemy health and movement systems, with raccoons drawn as slower, tougher looking shapes, and do not add armor as a separate rule.",
+    "done": "A player sees raccoon-shaped enemies with visible pot-lid armor marching along the path.",
+    "reads": ["# 0. CONCEPT", "# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Replace Towers With Cats",
+    "stage": "Replace black square towers with three flat vector cat towers: aproned slingshot cat, wet-fur spray bottle cat, and grimy stink bomb cat. Keep the same three tower slots, range rings, fire rates, and hit behavior, only changing their artwork.",
+    "done": "A player sees three distinct cat tower shapes replacing the black squares in the build menu and on slots.",
+    "reads": ["# 0. CONCEPT", "# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Replace Hit Marks With Effects",
+    "stage": "Replace plain hit flashes and projectiles with flat vector fish-market marks: small fish shapes, paw flashes, mist puffs, and stink clouds. Keep the same hit timing and damage feedback.",
+    "done": "A player sees fish, paw, mist, and stink visuals when towers hit enemies.",
+    "reads": ["# 0. CONCEPT", "# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Paint Salmon Alley",
+    "stage": "Replace the gray market, blue path, red spawn circles, and central point with the concept place: a bright top-down fish market aisle, Salmon Alley path, glowing spawn entrances, and a central fish counter with a hand-lettered DEFEND sign. Keep all existing gameplay hitboxes and rules.",
+    "done": "A player sees the game as a flat vector fish market with glowing entrances and a defended fish counter.",
+    "reads": ["# 0. CONCEPT", "# 1. DECISIONS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Add HUD Counters",
+    "stage": "Replace the plain top counters with the decided HUD: health, score, wave number, and currency, styled as flat vector hand-lettered panels. Keep the existing values and show a placeholder score where none exists.",
+    "done": "A player sees a styled fish-market HUD showing health, score, wave number, and currency.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT", "## A Session"]
+  },
+  {
+    "name": "Style Cat Build Menu",
+    "stage": "Replace the bottom placeholder build bar with the decided cat build menu, showing the three cat tower kinds as hand-lettered cards. Keep the existing selection and placement rules.",
+    "done": "A player can choose a cat tower from a styled bottom menu and place it as before.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT", "## A Session"]
+  },
+  {
+    "name": "Add Menu Screens",
+    "stage": "Add a menu button during play. Clicking it pauses the game and shows pause and settings screens with resume, restart, level select, reduced motion, colour-blind safe palette, and difficulty options. Add title, level select, and game over screens connected to the existing start, restart, and level select states.",
+    "done": "A player can open a menu button, pause the game, and move between title, settings, pause, level select, and game over screens.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT", "## A Session"]
+  },
+  {
+    "name": "Add Tower Costs",
+    "stage": "Make placing a cat tower spend currency and make the cost visible on each build card. If the player cannot pay, the ghost tower turns gray and placement is blocked.",
+    "done": "A player sees tower prices, spends currency to place towers, and cannot place towers when broke.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT", "## A Session"]
+  },
+  {
+    "name": "Add Wave Difficulty Ramp",
+    "stage": "Make later waves use more enemies, higher enemy health, and shorter spawn intervals. Keep the same path and tower rules, and make the wave number counter show the current round.",
+    "done": "A player sees waves become visibly stronger as the wave number increases.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT", "## Content"]
+  },
+  {
+    "name": "Add Lives and End",
+    "stage": "Turn placeholder point health into a clear lives display. When lives reach zero, show the game over screen and restart flow. When the last wave is cleared, show a level-end screen with score, restart, and next-level options.",
+    "done": "A player sees lives count down, can restart after losing, and can finish a level when the last wave is cleared.",
+    "reads": ["# 1. DECISIONS", "# 2. HOW IT IS BUILT", "## A Session"]
+  },
+  {
+    "name": "Add Level Sequence",
+    "stage": "Create a list of market areas from the design and make level completion advance to the next area. Give each level its own placeholder path, spawn mix, and wave list using the existing systems.",
+    "done": "A player can finish one level and move to another market area with a new path and enemy mix.",
+    "reads": ["# 1. DECISIONS", "## Content", "## A Session"]
+  },
+  {
+    "name": "Balance Early Rounds",
+    "stage": "Play the first level and tune plain numbers until it is losable with no towers and winnable with two or three towers placed well. Adjust enemy health, tower damage, fire rate, spawn counts, costs, and point health only enough to make early rounds teach placement.",
+    "done": "A player loses the first level if no towers are placed, and wins it with a few towers placed well.",
+    "reads": ["# 1. DECISIONS", "## Content", "## A Session"]
+  }
+]
+```

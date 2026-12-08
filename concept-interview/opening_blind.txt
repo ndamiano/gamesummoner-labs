@@ -1,0 +1,9 @@
+A user asked for a browser game:
+
+{ask}
+
+Your team has decided what kind of game it is:
+
+{state}
+
+The writer has written the game we want. You have not read it.
