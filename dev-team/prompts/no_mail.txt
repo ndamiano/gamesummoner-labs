@@ -1,0 +1,1 @@
+No message arrived in {minutes} minutes.

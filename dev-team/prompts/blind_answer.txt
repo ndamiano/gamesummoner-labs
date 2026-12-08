@@ -1,0 +1,3 @@
+A first-time player was shown this screen, page {pages} of what they have seen, and asked "{question}" They said:
+
+{answer}

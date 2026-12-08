@@ -1,0 +1,3 @@
+[Earlier turns were trimmed. Your notes, design/{seat}/notes.md, as they stand:]
+
+{notes}

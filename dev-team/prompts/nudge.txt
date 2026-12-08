@@ -1,0 +1,1 @@
+That reply carried no tool call, so nothing happened. Act with one tool call: python to do work, send_message to tell a seat something, wait when nothing you own can move.

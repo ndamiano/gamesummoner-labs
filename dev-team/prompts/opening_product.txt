@@ -1,0 +1,5 @@
+A user asked for a browser game:
+
+{ask}
+
+The team starts now. Creative has been pitching premises, and engineering is waiting for its first ticket.
