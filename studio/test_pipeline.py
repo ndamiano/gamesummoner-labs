@@ -311,5 +311,9 @@ def test_tickets_split_across_files_are_all_worked_in_name_order_and_each_worker
     assert "outside the project" not in opened and "three.module.js ===" not in opened and "src/missing.js ===" not in opened
     assert "=== design/creative/roster.md" not in opened and "did not fit here; read them as you need them: design/creative/roster.md" in opened
     assert "=== design/engineering/build.md" not in opened_with(model, "m1-ux-lead")
+    step = lab.Step(line, "T9", "engineering", "the system", "Ticket T1: Rules", worker=True, brief=line.brief(line.book["tickets"][0]))
+    assert "=== design/creative/battle.md ===" in step.cursor.history[0]["content"]
+    step.unbrief()
+    assert step.cursor.history[0]["content"] == "Ticket T1: Rules"
     cut = model.seen["T1"][1][-1]["content"]
     assert len(cut) < lab.OUT_CHARS + 400 and "only the first 64000 are shown here" in cut

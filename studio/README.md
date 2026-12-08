@@ -2572,3 +2572,15 @@ Run: the `creature-rpg` ask on Muse Ember, `penguin-sled`'s config (`usd_cap` 40
 Measured: dollars and hours at each milestone's close (milestone 2 against `penguin-sled`'s $2.92, a
 different game), turns and characters read before a worker's first write, tickets ending at the
 150-turn cap, planned tickets per milestone against what was worked, and what Nick sees.
+
+### 2026-12-08: `creature-rpg-2` paused at 4.8 h and $2.74: the files a ticket came with outlived every trim
+
+T36 (milestone 2, engineering) ended at the 150-turn cap trimmed four times. Its first message, the
+ticket and the files it came with, was 132K characters (about 36K tokens), and trimming keeps the
+first message, so each trim left about 120K tokens of a 200K window and the next came about 13
+turns later. Five of 37 workers had been trimmed by then, against 6 of 99 in all of `penguin-sled`.
+The plan said a trimmed worker would get its ticket back without the files; it did not.
+
+Harness: when a context is trimmed, the files are taken out of its first message (`Step.unbrief`),
+leaving the ticket. Paused at 06:34 inside T37, resumed on this commit; trims before it are the old
+behaviour.

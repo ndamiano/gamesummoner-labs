@@ -191,6 +191,13 @@ class Step:
             history.append({"role": "user", "content": body,
                             **({"image": str(image), "turn": self.cursor.turn} if image else {})})
 
+    def unbrief(self):
+        """Takes the files that came with the ticket out of the first message, which trimming keeps: they are as the
+        files stood when it started, and kept they would fill the room the trim made."""
+        first, head = self.cursor.history[0], "\n\n" + text("brief").splitlines()[0]
+        if first["role"] == "user" and head in first["content"]:
+            first["content"] = first["content"][:first["content"].index(head)]
+
     def sendable(self):
         out = []
         for m in self.cursor.history:
@@ -206,6 +213,7 @@ class Step:
         before = c.compacted
         cap = build_steps._infer(line.run_dir, c, line.ctx).max_tokens
         if c.compacted > before:
+            self.unbrief()
             self.say(text("recall", opening=self.opening))
         sent, told = len(c.history), self.told
         result = line.ask(self.name, MessageBuilder(c.system).extend(self.sendable()).build(), lab.SCHEMAS, cap)
