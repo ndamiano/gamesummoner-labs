@@ -1,0 +1,7 @@
+- LB -> Click the START button on the title screen
+- A -> Run left
+- D -> Run right
+- Left -> Run left
+- Right -> Run right
+- Space -> Jump
+- Enter -> Action
