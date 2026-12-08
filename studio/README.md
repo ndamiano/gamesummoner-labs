@@ -2503,3 +2503,35 @@ Harness: for an `api` entry every request now carries `prompt_cache_key`, the ru
 worker's name (`6a5b1645c46d-T41`), so one worker's turns share a key. Nothing the model reads
 changes. Paused at 18:44 inside T41 (milestone 3), resumed on this commit; the calls before the
 pause are the no-key figure and the calls after are the keyed one, in one run.
+
+### 2026-12-07: `penguin-sled` stopped by Nick at 7.67 h and $6.99, inside milestone 6
+
+Run `6a5b1645c46d`, Muse Ember at reasoning `max`, one run. Stopped by hand at 23:49 in engineering
+ticket T99; no failed turn, no guard resume, 4,616 calls. `usd_cap` 40 was never near.
+
+| Milestone | closed at | took |
+|---|---|---|
+| 1 First Descent | 1.1 h | 1.1 h |
+| 2 Score the Line | 2.35 h | 1.25 h |
+| 3 Bumps and Wipeouts | 3.37 h | 1.0 h |
+| 4 Air and Snow | 4.9 h | 1.5 h |
+| 5 Pinewood and Glacier | 6.2 h | 1.3 h |
+| 6 The Whole Mountain | open at 7.67 h, 1.45 h in | |
+
+Money: $3.05 input that missed the cache, $2.62 output, $1.31 cached input. Five milestones closed
+for $6.18. Before the cache key (2.61 h): 1,607 calls, 108.1M prompt tokens, 80.9% cached, $3.43,
+$1.31 an hour. After it, measured at 6.23 h: 2,373 calls, 203.5M prompt tokens, 96.1% cached, $2.74,
+$0.76 an hour. No request went over 200K input tokens (largest 183,785). Four tickets ended at the
+150-turn cap (T16, T27, T45, T60) of 85 worked by milestone 5's close. Every ticket's closing report
+came once as bare text (`unparseable tool args`) and was still taken as the report.
+
+The game is a 2D top-down sledder, "Pip & the Big Slide". Nick played the milestone 5 build: "This is
+honestly pretty good. The biggest issue with this one so far is audio." By Claude's eye on a scripted
+run of the milestone 3 build: it starts, finishes in 1:28 and shows results with no page errors; the
+screens are plain white panels, the HUD covers about a third of the top of the slope, and the slope
+is sparse between fish arcs.
+
+Kept: the game as it stood at the stop is the run's game folder; the milestone 5 build is
+`~/output/studio/penguin-sled`. The per-ticket snapshots in the run's `game.git` gave the game at
+milestone 2's close (commit `1d617ab`, 18:28, $2.92 spent), exported to
+`~/output/studio/penguin-sled-3usd`: what $3 bought.
