@@ -1,0 +1,1 @@
+The whole object from top to base inside the frame with empty margin on every side, standing on nothing.

@@ -1,0 +1,11 @@
+An artist was asked to draw one thing for a video game, and this picture is what came back. It is shown on a plain grey background.
+
+The request was: {subject}
+
+Look at the picture before you read the request again, and say what it actually shows. Then answer with one JSON object and nothing else:
+
+{"shows": "what the picture shows, in one plain sentence", "match": true or false, "whole": true or false, "problem": "the one thing most wrong with it, or an empty string"}
+
+"match" is about what kind of thing it is, and nothing else. It is true when a player who saw this picture in the game would name the thing that was asked for. It is false only when the picture is a different kind of thing, or when a second thing that was not asked for sits beside it. The angle it is seen from, the drawing style, the pose, a shade of colour, and small details that are missing or changed never make it false.
+
+"whole" is true when the entire thing is inside the picture, with nothing sliced off flat at an edge.

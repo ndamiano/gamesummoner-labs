@@ -1,0 +1,11 @@
+This picture is concept art of one room in a video game, seen from above. A game will be built to match it.
+
+The room was asked for with these things, by id: {things}
+
+Look at the picture first, then answer with one JSON object and nothing else:
+
+{"floor": [left, top, right, bottom], "things": [{"id": "the id from the list", "box": [left, top, right, bottom]}], "missing": ["ids from the list that are not in the picture"]}
+
+Every number is a whole number from 0 to 100: a position across the picture from its left edge, or down the picture from its top edge.
+"floor": the smallest box round the floor of the room, leaving out the walls.
+"things": one entry for each thing from the list that you can see, with the smallest box round the whole of it. A thing drawn three times is three entries. Leave out things that are not in the list.

@@ -1,0 +1,1 @@
+The whole creature inside the frame, every limb, wing and tail included, with empty margin on every side.

@@ -1,0 +1,9 @@
+A game designer asked for a ground tile with the words below. A painter needs only the material: what the ground is made of and its colour, as one short plain clause.
+
+The request was: {subject}
+
+Keep the material, its colour, and any fine feature that belongs to the surface itself (veins, grain, planks, blocks, sheen). Drop everything about style, contrast, lighting, viewpoint, and every "no ..." instruction.
+
+Also say whether the ground is laid: made of separate pieces set side by side by a builder, such as planks, bricks, blocks, paving or floor tiles. Earth, sand, grass, rock, lava and water are not laid.
+
+Answer with one JSON object and nothing else: {"material": "the clause, lower case, no full stop", "laid": true or false}

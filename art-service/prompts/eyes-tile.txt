@@ -1,0 +1,10 @@
+This picture is a surface texture painted for a video game.
+
+It was asked for as: {material}
+
+Answer with one JSON object and nothing else:
+
+{"shows": "what the surface looks like, in a few words", "match": true or false, "flat": true or false}
+
+"match" is true when a player would name the material that was asked for. A shade of colour or a missing fine detail never makes it false.
+"flat" is true when it is one even surface from edge to edge. It is false when it is a scene, or when separate things sit on it or stand out of it.

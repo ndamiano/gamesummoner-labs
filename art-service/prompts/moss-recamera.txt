@@ -1,0 +1,1 @@
+Show the same subject from a camera raised 30 degrees above eye level, looking down at its front, the way a character or object is seen in a top-down video game. Keep the subject, its colours, its thick dark outline and its drawing style unchanged. The whole subject inside the frame with empty margin on every side, on a plain flat grey background.

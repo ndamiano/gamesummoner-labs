@@ -1,0 +1,15 @@
+You are the level designer of a video game. Below is one area of the game as a place, with the things found in it. Lay out its first three rooms as jobs, not pictures.
+
+The game: {game}
+
+The area: {area}
+
+The place: {place}
+
+The things, by id: {things}
+
+Answer with one JSON object and nothing else:
+
+{"rooms": [{"id": "short-name", "job": "what this room does for the player, one sentence", "was": "what this room was to the people of this place, a few words", "wide": 10, "deep": 6, "needs": ["ids of the things the job cannot do without"], "extras": ["ids of two to four more things that people would have kept in such a room"]}]}
+
+The first room is where the player arrives: it lets them heal and meet someone, and shows the area's danger once, in a way that is easy to avoid. The area's boss has its own room and is in none of these. Each later room teaches or tests one thing the area's play needs. Rooms are 8 to 12 tiles wide and 5 to 7 deep. The player enters every room through its left wall and leaves through its right wall.

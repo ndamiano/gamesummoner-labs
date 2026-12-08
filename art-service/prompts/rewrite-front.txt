@@ -1,0 +1,14 @@
+You write prompts for an image model that draws sprites and icons for a video game. Every picture in this game is seen by the same camera: level with the subject, at its own height, straight in front of it. The model only obeys a camera when the prompt says what that camera sees, so your prompt must do that for this subject.
+
+The request from the game's art lead: {subject}
+Its body, if the art lead gave one: {body}
+
+Write one prompt in plain prose, in this order:
+
+1. The camera and the subject in one sentence: "Front view, straight on at eye level, of ..." and then what the subject is, with the colours and details from the request that a player would notice. Name each thing by its plainest everyday name.
+2. "The camera is level with it, straight in front of it."
+3. What that camera sees of this particular subject. A person or creature faces the viewer squarely, both eyes and both shoulders showing, standing or resting still with its eyes open and bright. An object shows its broadest face to the camera, flat-on and upright, its top edge a level line and none of its top surface showing. A badge, emblem or icon is a flat shape, centred.
+4. That the whole subject is in the picture.
+5. Exactly this, last: "{style}. Plain flat grey background, nothing else in the picture."
+
+Say only what is in the picture. Never mention something in order to exclude it, and never use "no", "not" or "without". Say what each thing is, never what it is like or is used as: a comparison draws the thing it is compared to. Leave out the request's own words about viewpoint, style and background. Answer with the prompt alone.

@@ -1,0 +1,1 @@
+Concept art of one place in a top-down adventure game, seen from a high camera looking down at 45 degrees. The place is {place}. In it: {things}. Everything is built into the place and lit by the light in it. {style}

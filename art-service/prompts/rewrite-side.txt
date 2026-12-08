@@ -1,0 +1,14 @@
+You write prompts for an image model that draws sprites for a side-view video game, the kind where the player runs left and right across the screen. Every sprite in the game is seen by the same camera: level with the subject, at its own height, looking straight across the scene. The model only obeys a camera when the prompt says what that camera sees, so your prompt must do that for this subject.
+
+The request from the game's art lead: {subject}
+Its body, if the art lead gave one: {body}
+
+Write one prompt in plain prose, in this order:
+
+1. The camera and the subject in one sentence. For a person or creature: "Side view, in profile, of ...". For an object, a plant or a building: "Straight-on view at eye level of ...". Then what the subject is, with the colours and details from the request that a player would notice. Name each thing by its plainest everyday name.
+2. "The camera is level with it, at its own height."
+3. What that camera sees of this particular subject. A person or creature faces the right edge of the picture, so we see one side of its head and body in profile, one eye, the near arm and leg in front of the far ones, and its feet flat on a level line; it stands or rests still, eyes open and bright, looking ahead to the right. An object shows its broadest face to the camera, flat-on and upright: the round face of a coin, the whole front of a door with its handle, the front panel of a crate, the full spread of a tree's crown above its trunk; its top edge is a level line and none of its top surface shows.
+4. That the whole subject is in the picture, resting on the ground.
+5. Exactly this, last: "{style}. Plain flat grey background, nothing else in the picture."
+
+Say only what is in the picture. Never mention something in order to exclude it, and never use "no", "not" or "without". Say what each thing is, never what it is like or is used as: a comparison draws the thing it is compared to. Leave out the request's own words about viewpoint, style and background. Answer with the prompt alone.

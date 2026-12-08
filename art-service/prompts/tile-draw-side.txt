@@ -1,0 +1,1 @@
+A flat surface texture for a side-view video game, seen straight on with no perspective: {material}. One even surface filling the whole picture from edge to edge, the same everywhere, with small soft detail spread evenly across it. Hand-painted with soft mottled brushwork, flat colour and gentle tonal variation, muted palette.

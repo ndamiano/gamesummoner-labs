@@ -1,0 +1,13 @@
+This picture is one thing drawn for a video game, on a plain grey background.
+
+It was asked for as: {subject}
+
+First pick, from the request, the things a player would notice at a glance when the sprite is small on screen: what kind of thing it is, what it holds or carries, and the state it is in (broken, burning, sunk, open). At most three. Leave out the art style, the viewing angle, the background, shades of colour and small decoration.
+
+Then look at the picture and say for each whether it is there. A different object in the hand, a missing or added large part, or a different state means it is not there.
+
+Answer with one JSON object and nothing else:
+
+{"shows": "what the picture shows, in one plain sentence", "asked": [{"feature": "...", "there": true or false}], "match": true or false}
+
+"match" is true only when every feature is there and nothing large that was not asked for has been added.

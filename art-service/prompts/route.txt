@@ -1,0 +1,30 @@
+A game is being built, and its code asked an artist for one picture with the call below. Work out how the picture has to be made, from what the call says and nothing else.
+
+kind: {kind}
+subject: {subject}
+style: {style}
+details: {details}
+
+Answer with one JSON object and nothing else:
+
+{"view": "overhead" or "three-quarter" or "side" or "front" or "unstated", "style_view": "overhead" or "three-quarter" or "side" or "front" or "unstated", "body": "being" or "object" or "flat" or "effect" or "surface", "frame": "cutout" or "full", "shape": "tall" or "wide" or "square"}
+
+"view" is the viewpoint the subject and details ask for:
+- "overhead": looking straight down from directly above, as in a top-down shooter or racing game. The call says top-down, overhead, from directly above, bird's-eye, plan view.
+- "three-quarter": from above and in front at a slant, as in a top-down adventure or role-playing game. The call says 3/4 top-down, top-down 3/4, three-quarter, isometric, high angle, slightly from above, or top-down with an angle.
+- "side": from the side at the subject's own height, as in a platformer. The call says side, side-on, profile, facing left or facing right.
+- "front": straight on, facing the viewer. The call says front, straight on, dead-on, facing the viewer, portrait.
+- "unstated": the subject and details name no viewpoint at all. Do not guess one from what the thing is.
+
+"style_view" is the same choice made from the style phrase alone: "top-down 2D game art" is "overhead", "platformer style" is "side". Most style phrases name no viewpoint: "unstated".
+
+"body" is what sort of thing is to be drawn:
+- "being": a person, a creature, a robot, a vehicle or a ship: something with a front that moves.
+- "object": a solid thing with depth that does not move by itself: a crate, a tree, a lamp, a building, a potion.
+- "flat": a thing with no depth, which looks the same from any camera: an icon, a symbol, a badge, an emblem, a coin shown as a disc, a card, a button, a panel, a sheet of paper, a user-interface part.
+- "effect": something made of light or vapour with no solid outline: a glow, a beam, a cone of light, a spark, a flame by itself, smoke, an explosion, a magic aura. A thing that burns or shines but has a solid body (a campfire with its logs, a torch, a candle, a lamp, a lantern) is an "object".
+- "surface": a material that covers an area and repeats: ground, floor, grass, water, a wall face, planks, paving. Only a surface is "surface"; a crate, a door or a machine asked for as a tile is an "object".
+
+"frame": "full" when the picture must be painted from edge to edge with no background around the thing: a backdrop, a surface, or a subject the call says fills the entire picture. "cutout" when it is one thing that will be cut out and drawn on top of the game.
+
+"shape" is the outline of the thing itself when it stands whole in a picture: "tall" when it is clearly taller than wide (a lamp post, a standing person, a tree, a tower), "wide" when clearly wider than tall (a crocodile, a bridge, a car seen from the side), otherwise "square".

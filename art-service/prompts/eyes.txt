@@ -1,0 +1,12 @@
+This picture is one thing drawn for a video game, on a plain grey background. Ignore how well it is drawn.
+
+It was asked for as: {subject}
+
+Look at the picture first, then answer with one JSON object and nothing else:
+
+{"thing": "what the picture shows, in a few words", "match": true or false, "top": "none" or "sliver" or "clear", "front": "none" or "shortened" or "full", "facing": "viewer" or "sideways" or "away" or "none"}
+
+"match" is true when a player who saw this in the game would name the thing that was asked for. It is false when it is a different kind of thing, or when a second thing that was not asked for sits beside it.
+"top": how much of the thing's upward-facing surfaces we see: the crown of a head or hat and the tops of the shoulders, the top face of a box or stone, the inside of a bowl, the back of an animal, the roof of a car. "clear" means those surfaces take up a large part of the thing; "sliver" means a thin strip of them; "none" means we see only its front or side.
+"front": how much of its upright faces we see: its face and chest, the front panel of a box, the side of a car. "full" if they are drawn at their natural height, as in a portrait or a side view; "shortened" if they are squashed because we look down along them; "none" if we look straight down and see only tops.
+"facing": for a person, creature or vehicle, which way its front points: "viewer" if it faces us, "sideways" if we see it in profile, "away" if we see its back. "none" for a thing with no front.

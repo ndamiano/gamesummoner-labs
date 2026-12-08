@@ -1,0 +1,4 @@
+overhead => directly overhead, looking straight down, as on a map
+three-quarter => above and in front of the subject, tilted down at 35 degrees
+side => level with the subject, looking at it from the side
+front => level with the subject, straight in front of it

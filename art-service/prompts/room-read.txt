@@ -1,0 +1,13 @@
+This picture is concept art of one room in a video game, seen from above. A game will be built to match it.
+
+The room was asked for with these things: {things}
+And these ways out: {exits}
+
+Look at the picture first, then answer with one JSON object and nothing else:
+
+{"things": [{"name": "short name", "box": [left, top, right, bottom], "against": "what it touches or is built into, in a few words", "asked": true or false}], "exits": [{"name": "short name", "box": [left, top, right, bottom]}], "floor": [[x, y], ...], "light": "where the light in the room comes from, one sentence"}
+
+Every number is a whole number from 0 to 100: a position across the picture from its left edge, or down the picture from its top edge.
+"things": every separate thing standing in the room, one entry each, whether it was asked for or not. Two lanterns are two entries. "asked" is true when it is one of the things in the list above.
+"box": the smallest box round the whole thing.
+"floor": the corners of the floor a person could walk on, in order round its edge, as many corners as its shape needs.

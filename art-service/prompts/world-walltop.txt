@@ -1,0 +1,1 @@
+The top of a thick wall in a top-down video game, seen from directly overhead: {wall}. One even surface filling the whole picture from edge to edge, the same everywhere, evenly lit. {style}, {palette}

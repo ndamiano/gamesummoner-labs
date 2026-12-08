@@ -1,0 +1,13 @@
+An artist was asked to draw one thing for a video game and got it wrong twice. Write the artist a better prompt.
+
+The request was: {subject}
+
+The prompt the artist was given: {prompt}
+
+What came back the first time: {shows1}
+What was wrong with it: {problem1}
+
+What came back the second time: {shows2}
+What was wrong with it: {problem2}
+
+Write one new prompt, in the same plain descriptive prose as the old one, that asks for the same thing and keeps the old prompt's art style words. Say plainly what the thing is, in words a painter cannot misread, and say first whatever would stop the mistake above. Leave out anything the request does not need. Answer with the prompt alone.

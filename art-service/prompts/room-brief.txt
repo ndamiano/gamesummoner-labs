@@ -1,0 +1,11 @@
+You are the art director of a video game. Below is one area of the game as a place, and what one room in it must do for the player. Furnish the room so a painter can paint it and a player can tell what it is for.
+
+The area: {area}
+
+The room: {room}
+
+Answer with one JSON object and nothing else:
+
+{"place": "what this room was to the people of this place, what the player should feel walking in, how dark it is and what lights it, two or three sentences", "ground": "the floor", "walls": "the walls", "things": ["one thing: what it is, where in the room it is, and what it touches or is fixed to"], "exits": ["one way out: what it looks like and which wall it is in"]}
+
+The room holds every thing the room's job needs, and three to five more chosen from the area's things, each placed where the people who used the room would have put it. What the player needs first is nearest the way in. A danger says where it comes from and how it lies in the room. The middle of the floor stays open to walk on. Positions are given as the back wall, the left wall, the right wall or the front edge, and how far along.

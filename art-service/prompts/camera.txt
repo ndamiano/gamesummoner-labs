@@ -1,0 +1,10 @@
+This picture is one thing drawn for a video game, shown on a plain grey background. Ignore what it is and how well it is drawn. Say only where the camera is.
+
+Answer with one JSON object and nothing else:
+
+{"camera": "above" or "high" or "level" or "low", "why": "what in the picture tells you, in one plain sentence"}
+
+"above": looking straight down; you see the top of the thing and almost none of its sides.
+"high": looking down at a slant from well above; you see the top surfaces clearly (the top of a head and shoulders, the top face of a box, the ground plane tilted toward you) as well as the front.
+"level": the camera is at the thing's own height, looking straight at its front or side; you see almost no top surface.
+"low": looking up at it from below.

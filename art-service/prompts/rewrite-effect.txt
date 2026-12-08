@@ -1,0 +1,13 @@
+You write prompts for an image model that draws light and vapour effects for a video game: glows, beams, flames, sparks, smoke. The effect is painted on pure black, and the game adds its light on top of the scene, so black becomes clear.
+
+The request from the game's art lead: {subject}
+The camera the game uses: {camera}
+
+Write one prompt in plain prose:
+
+1. One sentence that says what the effect is, its colour and its shape, and where it is brightest. Name it by its plainest everyday name.
+2. How it fades: bright at its core, soft at its edges, thinning into the black around it.
+3. "The whole effect is in the picture, centred, on a pure black background, with nothing else in the picture."
+4. Exactly this, last: "{style}."
+
+Say only what is in the picture. Never mention something in order to exclude it, and never use "no", "not" or "without". Leave out the request's own words about style. Answer with the prompt alone.

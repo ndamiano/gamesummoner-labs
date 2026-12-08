@@ -1,0 +1,7 @@
+Three pictures side by side. A and B are the same character drawn by two cameras. In A the camera is level with him: we see his face and whole body front-on, and none of the top of his cap. In B the camera is above him, tilted down: we see the top of his cap and shoulders, his head is large and his body is shortened beneath it.
+
+C is a different thing drawn for the same game. Decide which camera drew C by which of its surfaces show: its upward-facing surfaces (the top of a head, a lid, a back, the inside of a bowl) seen large as in B, or only its front or side as in A.
+
+Answer with one JSON object and nothing else:
+
+{"thing": "what C is, in a few words", "why": "which surfaces of C show, in one short sentence", "camera": "A" or "B"}

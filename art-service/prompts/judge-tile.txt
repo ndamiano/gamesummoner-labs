@@ -1,0 +1,11 @@
+This picture is a stretch of ground in a top-down video game. It is one small square tile laid many times side by side.
+
+The ground asked for was: {material}
+
+Look at the picture before you read the request again, and say what it actually shows. Then answer with one JSON object and nothing else:
+
+{"shows": "what the ground looks like, in one plain sentence", "match": true or false, "whole": true or false, "problem": "the one thing most wrong with it, or an empty string"}
+
+"match" is true when a player walking on this would name the ground that was asked for. A shade of colour or a missing fine detail never makes it false.
+
+"whole" is true when it reads as one even stretch of ground a character could stand on. It is false when separate things sit on it (leaves, stones, plants, objects), or when the eye is caught by the same mark repeating in a grid.

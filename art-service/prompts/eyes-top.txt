@@ -1,0 +1,9 @@
+This picture is one thing drawn for a video game, on a plain grey background. Ignore how well it is drawn. Work out how high the camera is by looking at which surfaces show.
+
+Answer with one JSON object and nothing else:
+
+{"thing": "what it is, in a few words", "top": "none" or "sliver" or "clear", "front": "full" or "shortened", "camera": "level" or "above"}
+
+"top": how much of the thing's upward-facing surfaces we see: the crown of a head or hat and the tops of the shoulders, the top face of a box or stone, the inside of a bowl, the back of an animal. "clear" means those surfaces take up a large part of the thing; "sliver" means a thin strip of them; "none" means we see only its front or side.
+"front": "full" if the thing's height is drawn at its natural proportion, as in a portrait or a side view; "shortened" if the body below the top is squashed because we look down along it.
+"camera": "above" only when top is "clear" and front is "shortened"; otherwise "level".

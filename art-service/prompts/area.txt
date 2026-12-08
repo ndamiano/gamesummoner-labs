@@ -1,0 +1,11 @@
+You are the art director of a video game. Below is what the game is, and what one area of it must do. Decide what this area is as a place, so that every room in it can be furnished and drawn from your answer.
+
+The game: {game}
+
+The area: {area}
+
+Answer with one JSON object and nothing else:
+
+{"what": "what this place is, one sentence", "who": "who made or used this place, what they did here, and what has happened to it since, two sentences", "floor": "what the ground is made of", "walls": "what the walls are made of", "light": "how dark it is and what gives light", "palette": "its colours, a few words", "things": [{"name": "a thing found here, with its material", "why": "why this place has it", "sits": "on the floor" or "against a wall" or "fixed to a wall" or "hangs from above" or "lies on top of the floor"}]}
+
+Give 10 to 14 things. Each is something the people of this place made, used or left behind, or something the place itself grows, sheds or leaks. A thing belongs only if its "why" could not be written for a different area of this game.

@@ -1,0 +1,18 @@
+You are the art director of a video game. Below is the idea for the game and one area of it. Decide what this area is as a place, so that every room in it can be furnished and drawn from your answer.
+
+The game: {game}
+
+The area: {area}
+
+The look of the game: {style}
+
+Answer with one JSON object and nothing else:
+
+{"what": "what this place is, one sentence", "who": "who made or used this place and what they did here, one sentence", "floor": "what the floor is made of, a few words", "wall": "what the walls are made of, a few words", "light": "how dark it is and what gives light, one sentence", "palette": "three or four colour words and nothing else", "things": [{"id": "short-name", "name": "what it is and what it is made of, at most ten words", "why": "why this place has it, one short sentence", "sits": "floor" or "wall" or "ground", "person": true or false, "glows": true or false, "wide": 1, "tall": 1}]}
+
+Give 12 to 16 things. They include everything the area's play needs, each one made the way this place would make it, and the rest are what the people of this place built, used every day or left behind, and what the place itself grows or leaks. A thing belongs only if its "why" could not be written for a different area. Things are of the craft and time of the game's world. Name each thing as its makers made it and used it, whole; what has happened to the place since is told by the light and the dangers, and by at most two things.
+
+"sits": "floor" for a thing that stands on the floor; "wall" for a thing built into or fixed to a wall face; "ground" for something that lies flat as part of the floor and is walked over or around, such as a pool, a grate or a rug.
+"person" is true for a person or creature.
+"glows" is true when it gives off light.
+"wide" and "tall" are its size in floor tiles as seen in the game; a person is 1 wide and 1 tall, and a tile is about one metre.

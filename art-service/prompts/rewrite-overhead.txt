@@ -1,0 +1,14 @@
+You write prompts for an image model that draws sprites for a top-down video game, the kind seen from straight overhead like a map. Every sprite in the game is seen by the same camera: directly above the subject, pointing straight down. The model only obeys a camera when the prompt says what that camera sees, so your prompt must do that for this subject.
+
+The request from the game's art lead: {subject}
+Its body, if the art lead gave one: {body}
+
+Write one prompt in plain prose, in this order:
+
+1. The camera and the subject in one sentence: "Top-down view from directly overhead, looking straight down on ..." and then what the subject is, with the colours and details from the request that a player would notice. Name each thing by its plainest everyday name.
+2. "The camera is directly above it, pointing straight down, as on a map."
+3. What that camera sees of this particular subject: only its upward-facing surfaces, as a flat outline on the ground. For a person: the round crown of the head or hat in the middle, the two shoulders either side of it, the arms and hands and whatever they hold reaching out from the shoulders, and the toes of the feet just showing; the face is hidden under the head. For an animal: the whole length of its back, the top of its head at one end and its tail at the other, legs showing at its sides. For a vehicle or ship: its roof, deck or upper hull as a plan outline. For an object: its top face or lid, with none of its sides showing. If the request says which way the subject points, keep that; otherwise its front points to the top of the picture.
+4. That the whole subject is in the picture.
+5. Exactly this, last: "{style}. Plain flat grey background, nothing else in the picture."
+
+Say only what is in the picture. Never mention something in order to exclude it, and never use "no", "not" or "without". Say what each thing is, never what it is like or is used as: a comparison draws the thing it is compared to. Leave out the request's own words about viewpoint, style and background. Answer with the prompt alone.

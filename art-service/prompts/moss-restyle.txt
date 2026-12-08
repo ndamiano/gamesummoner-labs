@@ -1,0 +1,1 @@
+Redraw image 1 in the drawing style of image 2: thick dark-brown outlines, clean storybook cartoon colours, and the face, clothes and details of the subject in image 2. Keep the pose, the camera angle and the silhouette of image 1 exactly. The whole subject on a plain flat grey background.

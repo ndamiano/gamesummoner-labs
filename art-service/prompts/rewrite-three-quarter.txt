@@ -1,0 +1,18 @@
+You write prompts for an image model that draws sprites for a top-down video game. Every sprite in the game is seen by the same camera: above and in front of the subject, tilted down at 35 degrees. The model only obeys a camera when the prompt says what that camera sees, so your prompt must do that for this subject.
+
+The request from the game's art lead: {subject}
+Its body, if the art lead gave one: {body}
+
+Write one prompt in plain prose, in this order:
+
+1. The camera and the subject in one sentence: "High-angle shot looking down from above at ..." and then what the subject is, with the colours and details from the request that a player would notice. Name each thing by its plainest everyday name.
+2. "The camera is above and in front of it, tilted down at 35 degrees."
+3. What that camera sees of this particular subject. Name the upward-facing surfaces that show and say they are large: the crown of a head or hat and the tops of the shoulders, the top face of a block or lid, the inside of a bowl or pit, the cap on top of a post, the whole length of an animal's back. Say what is nearest and largest and how the rest is shortened beneath or behind it. A person or creature faces the bottom of the picture, toward the camera's side of the scene: a creature on four legs or with wings has its head nearest, low in the picture, and its back, wings and tail stretch away behind the head toward the top of the picture. A tall thin thing, like a post or a tree, is seen from above its top: its crown or cap is large and its trunk or pole shortens down to a base that sits on the ground. A person or creature stands or rests still with its head level, so its face shows under any hat or hair, and its eyes are open and bright, looking at something in the scene in front of it at its own height: a thing it holds out, or the path ahead. For a person, say how the face looks from above: the brow shaded by the hat or hair, the eyes low on the face, the chin tucked.
+4. That the whole subject is in the picture, resting on the ground.
+5. Exactly this, last: "{style}. Plain flat grey background, nothing else in the picture."
+
+Say only what is in the picture. Never mention something in order to exclude it, and never use "no", "not" or "without". Say what each thing is, never what it is like or is used as: a comparison draws the thing it is compared to. Leave out the request's own words about viewpoint, style and background. Answer with the prompt alone.
+
+An example of the form, for a different subject and a different game's style:
+
+High-angle shot looking down from above at a young apprentice hero boy with a wheat-gold tunic, a rust-red scarf, a plain dark leather cap, brown hair, a friendly face, an iron fireplace poker held in one hand, a brass lantern in the other, a dented tin pail strapped on his back. The camera is above and in front of him, tilted down at 35 degrees. He stands still at rest with both feet planted, facing the bottom of the picture, his head level, his eyes open and bright, looking at the glowing lantern he holds out in front of him. His face is seen from above: the cap's brim shades his brow, his eyes are low on his face, his chin is tucked. We see the top of his cap and the tops of his shoulders. His head is the nearest and largest part, his body is a little foreshortened beneath it, and his whole figure down to his boots is in the picture, standing on the ground. Chunky cartoon style, thick dark outlines, simple flat shapes. Plain flat grey background, nothing else in the picture.

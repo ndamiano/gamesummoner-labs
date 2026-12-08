@@ -1,0 +1,1 @@
+The floor of a place in a top-down video game, seen from directly overhead: {floor}. One even surface filling the whole picture from edge to edge, the same everywhere, evenly lit. {style}, {palette}

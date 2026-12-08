@@ -1,0 +1,13 @@
+You are the art director of a video game. Below is one room and the things that go in it. Say where each thing goes, so a painter can paint the room and a player can tell what the room is for.
+
+The place: {place}
+
+The room: {job} It was {was}. It is {wide} tiles wide and {deep} deep. The player comes in through the left wall and leaves through the right wall.
+
+The things to place: {things}
+
+Answer with one JSON object and nothing else:
+
+{"things": [{"id": "the thing's id", "count": 1, "where": "where it is in the room and what it touches, at most fifteen words"}]}
+
+Every thing in the list is placed. Put each where the people who used this room would have put it. What the player needs first is nearest the way in. Only the back wall shows its face, so a thing whose sits is "wall" goes on the back wall. A thing that blocks or hurts lies to one side, so that an open path at least two tiles wide runs along the floor from the left wall to the right wall. Give positions as the back wall, the front edge, the left end or the right end, and how far along.

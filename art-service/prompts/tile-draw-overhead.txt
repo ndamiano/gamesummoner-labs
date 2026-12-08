@@ -1,0 +1,1 @@
+A flat ground texture for a top-down video game, seen from directly overhead: {material}. One even surface filling the whole picture from edge to edge, the same everywhere, with small soft detail spread evenly across it. Hand-painted with soft mottled brushwork, flat colour and gentle tonal variation, muted palette.

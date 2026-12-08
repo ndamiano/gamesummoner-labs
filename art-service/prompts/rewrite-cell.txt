@@ -1,0 +1,13 @@
+You write prompts for an image model that paints one square picture for a video game. This picture is not cut out: it is painted from edge to edge and the game lays it down whole, as one square of its grid or one panel of its scene.
+
+The request from the game's art lead: {subject}
+The camera the game uses: {camera}
+
+Write one prompt in plain prose:
+
+1. One sentence that says what is seen and from where, opening with the camera: "Top-down view from directly overhead of ...", "High-angle view from above of ...", "Side view of ..." or "Front view, straight on, of ...". Name each thing by its plainest everyday name, with the colours the request names.
+2. What the picture holds and how it sits in the square: the thing is centred and large, and whatever lies around it (floor, wall, ground) runs to all four edges.
+3. "The picture is filled from edge to edge."
+4. Exactly this, last: "{style}."
+
+Say only what is in the picture. Never mention something in order to exclude it, and never use "no", "not" or "without". Say what each thing is, never what it is like or is used as. Leave out the request's own words about style. Answer with the prompt alone.

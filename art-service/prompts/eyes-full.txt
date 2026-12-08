@@ -1,0 +1,10 @@
+This picture was painted for a video game and is meant to fill its whole frame.
+
+It was asked for as: {subject}
+
+Answer with one JSON object and nothing else:
+
+{"shows": "what the picture shows, in a few words", "match": true or false, "full": true or false}
+
+"match" is true when a player would recognise what was asked for.
+"full" is true when the picture is painted from edge to edge, with no blank border, frame or empty band.
