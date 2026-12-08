@@ -2597,3 +2597,33 @@ read more, and the model reads all it is let.
 Harness: `OUT_CHARS` back to 20,000; the note that output was cut stays. Resumed in T38. Change 2 of
 this run's four is withdrawn: from here the run measures tickets one per file, the files a ticket
 comes with, and documents as folders.
+
+### 2026-12-08: `creature-rpg-2` stopped by Nick at 7.89 h and $5.21, inside milestone 3
+
+Run `8c1e95e7cb57`, Muse Ember, one run, two pauses to fix the harness (above). Stopped by hand in
+engineering ticket T58; state is on disk. The milestone 2 build is `~/output/studio/creature-rpg-2`.
+
+| | `creature-rpg-2` | `creature-rpg` (local card) | `penguin-sled` (Muse Ember) |
+|---|---|---|---|
+| milestone 1 closed | 3.29 h, $1.76 | 2.3 h | 1.1 h |
+| milestone 2 closed | 5.88 h, $3.84 | 5.2 h | 2.35 h, $2.92 |
+| turns before a worker's first write, median (p90) | 4 (26), 49 workers | 21 (41) | 9 (31) |
+| characters read by tools before it, median | 56,534 | 104,735 | 97,889 |
+| planned tickets the harness dropped | 0 | 99 | 0 |
+| engineering planned tickets at the 150-turn cap | 7 of 19 | 7 of 36 | |
+| workers trimmed / trims | 12 of 58 / 44 | 25 of 163 / 28 | 6 of 99 / 6 |
+
+Cache hits 95.5% of 397M prompt tokens.
+
+What held: one file per ticket lost nothing; a worker that starts with the files its ticket names
+writes sooner and reads half as much first; leads wrote design documents as folders (`style/`,
+`sound/`, `animation/`). What did not: a 64K output cut (withdrawn), and the first version of the
+start-up files (fixed). Neither is what limits this game now.
+
+What limits it is trimming on a 200K window. Trimming keeps a third of the window of recent turns and
+adds a summary of the whole project, 49K characters at milestone 2; after a trim an engineering worker
+held about 100K tokens, and with each milestone the next trim came sooner (25 to 30 turns in milestone
+2, 16 to 20 in milestone 3). T36, T37 and T38 ended at the cap without writing their tests; the
+whole-game checks passed anyway, as they do not look for a ticket's tests. Nick has not played it.
+
+Next: the trimmer, judged by turns between trims and tickets at the cap.
