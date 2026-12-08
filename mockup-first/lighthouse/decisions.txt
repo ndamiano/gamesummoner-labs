@@ -1,0 +1,22 @@
+Game prompt: you are a lighthouse. you can only turn your beam. the ships have their own plans
+dimension: 2d
+camera: top-down
+time model: real-time
+movement model: no movement, cursor only
+session shape: single screen
+failure: no failure
+tone: cozy
+size: one screen, a few minutes
+win/lose: no ending, play forever
+core mechanics: memorize
+supporting mechanics: day / night, decoration
+extra mechanics: none
+art style: hand-drawn / painterly: brush strokes, ink lines or watercolour texture
+palette: cold: blues, teals, greys
+typography: hand-lettered: drawn, irregular letters
+music: ambient: slow textures, no strong beat
+sound effects style: minimal: soft clicks and tones
+screens: title
+hud: none
+effects: trails, bloom
+accessibility: colour-blind safe palette, reduced motion

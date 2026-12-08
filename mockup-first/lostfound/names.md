@@ -1,0 +1,3 @@
+Lost Property Window.
+You are the clerk at a small train station lost-and-found window, matching travelers to their belongings and catching false claims before your shift ends.
+The player is the clerk. The items are lost items. The currency is shift time. The lives are errors. A level is a shift. The start and end are the opening and closing screens. The requests are claimant requests. The records are item records. The statements are claimant statements. The clues are clues. The queue is the request queue. The notebook is the case file. The score is score. The actions are ask, compare, and mark. The decisions are accept and reject.

@@ -1,0 +1,22 @@
+Game prompt: bullet hell where you're a bee defending the hive
+dimension: 2d
+camera: top-down
+time model: real-time
+movement model: free movement
+session shape: a sequence of levels
+failure: lose a life
+tone: tense
+size: a handful of levels, under 30 minutes
+win/lose: defeat a final boss
+core mechanics: enemies, dodge, player health, fly, shoot, objectives, defend a point, aim, spawn points, bosses, dash, abilities / special moves, difficulty ramp, waves
+supporting mechanics: memorize, steer, score, rewards, unlocks, boosts, flee, collectibles
+extra mechanics: high scores, traps, armour / defence, combos, consumables, damage types, transform, skill tree, medals / ranks, leaderboard
+art style: neon / synthwave: dark background, glowing saturated lines and bloom
+palette: saturated: bright, strong colours
+typography: techno / display: angular, futuristic letters
+music: synth loop: electronic loop with a beat
+sound effects style: retro bleeps: synthesized chip sounds
+screens: title, pause, settings, game over, win, level select, high scores
+hud: health, score, combo counter, wave number
+effects: screen shake, particles, hit flash, slow motion on hit, trails, bloom
+accessibility: colour-blind safe palette, reduced motion, remappable keys, difficulty options

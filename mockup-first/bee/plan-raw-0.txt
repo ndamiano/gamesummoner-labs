@@ -1,0 +1,136 @@
+```json
+[
+  {
+    "name": "Playfield and Avatar",
+    "stage": "Draw a plain top-down playfield with a single avatar shape labelled Player near the bottom. Allow eight-direction movement with arrow keys or WASD, keep the avatar inside the screen, and use one default font for all labels.",
+    "done": "The player moves the Player shape around the plain playfield in eight directions.",
+    "reads": ["# 0. CONCEPT", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Protected Object Health",
+    "stage": "Place a plain allied object labelled Object in the middle of the playfield with a visible health bar labelled Health. Give it plain starting health and show the number and bar at all times.",
+    "done": "The Object and its health bar are visible and stay fixed on the playfield.",
+    "reads": ["# 0. CONCEPT", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Fire and Enemies",
+    "stage": "Make press-and-hold fire emit Player projectiles forward from the avatar. Spawn one basic enemy shape labelled Enemy from the top edge that moves downward; Player projectiles destroy it on contact.",
+    "done": "Holding fire creates projectiles and a basic Enemy disappears when hit.",
+    "reads": ["# 0. CONCEPT", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Enemy Shots and Loss",
+    "stage": "Make basic enemies fire simple repeated projectiles at the Player, with contact costing one life and a brief stop in play. Have enemy projectiles and enemies also reduce Object health on contact; when lives or Object health reach zero, stop the playfield and show a plain stopped state.",
+    "done": "Enemy shots can hit the Player or Object, and play stops when lives or Object health run out.",
+    "reads": ["# 0. CONCEPT", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Focus and Hitbox",
+    "stage": "Add a focus movement state on a held key that slows the Player and shows a small dot at the avatar’s true hitbox. Keep normal eight-direction movement outside focus and make the hitbox dot clearly smaller than the avatar shape.",
+    "done": "Holding focus slows the Player and displays the tiny hitbox dot.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Bombs and Lives",
+    "stage": "Show a lives count of three and a bomb count of three on the screen. After a hit, lose one life and grant brief invincibility frames with a visible blink; pressing the bomb key spends one bomb, clears enemy projectiles, and damages enemies on screen.",
+    "done": "The player sees lives and bombs, survives a hit briefly, and can spend a bomb to clear shots.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Title Screen",
+    "stage": "Add a title screen labelled Title with Start, Continue, Options, and High Score text in one default font. Start begins a new run, Continue resumes a saved run when one exists, Options toggles the hitbox dot, and High Score shows the saved high score.",
+    "done": "The player can start, continue when available, toggle the hitbox option, and read the high score from the title screen.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "How-to and Tutorial",
+    "stage": "Add a one-screen How-to overlay that lists movement, fire, focus, bomb, and Object health controls. On the first start, show the overlay and run a safe first wave with one slow enemy and no shots before normal play begins.",
+    "done": "The player sees the controls, then clears a safe first enemy before normal play.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Power-ups and Modes",
+    "stage": "Add Pickup shapes that drop from destroyed enemies: power level, helper option, extra life, extra bomb, and a weapon-mode change. Collecting them visibly raises firepower, adds a helper shot, restores lives or bombs, or switches between forward, spread, and narrow fire modes.",
+    "done": "The player collects a drop and immediately sees firepower, helper, life, bomb, or weapon mode change.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Score and Graze",
+    "stage": "Add a score counter, a graze counter when enemy shots pass close to the hitbox, and a high-score table saved on the title and end screens. Kills, graze, and pickups add score, and the saved high score updates when a run ends.",
+    "done": "The player sees score rise from kills and close dodges, and the high score records the best run.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Risk and Reward",
+    "stage": "Make graze and pickups stronger near danger: close dodging builds a visible score bonus, drops require moving close to enemies, and using a bomb clears shots but resets the graze bonus. Show the bonus and bomb tradeoff clearly on the HUD so the player can choose score or safety.",
+    "done": "The player can choose to dodge close and hold bombs for score, or spend bombs and stay safe.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Enemy Variety",
+    "stage": "Add at least five distinct Enemy kinds using plain shapes and labels: straight, sine, aimed, spread, and circling. Give each a different movement or firing pattern and add one pattern-heavy mini-boss at the end of a wave.",
+    "done": "The player sees five different Enemy behaviors and a denser mini-boss pattern.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Defense Rule",
+    "stage": "Make enemies and their shots target the Object instead of only the Player, with enemies moving toward it and aimed shots crossing its position. Player projectiles cancel enemy shots on contact, and the Player can block or destroy threats before they reduce Object health.",
+    "done": "Unblocked enemies or shots damage the Object, and the player can intercept them to protect it.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Waves and Breaks",
+    "stage": "Add a wave manager with three stages per run, each made of several short waves. Clear a wave to advance, show a stage counter and wave progress, and give a short break between stages where pickups drift down and enemies do not fire.",
+    "done": "The player clears waves, sees stage progress, and gets a pickup break between stages.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Boss Phases",
+    "stage": "Turn the end-of-stage pattern-heavy enemy into a Boss with a visible health bar and two or three phases. At each health threshold, change the Boss projectile pattern and movement while keeping the fight readable.",
+    "done": "The Boss health bar drains through phases and its shot pattern visibly changes at each phase.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Win Screen",
+    "stage": "Add a win screen labelled Win that appears after the last wave and final Boss are cleared. Show Retry and Return to Title buttons, with Retry starting the run again and Return going back to the title screen.",
+    "done": "Clearing the final Boss shows the Win screen, and its buttons retry or return to title.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Loss Screen and Continues",
+    "stage": "Add a loss screen labelled Loss that appears when lives or Object health reach zero. Offer Continue to reset the current stage with score preserved and Retry to reset the whole run with score reset, then return to play or title as chosen.",
+    "done": "Running out of lives or Object health shows the Loss screen with working Continue and Retry choices.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Difficulty and Unlocks",
+    "stage": "Add a fixed escalating difficulty curve so later waves add denser and faster enemy shots instead of only more health. Add persistent unlock points after repeated runs that can unlock extra lives, extra continues, or higher starting power, shown on the title screen.",
+    "done": "Later waves visibly fire denser and faster patterns, and repeated play unlocks a visible extra life, continue, or starting power.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Feedback Effects",
+    "stage": "Add clear feedback: hit flashes on enemies and the Player, enemy explosions, projectile-cancel sparks, brief screen shake, simple sound cues for fire, hit, bomb, and explosion, and readable health and score labels. Keep all effects as plain shapes and default text.",
+    "done": "Hits, cancels, bombs, and explosions produce visible flashes, shake, and sound while health and score stay readable.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Pause and Quit",
+    "stage": "Add a pause screen opened at any time with Resume, Restart, and Quit. Restart resets the current run, Quit returns to the title screen, and the title screen remains the first screen the player sees on launch.",
+    "done": "The player can pause at any time, restart the run, or quit back to the title screen.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Full Run and Ends",
+    "stage": "Arrange the stages into a complete run of three stages with increasing wave density and a final Boss in the last stage. Wire the final clear to the Win screen and the zero-lives or zero-Object-health conditions to the Loss screen so a whole run can be started, won, or lost.",
+    "done": "A player can play from the title through three harder stages, defeat the final Boss for the Win screen, or lose and see the Loss screen.",
+    "reads": ["# 0. CONCEPT", "# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Balance Tune",
+    "stage": "Play the full run and tune plain numbers: enemy counts, projectile speed and density, drop rates, lives, bombs, Object health, firepower, and score values. Adjust until doing nothing in the early rounds loses and a few well-played actions win.",
+    "done": "The early rounds are losable if the player does nothing and winnable when the player moves, fires, dodges, and uses a few tools well.",
+    "reads": ["# 0. CONCEPT", "# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  }
+]
+```

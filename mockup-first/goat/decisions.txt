@@ -1,0 +1,23 @@
+Game prompt: a 3D game where you're a goat climbing a mountain village, headbutting things off ledges
+dimension: 3d
+camera: third-person
+time model: real-time
+movement model: free movement
+session shape: open world
+failure: return to a checkpoint
+tone: silly
+size: a handful of levels, under 30 minutes
+win/lose: reach the exit
+core mechanics: jump, climb, objectives, map / world, falling, physics objects
+supporting mechanics: aim, dash, abilities / special moves, landmarks, bounce, rewards, traps, unlocks, steer, collectibles, score
+extra mechanics: secrets, hints, boosts, decoration, difficulty ramp, high scores, townsfolk, combos, guards, collectible creatures, side quests, medals / ranks
+art style: stylized / toon: soft shapes, bright colours, cartoon proportions
+palette: saturated: bright, strong colours
+lighting: daylight: bright, even sun
+typography: hand-lettered: drawn, irregular letters
+music: acoustic: guitar, piano, folk instruments
+sound effects style: cartoony: exaggerated boings and pops
+screens: title, pause, settings, win, level select, high scores
+hud: score, combo counter
+effects: screen shake, particles, hit flash, trails
+accessibility: colour-blind safe palette, reduced motion, remappable keys, difficulty options

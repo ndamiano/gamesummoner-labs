@@ -1,0 +1,148 @@
+```json
+[
+  {
+    "name": "Bare Request Panel",
+    "stage": "Add a plain play panel with one pending request. Show one object fact field and one person statement claim, both as labeled text, plus accept and reject buttons. Accept or reject resolves the request with a simple correct/incorrect result and clears the panel.",
+    "done": "The player can read one fact and one claim, press accept or reject, and see whether the request was resolved correctly.",
+    "reads": ["# 0. CONCEPT", "# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Inspect Fact And Claim",
+    "stage": "Make the object fact and the statement claim pressable. Pressing either adds its text to a visible detail area and counts one inspect press. The detail area remains until the request is resolved.",
+    "done": "The player can press a fact or claim and see its inspected text in the detail area.",
+    "reads": ["# 0. CONCEPT", "# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Ask One Question",
+    "stage": "Add a selected state to statement claims and an ask button. When a claim is selected, pressing ask spends one press and shows one answer, clue, or contradiction in the detail area for that claim.",
+    "done": "The player can select a claim, press ask, and see one answer, clue, or contradiction.",
+    "reads": ["# 0. CONCEPT", "# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Compare Claim And Fact",
+    "stage": "Add a selected state to object facts and a compare button. Select one claim and one fact, then press compare to show match, mismatch, or unknown in the detail area. The selected claim and fact stay visibly marked.",
+    "done": "The player can select a claim and a fact, press compare, and see match, mismatch, or unknown.",
+    "reads": ["# 0. CONCEPT", "# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Mark And Decide",
+    "stage": "Add a mark toggle that sets the selected claim to true or false and updates a visible unresolved-claim count. Make accept and reject resolve the single request, lock the panel, and show the correct resolution.",
+    "done": "The player can mark claims true or false and resolve the request with accept or reject.",
+    "reads": ["# 0. CONCEPT", "# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Title Screen",
+    "stage": "Add a title screen before the play panel with four plain buttons: start, continue, options, and quit. Start opens a fresh request; continue is disabled until a run exists; options shows a plain placeholder panel; quit closes the game.",
+    "done": "The player sees the title screen and can start, continue when available, open options, or quit.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "How To Play Card",
+    "stage": "Add a one-screen how-to-play card reachable from the title screen. It lists the inspect, ask, compare, mark, and accept/reject presses and states that correct decisions earn score, errors are limited, and spending the turn budget ends the run.",
+    "done": "The player can open the how-to-play card and read the controls and win/loss conditions.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Fixed Play Screen",
+    "stage": "Arrange the play panel as a fixed 2D screen with visible queue, record, statement, clue, score/error, and decision areas. Each area has a plain label and borders; the panels do not move or resize during play.",
+    "done": "The player sees a fixed play screen with all named panels in stable places.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Queue Selection And Locking",
+    "stage": "Add a queue of pending requests as plain buttons. Pressing one selects it, opens its object record and person statement, and disables the other queue buttons until the current request is accepted or rejected.",
+    "done": "The player can pick a pending request, see its record and statement, and cannot open another until it is resolved.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Turn Budget",
+    "stage": "Add a visible turn budget starting at a plain number. Each inspect, ask, compare, mark, accept, or reject press spends one turn and updates the budget immediately. At zero turns the run stops and the play screen shows a plain run-over message.",
+    "done": "The player sees the turn budget drop with each press and can run out of turns.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Reference Sheet",
+    "stage": "Add a reference sheet button reachable in one press from the play screen. It opens a plain overlay that lists the valid fact types and statement rules and can be closed without leaving the current request.",
+    "done": "The player can open the reference sheet beside the current request and close it.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Record And Statement",
+    "stage": "Fill the object record with four to eight visible fact fields and the person statement with three to six separate claim buttons. All record facts are visible while the request is open, and each claim can be selected independently.",
+    "done": "The player sees a full set of record facts and separate statement claims for the current request.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Clue List Grows",
+    "stage": "Add a clue list panel. Pressing a record fact or statement claim to inspect it adds a short clue line to the list; repeated presses on the same item do not duplicate the line. The list stays visible until the request is resolved.",
+    "done": "The player can inspect facts and claims and watch the clue list grow with each new clue.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Ask Button Full",
+    "stage": "Make the ask button work with any selected claim. Pressing it asks one person about that claim, spends one turn, and reveals exactly one answer, clue, or contradiction in the clue list or detail area.",
+    "done": "The player can select any claim, press ask, and see one new answer, clue, or contradiction.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Compare Button Full",
+    "stage": "Make the compare button work with one selected claim and one selected fact. Pressing it spends one turn and highlights match, mismatch, or unknown beside the selected pair.",
+    "done": "The player can compare any selected claim with any selected fact and see match, mismatch, or unknown.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Mark Toggle Count",
+    "stage": "Make the mark toggle set the selected claim to true or false and update the visible count of unresolved claims. Pressing it spends one turn and shows the new mark on the claim button.",
+    "done": "The player can mark each claim true or false and see the unresolved-claim count change.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Decision Feedback Meter",
+    "stage": "Make accept and reject resolve the current request, lock its panel, and advance to the next queued request. Update a visible score/error meter immediately and show a feedback banner naming correct or incorrect, the wrong claim if any, and the score/error change.",
+    "done": "The player sees a decision resolve the request, the meter change, and a feedback banner explain the result.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Vocabulary And Case File",
+    "stage": "Add a small fixed vocabulary of four to eight fact types and claim types, and introduce them one at a time over the first few requests. Add a case file panel that stores the last few resolved requests with their correct outcomes.",
+    "done": "The player meets new fact and claim types gradually and can review recent resolved requests in the case file.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Levels And Shifts",
+    "stage": "Add a run of 10 to 20 requests grouped into 3 to 5 shifts. Each shift is a set of requests shown in order, and finishing a shift opens the next shift's queue.",
+    "done": "The player can play through a full run of requests arranged in visible shifts.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Harder Rounds",
+    "stage": "Make later requests harder by increasing claim count, using closer wording, allowing fewer asks, and shortening the turn budget. These changes apply by shift and are visible in the request and budget.",
+    "done": "The player sees later shifts demand more claims and tighter turns with less help.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Win Screen Stats",
+    "stage": "Add a plain error limit of 3 to 5 errors. When the last request is resolved with errors under the limit, show a win screen with final score, errors, requests resolved, and turns used, plus next-level and new-run buttons.",
+    "done": "The player sees the win screen with final stats and can choose next level or a new run.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Loss Screen Retry",
+    "stage": "Add a loss screen when the error limit is reached or turns run out. It shows the failed request, its correct resolution, and retry and continue buttons; retry restarts the run and continue returns to the title screen.",
+    "done": "The player sees why the run was lost, the correct request resolution, and can retry or continue.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Quit To Title",
+    "stage": "Make the quit button on the title screen close the game and make a quit control on the play screen return to the title screen after a plain confirmation. The return clears the active request panel and shows the title screen again.",
+    "done": "The player can quit from play, confirm, and land back on the title screen.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Balance Pass",
+    "stage": "Play a full run and tune plain numbers: turn budgets, error limit, request count, claim count, and ask limits. Adjust until early shifts are losable with no useful actions and winnable with a few good inspections, asks, compares, and marks, aiming for one run lasting 10-20 minutes and each request taking 20-90 seconds.",
+    "done": "The player finds early shifts can be lost by doing nothing and won by making a few correct actions.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  }
+]
+```

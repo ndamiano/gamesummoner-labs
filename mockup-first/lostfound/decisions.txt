@@ -1,0 +1,22 @@
+Game prompt: run the lost-and-found desk at a train station; every item has a story and some of the people claiming them are lying
+dimension: 2d
+camera: top-down
+time model: turn-based
+movement model: no movement, cursor only
+session shape: single screen
+failure: no failure
+tone: cozy
+size: one screen, a few minutes
+win/lose: none
+core mechanics: conversations, choices, pick up and drop, answer questions, guess and deduce, plot, sort
+supporting mechanics: endings, hints
+extra mechanics: relationships / affection, decoration, draw / discard
+art style: hand-drawn / painterly: brush strokes, ink lines or watercolour texture
+palette: pastel: soft light colours
+typography: hand-lettered: drawn, irregular letters
+music: acoustic: guitar, piano, folk instruments
+sound effects style: minimal: soft clicks and tones
+screens: title
+hud: none
+effects: none
+accessibility: colour-blind safe palette

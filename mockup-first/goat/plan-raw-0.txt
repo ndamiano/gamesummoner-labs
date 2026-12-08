@@ -1,0 +1,148 @@
+```json
+[
+  {
+    "name": "Player on Ground",
+    "stage": "Create a plain flat ground plane and a capsule character labeled Player standing on it. Put a fixed camera behind and above the character so the scene is visible. Do not add controls yet.",
+    "done": "The game opens showing the Player capsule on a plain ground plane from a third-person view.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Run Jump Follow",
+    "stage": "Add keyboard/gamepad run movement on the ground, a jump with gravity, and landing on the ground. Make the camera follow behind and above the moving character.",
+    "done": "The Player can run around the ground and jump, with the camera following smoothly.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Wall Climb",
+    "stage": "Add a vertical wall next to the path and a grab input. When the Player presses grab next to the wall, stick them to it and let them move up and down; releasing or jumping off detaches them.",
+    "done": "The Player can grab the wall, climb up and down, and release or jump off.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Shove Block",
+    "stage": "Add a movable block on the ground and a charge/shove input. Pressing shove while moving makes the Player lunge; contact applies force and pushes the block along the ground.",
+    "done": "The Player can ram the block and push it along the ground.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Title and How-to",
+    "stage": "Add a title screen with Start, Continue, and Options, with no gameplay running behind it. Start enters the current test level; Options opens a one-screen how-to covering move, jump, grab/climb, charge/shove, camera, health, and goal; Continue loads the save if one exists and is disabled otherwise.",
+    "done": "The player sees the title screen first, can read the how-to screen, and can start the level.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Win and Loss Screens",
+    "stage": "Add a win screen and a loss screen as plain UI screens. The win screen shows level results placeholders for items, currency, time/score, and Next/Retry/Map choices; the loss screen shows Retry from checkpoint, Restart level, and Quit choices.",
+    "done": "Both result screens can be opened for testing and show their required choices.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Full Camera",
+    "stage": "Extend the follow camera with look/orbit control, auto-follow, zoom, and collision against surfaces. The camera stays behind and above the Player but moves in when a wall is between it and the character.",
+    "done": "The player can orbit and zoom the third-person camera, and it does not pass through surfaces.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Tight Movement",
+    "stage": "Add air steering, a clear landing state, and tune run and jump so gaps are crossable and platforms reachable. Keep plain numbers; do not add new mechanics.",
+    "done": "The Player can steer in the air, land cleanly, cross gaps, and reach platforms.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Full Climb",
+    "stage": "Extend the wall grab so the Player sticks to a vertical surface and moves up, down, and sideways. Releasing or jumping off lets them reach a higher platform or cross a gap.",
+    "done": "The Player can climb sideways on a wall and jump off to reach a higher platform or gap.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Shove and Edges",
+    "stage": "Make charge/shove lunge and apply force to movable objects or walkers on contact, pushing them along the ground. If a pushed object reaches an edge, make it fall, break, or score, so the Player can clear a route or earn currency.",
+    "done": "The Player can ram a block off an edge, see it fall or break, and clear a path or score.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Collectibles",
+    "stage": "Place collectible items on the main path and side routes. When the Player touches one, it disappears, increments a counter, and can be spent as currency later.",
+    "done": "The Player can pick up collectibles and see the counter increase.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Health and Checkpoints",
+    "stage": "Add a health meter and lives/retries. Contact with hazards or falls removes health; when health reaches zero, respawn the Player at the last checkpoint, restore some health, and keep collected currency or score. Add checkpoint markers that set the respawn point and restore health.",
+    "done": "The Player can lose health, die, respawn at a checkpoint with some health, and keep collected currency.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Walkers and Guards",
+    "stage": "Add walkers and guards as plain labeled shapes with simple patrol and chase behavior and contact damage. Make them defeatable by the existing shove or by jumping on them, and award score when defeated.",
+    "done": "The Player can avoid or defeat patrolling walkers/guards and sees score awarded.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Movable Props",
+    "stage": "Add movable props: blocks, breakables, springs, switches, and doors. Blocks can bridge gaps or block paths, breakables can be shattered, springs launch the Player, and switches open gates or doors.",
+    "done": "The Player can push blocks, break breakables, bounce on springs, and trigger switches to open doors.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Level Path Gate",
+    "stage": "Build a level with a main path, side paths, vertical routes, edges and drops, hidden areas, and an exit. Add an objective gate at the exit that needs a set number of items or switches; optional items improve score or rank.",
+    "done": "The Player can explore routes, collect required items, open the exit gate, and see optional items affect score.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Level Map Save",
+    "stage": "Add a level-select/world-map screen with locked levels; completing a level unlocks the next. Add a save file or auto-save at checkpoints and level ends that resumes from the last unlocked level.",
+    "done": "The player can see locked levels on the map, complete a level to unlock the next, and resume from the last unlocked level.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Currency Choices",
+    "stage": "Add two currency items: one common and one rare. Add prices for extra health, extra retries, upgrades, or unlocks, and let the player choose route, order of unlocked levels, spending, and optional collection versus heading for the exit.",
+    "done": "The player can spend common and rare currency on health, retries, upgrades, or unlocks and make route/spending choices.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "HUD",
+    "stage": "Add a HUD showing health, currency, collectible count, current objective, timer or score, and checkpoint indicator. Keep it as plain text and simple shapes on screen.",
+    "done": "The player sees health, currency, collectibles, objective, timer/score, and checkpoint status on the HUD.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Interaction Feedback",
+    "stage": "Add feedback on every interaction: hit flash, knockback, sound, screen shake, score popups, collectible sparkle, checkpoint chime, and low-health warning. Use simple placeholder sounds and flashes, not art.",
+    "done": "The player sees and hears feedback for hits, pickups, checkpoints, score, and low health.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Pause Menu",
+    "stage": "Add a pause menu with Resume, Restart level, Options, and Quit. Quit returns to the title screen; restart reloads the current level; options opens the existing options/how-to settings.",
+    "done": "The player can pause, resume, restart, open options, and quit back to the title screen.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Level Set Counts",
+    "stage": "Build the level set the design calls for: 4 worlds of 3 levels each, with 5–15 minutes a level and 15–60 minutes a session. Use 3–6 movable/walker kinds and 3–6 collectible/prop kinds across the levels, all as plain labeled shapes.",
+    "done": "The world map shows 4 worlds of 3 levels, and each level is playable with the required content counts.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Harder Rounds",
+    "stage": "Make later levels and worlds harder by adding more walkers/guards, more drops and hazard placement, and stricter objective gates or fewer health pickups. Keep the early levels plainly easier and the later ones visibly tougher.",
+    "done": "Later levels show more enemies, hazards, and stricter gates than early levels.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Win Loss Conditions",
+    "stage": "Wire the exit: when the Player reaches it with the required items or switches, open the win screen with level results, items, currency, time or score, and Next/Retry/Map choices. When health reaches zero or the Player falls out of the level, open the loss screen with Retry from checkpoint, Restart level, and Quit.",
+    "done": "The player sees the win screen after exiting with required items and the loss screen after health zero or a fall.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Balance Pass",
+    "stage": "Play the early rounds with plain numbers and tune health, damage, enemy counts, item requirements, and checkpoints. Make the early rounds losable if the player does nothing and winnable with a few things done well.",
+    "done": "The player can lose an early round while idle but can win it with a few good moves, shoves, and pickups.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  }
+]
+```

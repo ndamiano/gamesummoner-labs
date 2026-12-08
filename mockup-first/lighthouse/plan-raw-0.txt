@@ -1,0 +1,148 @@
+```json
+[
+  {
+    "name": "Path to Goal",
+    "stage": "Draw a plain light-gray fixed-camera top-down playfield in the default font. Show a square labeled Spawn, a circle labeled Goal, and a dark-gray line path from Spawn to Goal.",
+    "done": "The player sees a fixed playfield with a labeled spawn point, a visible path, and a goal.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Units Follow Route",
+    "stage": "Add one circle labeled Unit that appears at Spawn, follows the path at a constant speed, and cannot be steered. It disappears at Goal.",
+    "done": "A Unit moves from Spawn along the path to Goal without any player input.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Goal Health",
+    "stage": "Show Goal Health: 10 near the Goal. When a Unit reaches Goal, remove it and subtract 1; at 0 stop spawning Units and show Goal Down.",
+    "done": "A Unit reaching Goal visibly reduces Goal Health.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Rotating Aim",
+    "stage": "Add a circular Aim indicator centered on the playfield and labeled Aim. Hold the left mouse button or arrow keys to rotate it; any Unit inside its circle loses 1 health per second and shows a health number.",
+    "done": "The player rotates Aim over a Unit and sees its health drop.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Kill Currency",
+    "stage": "Show Currency: 0. When Aim reduces a Unit to 0 health, remove the Unit and add 2 Currency.",
+    "done": "Killing a Unit with Aim increases Currency.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Place Defense",
+    "stage": "Add one square Slot beside the path labeled Slot. Clicking it spends 5 Currency and places a triangle labeled Defense that automatically damages Units in its visible range circle by 1 health per hit.",
+    "done": "The player places a Defense on the Slot and sees it damage passing Units.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Wave Button",
+    "stage": "Add Wave: 0 and a Start Wave button. Pressing it spawns 5 Units at once, and when all are dead or at Goal, Wave increases by 1 and the button returns.",
+    "done": "The player starts a wave, watches it clear, and sees the wave number increase.",
+    "reads": ["# 0. CONCEPT"]
+  },
+  {
+    "name": "Title Screen",
+    "stage": "On launch show a plain title screen with the text Title and four buttons: Start, Continue, Options, Quit. Start loads the playfield; Continue loads the last started level if one exists; Options opens a panel with Reset Save and Close; Quit closes the program.",
+    "done": "The player sees the title screen and can start, continue after a start, or open options.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "How To Play",
+    "stage": "Add a How To Play button on the title screen. It opens one plain screen with labeled shapes for Spawn, Path, Goal, Currency, Aim, Wave, and Start Wave, plus a Back button to the title.",
+    "done": "The player reads one how-to-play screen and returns to the title.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Timed Waves Prep",
+    "stage": "Change wave spawning so each wave sends Units at timed intervals from Spawn instead of all at once. Show Wave N and between waves show a Next Wave button with a 5-second countdown; wave clear adds 5 Currency.",
+    "done": "The player sees timed Unit entries, prepares between waves, and gets wave-clear Currency.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Unit Kinds",
+    "stage": "Add three Unit kinds with labels and visible stats: Runner (fast, 3 health, 0 armor, reward 1, half slow duration), Guard (slow, 6 health, 2 armor, reward 2), and Brute (very slow, 12 health, 1 armor, reward 4). Waves mix them in plain proportions.",
+    "done": "The player sees three named Unit kinds with different health bars, speeds, armor numbers, rewards, and behaviors.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Defense Kinds",
+    "stage": "Add three Defense kinds: Basic (cheap, fast, low damage, strong vs Runners), Heavy (slow, high damage, strong vs armored Guards), and Slow (low damage, applies slow, strong vs Brutes). Each defense label shows its counter text and its visible range circle.",
+    "done": "The player can place three Defense kinds and see their different stats and counter effects.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Build Spend Slots",
+    "stage": "Add 6 visible Slot squares along the path and allow defenses only on Slots. A selected defense shows its range circle and line-of-sight blocked by plain gray Wall blocks; add Upgrade and Sell buttons for the selected defense that spend or refund Currency, usable between and during waves.",
+    "done": "The player places, upgrades, and sells defenses on Slots and sees range and blocked line-of-sight.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Aim Slow Cooldown",
+    "stage": "Make Aim also apply a slow icon and half speed to Units inside it while active. Give Aim an Energy bar that drains while used and recharges when released; give each Defense a visible fire-rate cooldown bar.",
+    "done": "The player uses Aim to slow and damage Units until Energy runs out and sees defense cooldowns.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Combat Feedback",
+    "stage": "Draw the Aim circle and selected defense range as outlined areas before and during use. Show health bars above Units, a white flash on hit, floating damage numbers, and a slow icon while a Unit is slowed.",
+    "done": "The player sees range outlines, health bars, hit flashes, damage numbers, and slow icons during combat.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Pause Speed",
+    "stage": "Add a Pause button that freezes Units, waves, cooldowns, and Currency changes, and a Speed button that toggles 1x and 2x game time.",
+    "done": "The player can pause and change game speed and sees the game respond.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Score Result",
+    "stage": "Track Score from kills, wave clears, and remaining Goal Health. After a temporary 10-wave set ends, show a plain result panel with Score and 1 to 3 filled star shapes and a Close button.",
+    "done": "The player clears 10 waves and sees a Score and star result.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Quit Returns Title",
+    "stage": "Add a Quit button to the pause menu and the result panel. Clicking it stops the level, clears the playfield and HUD, and returns to the title screen.",
+    "done": "The player clicks Quit and sees the title screen again.",
+    "reads": ["# 1. WHAT EVERY ONE HAS"]
+  },
+  {
+    "name": "Level Waves Progression",
+    "stage": "Add a level select with 10 levels, each using 10 waves and lasting about 5 to 10 minutes. Each wave and level increases Unit counts and plain health, speed, and armor values; clearing a level unlocks the next level.",
+    "done": "The player chooses level 1, clears its 10 waves, and sees level 2 unlock.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Boss Waves",
+    "stage": "Add a larger Boss Unit at wave 5 and wave 10 of each level. Boss has 10 times normal Brute health, slow speed, high armor, and a large reward, with a Boss label and a larger health bar.",
+    "done": "The player sees a Boss enter on wave 5 and must handle it.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Win Result Screen",
+    "stage": "When the final wave of a level is cleared, stop the game and show a Win screen with Score, stars, Next Level, Level Select, and Retry buttons.",
+    "done": "The player survives the final wave and sees the Win screen.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Loss Screen",
+    "stage": "When Goal Health reaches 0, stop the game and show a Loss screen with Retry and Level Select buttons.",
+    "done": "The player lets Goal Health hit zero and sees the Loss screen with retry and level select.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Progression Layer",
+    "stage": "Add persistent unlocks: clearing level 1 unlocks a new defense kind, clearing level 3 unlocks another, and clearing any level unlocks the next level. Store these unlocks between sessions.",
+    "done": "The player completes levels and sees new defense kinds and later levels become available.",
+    "reads": ["# 1. WHAT EVERY ONE HAS", "# 2. HOW IT IS BUILT"]
+  },
+  {
+    "name": "Balance Tune",
+    "stage": "Play all 10 levels and tune plain values such as starting Currency 20, Basic cost 5, Heavy cost 10, Slow cost 7, Unit rewards 1 to 5, Goal Health 10, wave 1 with 5 Runners, and wave 10 with 20 mixed Units plus a Boss. Adjust until early rounds are losable with nothing done and winnable with a few defenses and aim used well.",
+    "done": "After tuning, an early round can be lost if the player does nothing and won if the player places and aims a few defenses well.",
+    "reads": ["# 2. HOW IT IS BUILT"]
+  }
+]
+```

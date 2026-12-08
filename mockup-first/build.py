@@ -7,11 +7,14 @@ Qwen-Image paints that screenshot, seed 0, nobody picks. `picture`: one `change`
 message is note.txt plus the mockup as an image. `compare`: screenshots of the game as built are
 taken and a second `change` build is shown the mockup beside them (compare.txt). `all` runs the
 five. Copies of the game are kept in <label>/generic, /picture and /compare. Starts the GPU runner
-itself. Needs run.py up.
-usage: build.py plan|build|look|picture|compare|all <label>"""
+itself. Needs run.py up. MOCKUP_PRIVATE=0 makes the run Quality, so every seat lands on the first
+entry the seats list (deepseek-4.1) instead of the local card. MOCKUP_SHARED_RUNNER=1 starts no GPU
+runner of its own, for several chains at once behind one `scripts/local_gpu.py auto`.
+usage: [MOCKUP_PRIVATE=0] [MOCKUP_SHARED_RUNNER=1] build.py plan|build|look|picture|compare|all <label>"""
 import base64
 import io
 import json
+import os
 import socket
 import subprocess
 import shutil
@@ -32,6 +35,25 @@ from maestro.state import RunState
 from tools.execution_context import run_scope
 
 MAX_TOKENS = design.MAX_TOKENS
+PRIVATE = os.environ.get("MOCKUP_PRIVATE", "1") != "0"
+
+
+class SharedServices(tiers.Services):
+    """Several chains at once share one GPU runner started outside them; this one only checks run.py."""
+
+    def ensure(self):
+        if not tiers.up("http://localhost:8000/docs"):
+            raise SystemExit("run.py is down")
+
+    def restart_runner(self):
+        pass
+
+    def stop(self):
+        pass
+
+
+if os.environ.get("MOCKUP_SHARED_RUNNER") == "1":
+    tiers.Services = SharedServices
 PLAN_SYSTEM = (HERE.parent.parent / "src" / "maestro" / "codegen" / "prompts" / "stage" / "plan_system.txt").read_text(encoding="utf-8").strip()
 LOOK = ("dimension", "camera", "tone", "art style", "palette", "typography", "music", "sound effects style")
 BUILT = ("# 2. HOW IT IS BUILT\n\nThe way a person would build it with an AI: a crappy framework first, "
@@ -42,7 +64,7 @@ BUILT = ("# 2. HOW IT IS BUILT\n\nThe way a person would build it with an AI: a 
 
 
 def ask_llm(run, system, body):
-    conn = get_connector(llm_models.seat("design", True))
+    conn = get_connector(llm_models.seat("design", PRIVATE))
     for _ in range(2):
         text = design._reply_text(conn.generate_with_tools(
             MessageBuilder(system).add_user(body).build(), [], max_tokens=MAX_TOKENS)).strip()
@@ -65,7 +87,7 @@ def genre_of(spec):
 
 def plan(source):
     ask = (source / "ask.txt").read_text(encoding="utf-8").strip()
-    run = create_run(tiers.store.list_users()[0].id, private=True)
+    run = create_run(tiers.store.list_users()[0].id, private=PRIVATE)
     tiers.games.charge_game(run, 0, 3 * tiers.MICROS_PER_CREDIT)
     open_ask(run, ask)
     (source / "run.txt").write_text(run + "\n", encoding="utf-8")
