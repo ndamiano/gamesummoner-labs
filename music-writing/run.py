@@ -14,7 +14,6 @@ sys.path.insert(0, str(HERE.parent))
 from lib.paths import OUTPUT  # noqa: E402
 
 ENDPOINT = "http://127.0.0.1:5001/v1/chat/completions"
-MODEL = "qwen4-35b-a3b-official-basalt"
 REASONING = "xhigh"
 MAX_TOKENS = 50000
 FIX_ROUNDS = 3
@@ -23,8 +22,8 @@ VENV_PY = HERE / ".venv/bin/python"
 MAJOR = {0, 2, 4, 5, 7, 9, 11}
 
 
-def chat(messages, log):
-    body = {"model": MODEL, "messages": messages, "max_tokens": MAX_TOKENS,
+def chat(model, messages, log):
+    body = {"model": model, "messages": messages, "max_tokens": MAX_TOKENS,
             "reasoning_effort": REASONING}
     req = urllib.request.Request(ENDPOINT, json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
@@ -93,7 +92,7 @@ def render(out, seconds):
                     "loop_twice.ogg"], cwd=out, check=True)
 
 
-def main(label):
+def main(label, model):
     out = OUTPUT / "labs/music-writing" / label
     out.mkdir(parents=True, exist_ok=False)
     prompt = (HERE / "prompt.txt").read_text().replace("{brief}", (HERE / "brief.txt").read_text())
@@ -101,7 +100,7 @@ def main(label):
     rounds, total_s, usage_sum, error = [], 0.0, Counter(), None
     with open(out / "calls.jsonl", "w") as log:
         for attempt in range(FIX_ROUNDS + 1):
-            reply, usage, secs = chat(messages, log)
+            reply, usage, secs = chat(model, messages, log)
             total_s += secs
             usage_sum.update({k: v for k, v in usage.items() if isinstance(v, int)})
             code = code_of(reply)
@@ -115,7 +114,7 @@ def main(label):
             messages += [{"role": "assistant", "content": reply},
                          {"role": "user", "content": f"Running it failed:\n\n{error}\n\n"
                                                      "Reply with the whole corrected program."}]
-    result = {"model": MODEL, "reasoning": REASONING, "rounds": rounds,
+    result = {"model": model, "reasoning": REASONING, "rounds": rounds,
               "llm_seconds": round(total_s, 1), "usage": dict(usage_sum)}
     if not error:
         result["midi"] = inspect(out / "song.mid")
@@ -125,4 +124,4 @@ def main(label):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])

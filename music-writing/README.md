@@ -34,7 +34,7 @@ soundfont. Model `qwen4-35b-a3b-official-basalt` on the local 5090 via llama-swa
 fix rounds that hand back the error.
 
     python3 -m venv .venv && .venv/bin/pip install mido
-    .venv/bin/python run.py <label>     # writes ~/output/labs/music-writing/<label>/
+    .venv/bin/python run.py <label> <llama-swap model>     # writes ~/output/labs/music-writing/<label>/
 
 Output: `compose.py`, `song.mid`, `song.ogg`, `loop_twice.ogg` (the piece twice, cut at the MIDI
 length so soundfont reverb tail does not hide the seam), `calls.jsonl` (with reasoning),
