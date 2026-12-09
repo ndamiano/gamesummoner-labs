@@ -118,7 +118,8 @@ def main(label, model):
               "llm_seconds": round(total_s, 1), "usage": dict(usage_sum)}
     if not error:
         result["midi"] = inspect(out / "song.mid")
-        render(out, result["midi"]["seconds"])
+        if result["midi"]["seconds"] <= 600:
+            render(out, result["midi"]["seconds"])
     (out / "result.json").write_text(json.dumps(result, indent=1))
     print(json.dumps(result, indent=1))
 
