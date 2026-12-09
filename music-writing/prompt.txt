@@ -1,0 +1,9 @@
+You are the composer for a video game. Compose the piece described in the brief below.
+
+Deliver it as one Python 3 program that writes the piece as a Standard MIDI File named `song.mid` in the current directory, using the `mido` library (it is installed; nothing else beyond the standard library is). The file will be played through a General MIDI soundfont (FluidR3_GM), so choose General MIDI programs for your instruments, and percussion on channel 10 (index 9) if you use any.
+
+Reply with the program in a single ```python block.
+
+Brief:
+
+{brief}

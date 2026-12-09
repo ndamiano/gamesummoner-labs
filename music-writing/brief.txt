@@ -1,0 +1,9 @@
+Game: "Pip & the Big Slide", a cheerful cartoon game about a penguin sledding down a snowy mountain. A run lasts 90 to 150 seconds.
+
+Background music loop, first slope ("Bunny Slope"):
+
+- What: A light, bouncy background music loop for Bunny Slope. It gives the run its warmth and forward motion while the wind carries the speed.
+- Trigger: Starts with GO at the beginning of the run and continues until the finish fanfare. It does not play during the countdown beeps.
+- Character: Light and bouncy, in the marimba-and-brass family described for the game. A playful marimba-style melody over a simple, springy accompaniment with light brass-style accents. Cheerful, unhurried and cartoonish, never tense, dark or epic. It should suit a beginner-friendly slope and stay pleasant for a full 90 to 150 second run.
+- Loop or one-shot: Loop. One continuous seamless loop for the whole run, long enough that its repeat is not obvious within a single run.
+- Speed behaviour: The music itself does not pitch with speed; the wind does that. It holds one steady tempo and energy for the whole course. It must never become frantic.
