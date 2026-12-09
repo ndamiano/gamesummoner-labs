@@ -69,4 +69,11 @@ Awaiting Nick's ear.
 `max_tokens`: `deepseek-4.1` (`high`, 32,000) and `muse-ember` (`max`, 65,536). Each run stops
 asking once it has spent $1 at the entry's prices (a call can cost at most $0.04).
 
+**2026-12-09, `bunny-slope-deepseek-1` and `bunny-slope-muse-1`.** Both ran first time, no fix
+round, and both play as planned. DeepSeek V4.1 Flash: 84 s, 26.5K output tokens, $0.032; 72 bars
+at 104 BPM, 166.2 s; two marimbas, trumpet, tuba, drums; 2,022 notes, all in key. Muse Ember: 133 s,
+31.6K output tokens, $0.016; 64 bars at 110 BPM in C major, 139.6 s, sized so the loop does not
+repeat inside a 90 to 150 s run; two marimbas (lead and chords), acoustic bass, trumpet, trombone,
+drums; 1,877 notes, all in key; ends on G to resolve into the loop. Awaiting Nick's ear on all four.
+
 ## Outcome
