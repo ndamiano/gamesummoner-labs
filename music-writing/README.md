@@ -42,4 +42,18 @@ length so soundfont reverb tail does not hide the seam), `calls.jsonl` (with rea
 
 ## Log
 
+**2026-12-09 18:02, `bunny-slope-1`.** Ran after two fix rounds: round 0 (104 s, 45.3K tokens)
+`TypeError` in its own note parser, round 1 (21 s) its own assert that bar 1 sums to 4 beats
+failed (6.0), round 2 (24 s) ran. 149 s of LLM time, 73.2K output tokens in all. The plan it wrote:
+F major, 112 BPM, 56 bars in sections A A' B B' C A'' D, ~120 s; acoustic bass, two marimbas
+(melody and off-beat chinks), pizzicato, brass section, celesta, French horn pad, shaker and
+tambourine on GM drums. 1,833 notes, every pitched note inside one diatonic set.
+
+The file it wrote was 16,504 s long. Two timing bugs, both in the program, neither raising an
+error, so the fix loop never saw them: `BEAT = 60/BPM*TPB` (257 ticks, though the file's tempo
+already makes a beat 480 ticks) and `ticks(at_beat * BEAT)` where `ticks()` already multiplies by
+`BEAT`. Hand-fixed copy, those three lines only: `~/output/labs/music-writing/bunny-slope-1-handfix`,
+120.2 s, as planned. The harness check that would have caught it: the MIDI's length against the
+brief's. Awaiting Nick's ear on the hand-fixed copy.
+
 ## Outcome
