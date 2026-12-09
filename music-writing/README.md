@@ -56,4 +56,12 @@ already makes a beat 480 ticks) and `ticks(at_beat * BEAT)` where `ticks()` alre
 120.2 s, as planned. The harness check that would have caught it: the MIDI's length against the
 brief's. Awaiting Nick's ear on the hand-fixed copy.
 
+**2026-12-09 18:17, `bunny-slope-flashnext-1`.** Same brief, prompt and settings,
+`qwen3.8-flash-next-basalt` (the `qwen-flash-next` entry: `xhigh`, 50,000). Ran after two fix
+rounds, both mido API misuse (`delta_time` instead of `time`): 226 s, 101 s, 152 s; 479 s of LLM
+time, 97.2K output tokens. No timing bug: 115.2 s, exactly its plan (48 bars at 100 BPM, C major).
+Smaller and plainer than Qwen4's: three chords (C, F, G) in six 8-bar sections, marimba melody,
+brass section, electric bass and GM drums, 1,574 notes, all in key. Played as written, no hand fix.
+Awaiting Nick's ear.
+
 ## Outcome
