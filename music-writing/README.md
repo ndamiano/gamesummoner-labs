@@ -34,7 +34,7 @@ soundfont. Model `qwen4-35b-a3b-official-basalt` on the local 5090 via llama-swa
 fix rounds that hand back the error.
 
     python3 -m venv .venv && .venv/bin/pip install mido
-    .venv/bin/python run.py <label> <llama-swap model>     # writes ~/output/labs/music-writing/<label>/
+    .venv/bin/python run.py <label> <settings llm entry>     # writes ~/output/labs/music-writing/<label>/
 
 Output: `compose.py`, `song.mid`, `song.ogg`, `loop_twice.ogg` (the piece twice, cut at the MIDI
 length so soundfont reverb tail does not hide the seam), `calls.jsonl` (with reasoning),
@@ -63,5 +63,10 @@ time, 97.2K output tokens. No timing bug: 115.2 s, exactly its plan (48 bars at 
 Smaller and plainer than Qwen4's: three chords (C, F, G) in six 8-bar sections, marimba melody,
 brass section, electric bass and GM drums, 1,574 notes, all in key. Played as written, no hand fix.
 Awaiting Nick's ear.
+
+**2026-12-09, plan: DeepSeek V4.1 Flash and Muse Ember.** Nick's ask. `run.py` now takes a settings
+`llm` entry and uses its endpoint, key, reasoning (through the entry's effort map) and
+`max_tokens`: `deepseek-4.1` (`high`, 32,000) and `muse-ember` (`max`, 65,536). Each run stops
+asking once it has spent $1 at the entry's prices (a call can cost at most $0.04).
 
 ## Outcome
