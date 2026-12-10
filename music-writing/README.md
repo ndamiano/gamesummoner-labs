@@ -102,6 +102,10 @@ sound / song are approximately the same quality. I think the muse might just be 
 differential makes thinking off the choice though." Next: one more Muse `minimal` music run, to
 see whether that was variance.
 
+**2026-12-10, `bunny-slope-muse-minimal-2`.** Same brief, Muse `minimal`. Ran first time: 10.7 s,
+3.6K tokens, $0.0018; 102.9 s, 713 notes, marimba, bass and drums, 91.6% of pitched notes in one
+key (the least of any run). Sent with only the run named.
+
 ## Outcome
 
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better
