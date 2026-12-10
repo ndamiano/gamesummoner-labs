@@ -1,0 +1,6 @@
+Game: a 2D exploration game set in an abandoned underground research station.
+
+Music for exploring the flooded lower levels:
+
+- Character: Eerie and uneasy. Mostly atmosphere rather than melody: long held tones, unresolved harmonies, odd distant sounds, very slow. The player should feel watched but nothing is attacking yet.
+- Loop or one-shot: Loop. A long seamless loop for exploring.

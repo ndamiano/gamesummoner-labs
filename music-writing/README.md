@@ -1,6 +1,6 @@
 # music-writing
 
-Status: done
+Status: battery
 Control: none. Every game so far plays `music.start(seed)` from `lib/audio.js`, a seeded chiptune
 (`labs/music`, Purpose). Nothing has ever asked a model to compose.
 
@@ -34,7 +34,7 @@ soundfont. Model `qwen4-35b-a3b-official-basalt` on the local 5090 via llama-swa
 fix rounds that hand back the error.
 
     python3 -m venv .venv && .venv/bin/pip install mido
-    .venv/bin/python run.py <label> <settings llm entry>     # writes ~/output/labs/music-writing/<label>/
+    .venv/bin/python run.py <label> <settings llm entry> [reasoning] [brief file]     # writes ~/output/labs/music-writing/<label>/
 
 Output: `compose.py`, `song.mid`, `song.ogg`, `loop_twice.ogg` (the piece twice, cut at the MIDI
 length so soundfont reverb tail does not hide the seam), `calls.jsonl` (with reasoning),
@@ -108,6 +108,14 @@ key (the least of any run). Sent with only the run named.
 
 **2026-12-10, Nick's ear on the second Muse run.** "The second one is much much better. I think it's
 just variance."
+
+**2026-12-10, plan: five moods.** Nick: "We should generate 5 songs with different sentiments." So
+far every piece answered one cheerful brief. `briefs/` holds five more, written by Claude, each a
+different game and mood: `boss` (tense, minor, driving), `grief` (sad, sparse piano), `eerie`
+(atmosphere, unresolved), `victory` (triumphant fanfare), `cozy` (warm, calm acoustic). `run.py`
+takes the brief as an optional fourth argument. Thinking off, on the two models a game would use:
+Qwen4-35B (Private) and DeepSeek V4.1 Flash (Quality). Measured: does each piece fit its mood, by
+Nick's ear, told only which mood each was asked for.
 
 ## Outcome
 

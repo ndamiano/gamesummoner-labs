@@ -1,0 +1,6 @@
+Game: a cartoon kart racing game.
+
+Music for the results screen after the player wins the championship cup:
+
+- Character: Triumphant and celebratory. A bright fanfare opening into a joyful, bouncy tune with brass and drums. Big, happy, a little silly.
+- Loop or one-shot: Loop. It plays while the player looks at the podium and the scores, for up to a minute.

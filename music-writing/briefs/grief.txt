@@ -1,0 +1,6 @@
+Game: a narrative adventure about a lighthouse keeper.
+
+Music for the scene where the keeper reads the last letter from their late sister:
+
+- Character: Sad, tender and quiet. Slow, sparse piano with soft strings, room to breathe between phrases. Grief, not despair.
+- Loop or one-shot: Loop. A gentle loop of about a minute and a half that can sit under the scene while the player reads.

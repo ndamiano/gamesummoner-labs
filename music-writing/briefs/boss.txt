@@ -1,0 +1,6 @@
+Game: a fantasy action RPG. Fights last one to three minutes.
+
+Boss battle music, the final fight against the dragon:
+
+- Character: Tense, driving and dangerous. Fast, relentless rhythm, low heavy brass and strings, pounding percussion, a minor key. The player should feel the stakes and the pressure.
+- Loop or one-shot: Loop. One seamless loop that can run for the whole fight.

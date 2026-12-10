@@ -120,11 +120,11 @@ def render(out, seconds):
                     "loop_twice.ogg"], cwd=out, check=True)
 
 
-def main(label, entry_name, reasoning=None):
+def main(label, entry_name, reasoning=None, brief="brief.txt"):
     tgt = target(entry_name, reasoning)
     out = OUTPUT / "labs/music-writing" / label
     out.mkdir(parents=True, exist_ok=False)
-    prompt = (HERE / "prompt.txt").read_text().replace("{brief}", (HERE / "brief.txt").read_text())
+    prompt = (HERE / "prompt.txt").read_text().replace("{brief}", (HERE / brief).read_text())
     messages = [{"role": "user", "content": prompt}]
     rounds, total_s, usage_sum, error, usd = [], 0.0, Counter(), None, 0.0
     with open(out / "calls.jsonl", "w") as log:
@@ -159,4 +159,4 @@ def main(label, entry_name, reasoning=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
