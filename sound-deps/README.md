@@ -37,4 +37,8 @@ to -23 LUFS. Output `~/output/labs/sound-deps/listen/<piece>-<A|B|C>.ogg`.
 2.6.3, links only libc, libm, libstdc++ and libgcc_s; no glib. Rendered every piece through every
 font. All nine at -22.2 to -23.5 LUFS. Sent blind to Nick.
 
+**2026-12-10, Nick's ear (blind).** "Cozy qwen B I don't like, grief all sound fine, victory all
+sound fine, with a *slight* bias against B." B is TimGM6mb (5.7 MB, GPL-2): out. A (FluidR3_GM,
+141 MB, MIT) and C (GeneralUser GS, 31 MB) were not told apart.
+
 ## Outcome
