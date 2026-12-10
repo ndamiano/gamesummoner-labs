@@ -117,6 +117,17 @@ takes the brief as an optional fourth argument. Thinking off, on the two models 
 Qwen4-35B (Private) and DeepSeek V4.1 Flash (Quality). Measured: does each piece fit its mood, by
 Nick's ear, told only which mood each was asked for.
 
+**2026-12-10, five moods, thinking off.** DeepSeek all first time, 9 to 18 s, $0.003 to $0.008
+each. Qwen4 needed fix rounds on all five (boss 1, cozy 1, victory 1, eerie 3, grief 3), every
+one mido misuse (`MetaMessage` iterated, `ticks_per_second`, key `'am'`); victory's first draft
+alone was 39.7K tokens. Lengths: boss DeepSeek 45.7 s / Qwen4 10.0 s (4 bars, no tempo set);
+grief 92.3 / 71.1 s; eerie 73.8 / 313.2 s; victory 21.8 / 64.9 s; cozy Qwen4 53.3 s. Key share
+0.82 to 1.0 (eerie lowest, as asked). Two timing faults that ran without error: DeepSeek's cozy is
+3,434.7 s, its seven tracks ending between 122K and 1.98M ticks, not rendered; Qwen4's eerie has
+tracks ending between 18 and 115K ticks, rendered as is. Same class as Qwen4's first music run:
+the harness must check the file's length and that its tracks end together. Nine sent to Nick named
+by mood and model.
+
 ## Outcome
 
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better
