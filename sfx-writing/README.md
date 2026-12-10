@@ -45,4 +45,9 @@ drive) and one function per sound; the slash is band-passed noise swept up and d
 inharmonic partials for the metal edge and low-passed noise for weight. Awaiting Nick's ear on
 `reel.ogg`.
 
+**2026-12-10, Nick's ear on `action-set-qwen4-1`** (not blind: he had read the list and the slash
+description first). Slash and hit "will make sense with an animation"; footstep "I don't really get /
+like"; coin fine; explosion fine. "Given that these will all be with animation / actions, it seems
+fine." Next: the same brief on DeepSeek V4.1 Flash and Muse Ember, $1 cap each.
+
 ## Outcome
