@@ -63,6 +63,11 @@ thinking off?" `run.py` takes an optional third argument that replaces the entry
 effort `none`. One run per model on the same brief: Qwen4-35B and Flash-Next and DeepSeek at
 `none`, Muse Ember at `minimal` (it refuses `none`).
 
+**2026-12-10, thinking off, effects.** Qwen4-35B: 4.7 s, 2.7K tokens (26K thinking on). DeepSeek:
+12 s, 2.1K tokens, $0.0026 (was $0.018); three sounds peak at 1.0. Muse at `minimal`: 9.4 s, 2.5K
+tokens, $0.0013 (134 reasoning tokens). All first time, all five at length, none silent. Flash-Next
+did not run (Basalt out of host RAM, see music-writing). Sent with only the model named.
+
 ## Outcome
 
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better

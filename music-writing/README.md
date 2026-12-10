@@ -89,6 +89,14 @@ thinking off?" `run.py` takes an optional third argument that replaces the entry
 effort `none`. One run per model on the same brief: Qwen4-35B and Flash-Next and DeepSeek at
 `none`, Muse Ember at `minimal` (it refuses `none`).
 
+**2026-12-10, thinking off, music.** No reasoning tokens on Qwen4 or DeepSeek (0 reported, no
+reasoning text); Muse at `minimal` still spent 568. All three ran first time, all in key (Qwen4
+98%). Qwen4-35B: 7.6 s, 4.3K tokens (73K thinking on), 147.3 s, 1,026 notes, marimba, bass,
+trumpet, celesta. DeepSeek: 13 s, 4.6K tokens, $0.0056 (was $0.032), 61.0 s, 631 notes, six
+programs. Muse: 14.5 s, 3.2K tokens, $0.0017 (was $0.016), 142.2 s, 1,696 notes. Flash-Next did not
+run: Basalt refused to load (`--resident-budget-gib 28.0 too high: 21.7 GiB free`) with Minecraft
+holding 24 GB of host RAM; both requests got 503 twice. Sent to Nick with only the model named.
+
 ## Outcome
 
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better
