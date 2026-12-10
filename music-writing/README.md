@@ -1,6 +1,6 @@
 # music-writing
 
-Status: done
+Status: single-run
 Control: none. Every game so far plays `music.start(seed)` from `lib/audio.js`, a seeded chiptune
 (`labs/music`, Purpose). Nothing has ever asked a model to compose.
 
@@ -81,6 +81,13 @@ amazing' but all of it is like 'dang, that's much better than what we have.'" Co
 $0.032 at peak prices (run at 23:24 UTC, inside the off-peak window, so about $0.016 billed); Muse
 Ember $0.016; on a rented card at $3.36 an hour, Qwen4-35B's 149 s is $0.14 and Flash-Next's 479 s is
 $0.45. Verdict: works, on every model tried.
+
+**2026-12-10, reopened: thinking off.** Nick, on the Private-game cost of composing (~$0.14 to
+$0.45 a piece on a rented card, nearly all of it reasoning): "How different are the sounds with
+thinking off?" `run.py` takes an optional third argument that replaces the entry's reasoning; for
+`none` it also sends `chat_template_kwargs: {enable_thinking: false}`, since llama.cpp ignores
+effort `none`. One run per model on the same brief: Qwen4-35B and Flash-Next and DeepSeek at
+`none`, Muse Ember at `minimal` (it refuses `none`).
 
 ## Outcome
 

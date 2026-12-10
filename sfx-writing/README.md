@@ -1,6 +1,6 @@
 # sfx-writing
 
-Status: done
+Status: single-run
 Control: `lib/audio.js` sound calls (`tone`, `noise`, `sound`), the only effects any game has had;
 `docs/experiments.md` "The audio candidates" for MOSS-SoundEffect, the diffusion route, not built.
 
@@ -55,6 +55,13 @@ all five WAVs at the asked lengths, none silent or clipped. DeepSeek V4.1 Flash 
 15.1K output tokens, $0.018 at peak prices; every sound normalized to peak 0.88. Muse Ember (`max`):
 34 s, 11.6K output tokens, $0.006; peaks 0.45 (footstep) to 0.92. Reels sent to Nick with only the
 order named. Awaiting his ear.
+
+**2026-12-10, reopened: thinking off.** Nick, on the Private-game cost of composing (~$0.14 to
+$0.45 a piece on a rented card, nearly all of it reasoning): "How different are the sounds with
+thinking off?" `run.py` takes an optional third argument that replaces the entry's reasoning; for
+`none` it also sends `chat_template_kwargs: {enable_thinking: false}`, since llama.cpp ignores
+effort `none`. One run per model on the same brief: Qwen4-35B and Flash-Next and DeepSeek at
+`none`, Muse Ember at `minimal` (it refuses `none`).
 
 ## Outcome
 

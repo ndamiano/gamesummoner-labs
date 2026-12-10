@@ -26,10 +26,11 @@ FIX_ROUNDS = 3
 VENV_PY = HERE / ".venv/bin/python"
 
 
-def target(entry_name):
+def target(entry_name, reasoning=None):
     entry = read_settings(SETTINGS)["llm"][entry_name]
     api = entry.get("api") or {}
-    effort = (api.get("effort") or {}).get(entry["reasoning"], entry["reasoning"])
+    wanted = reasoning or entry["reasoning"]
+    effort = (api.get("effort") or {}).get(wanted, wanted)
     return {"model": entry["model"], "url": api.get("base_url", LOCAL), "key": api.get("api_key"),
             "reasoning": effort, "max_tokens": entry["max_tokens"],
             "usd_per_mtok": api.get("usd_per_mtok")}
@@ -48,6 +49,8 @@ def cost(usage, prices):
 def chat(tgt, messages, log):
     body = {"model": tgt["model"], "messages": messages, "max_tokens": tgt["max_tokens"],
             "reasoning_effort": tgt["reasoning"]}
+    if tgt["reasoning"] == "none":
+        body["chat_template_kwargs"] = {"enable_thinking": False}
     headers = {"Content-Type": "application/json"}
     if tgt["key"]:
         headers["Authorization"] = "Bearer " + tgt["key"]
@@ -119,8 +122,8 @@ def reel(out, names):
                    cwd=out, check=True)
 
 
-def main(label, entry_name):
-    tgt = target(entry_name)
+def main(label, entry_name, reasoning=None):
+    tgt = target(entry_name, reasoning)
     names = wanted_names()
     out = OUTPUT / "labs/sfx-writing" / label
     out.mkdir(parents=True, exist_ok=False)
@@ -155,4 +158,4 @@ def main(label, entry_name):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])
