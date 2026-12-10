@@ -128,6 +128,15 @@ tracks ending between 18 and 115K ticks, rendered as is. Same class as Qwen4's f
 the harness must check the file's length and that its tracks end together. Nine sent to Nick named
 by mood and model.
 
+**2026-12-10, Nick's ear on the moods (halfway through).** "They all seem fine... we're already
+worlds ahead of where we were, but several of them are quiet as heck. But they all seem to fit."
+Measured (EBU R128 integrated): boss -24.0 / -27.0 LUFS (DeepSeek / Qwen4), victory -24.9 / -24.5,
+cozy Qwen4 -38.6, eerie -36.5 / -60.3, grief -51.4 / -54.8; the first bunny-slope pieces -33.6 to
+-33.9. A 36 dB spread, the soft moods quietest. The model writes MIDI velocities and channel
+volumes for the feel of the piece, not for a level. Fix belongs to the harness: render, then
+loudness-normalize every piece to one target (ffmpeg `loudnorm`, -18 LUFS, true peak -1.5 dB);
+all nine land at -17.2 to -18.7. Normalized copies of the five quietest sent.
+
 ## Outcome
 
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better
