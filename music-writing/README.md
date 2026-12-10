@@ -76,4 +76,10 @@ at 104 BPM, 166.2 s; two marimbas, trumpet, tuba, drums; 2,022 notes, all in key
 repeat inside a 90 to 150 s run; two marimbas (lead and chords), acoustic bass, trumpet, trombone,
 drums; 1,877 notes, all in key; ends on G to resolve into the loop. Awaiting Nick's ear on all four.
 
+**2026-12-09, Nick's ear on all four.** "All of the music is fine. Nothing is like 'damn this is
+amazing' but all of it is like 'dang, that's much better than what we have.'" Cost per piece: DeepSeek
+$0.032 at peak prices (run at 23:24 UTC, inside the off-peak window, so about $0.016 billed); Muse
+Ember $0.016; on a rented card at $3.36 an hour, Qwen4-35B's 149 s is $0.14 and Flash-Next's 479 s is
+$0.45. Verdict: works, on every model tried.
+
 ## Outcome

@@ -11,7 +11,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from lib.paths import OUTPUT  # noqa: E402
+from lib.paths import OUTPUT, bootstrap  # noqa: E402
+
+bootstrap()
+from config.settings_manager import read_settings  # noqa: E402
 
 LOCAL = "http://127.0.0.1:5001/v1"
 SETTINGS = HERE.parents[1] / "src/config/settings.json"
@@ -23,7 +26,7 @@ MAJOR = {0, 2, 4, 5, 7, 9, 11}
 
 
 def target(entry_name):
-    entry = json.loads(SETTINGS.read_text())["llm"][entry_name]
+    entry = read_settings(SETTINGS)["llm"][entry_name]
     api = entry.get("api") or {}
     effort = (api.get("effort") or {}).get(entry["reasoning"], entry["reasoning"])
     return {"entry": entry_name, "model": entry["model"], "url": api.get("base_url", LOCAL),
