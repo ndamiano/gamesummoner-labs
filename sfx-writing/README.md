@@ -50,4 +50,10 @@ description first). Slash and hit "will make sense with an animation"; footstep 
 like"; coin fine; explosion fine. "Given that these will all be with animation / actions, it seems
 fine." Next: the same brief on DeepSeek V4.1 Flash and Muse Ember, $1 cap each.
 
+**2026-12-10, `action-set-deepseek-1` and `action-set-muse-1`.** Both ran first time, no fix round,
+all five WAVs at the asked lengths, none silent or clipped. DeepSeek V4.1 Flash (`high`): 52 s,
+15.1K output tokens, $0.018 at peak prices; every sound normalized to peak 0.88. Muse Ember (`max`):
+34 s, 11.6K output tokens, $0.006; peaks 0.45 (footstep) to 0.92. Reels sent to Nick with only the
+order named. Awaiting his ear.
+
 ## Outcome
