@@ -37,4 +37,12 @@ Output: `compose.py`, one WAV per sound, `reel.ogg` (all five in brief order, a 
 
 ## Log
 
+**2026-12-10, `action-set-qwen4-1`.** Qwen4-35B-A3B (`qwen4-35b`, `xhigh`). Ran first time, no
+fix round: 76 s, 26.0K output tokens. All five WAVs at the asked length (0.30, 0.40, 0.15, 0.30,
+1.5 s), 44.1 kHz mono 16-bit, peaks 0.62 to 0.89, none silent, nothing clipped. The program is a
+small DSP kit (seeded white noise, biquad filters, percussive envelopes, pitch glides, soft
+drive) and one function per sound; the slash is band-passed noise swept up and down plus four
+inharmonic partials for the metal edge and low-passed noise for weight. Awaiting Nick's ear on
+`reel.ogg`.
+
 ## Outcome
