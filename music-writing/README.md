@@ -1,6 +1,6 @@
 # music-writing
 
-Status: single-run
+Status: done
 Control: none. Every game so far plays `music.start(seed)` from `lib/audio.js`, a seeded chiptune
 (`labs/music`, Purpose). Nothing has ever asked a model to compose.
 
@@ -83,3 +83,7 @@ Ember $0.016; on a rented card at $3.36 an hour, Qwen4-35B's 149 s is $0.14 and 
 $0.45. Verdict: works, on every model tried.
 
 ## Outcome
+
+Works. Every model tried wrote something Nick judged good enough to put in a game and much better
+than `lib/audio.js`, at about a cent per piece on an API model. Not shipped yet: next is a sound
+tool for the build and one game built with it. `docs/experiments.md`, 2026-12-09 to 12-10.
