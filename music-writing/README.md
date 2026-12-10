@@ -137,6 +137,10 @@ volumes for the feel of the piece, not for a level. Fix belongs to the harness: 
 loudness-normalize every piece to one target (ffmpeg `loudnorm`, -18 LUFS, true peak -1.5 dB);
 all nine land at -17.2 to -18.7. Normalized copies of the five quietest sent.
 
+**2026-12-10, loudness target.** Nick on the -18 LUFS copies: "much better, I would prefer to
+normalize them a little lower, as playing music too loud is NOT good." Target moved to -23 LUFS
+(the EBU R128 broadcast level), true peak -2 dB: all nine at -22.2 to -23.7. Three sent to check.
+
 ## Outcome
 
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better
