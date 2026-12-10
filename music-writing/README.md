@@ -1,6 +1,6 @@
 # music-writing
 
-Status: battery
+Status: done
 Control: none. Every game so far plays `music.start(seed)` from `lib/audio.js`, a seeded chiptune
 (`labs/music`, Purpose). Nothing has ever asked a model to compose.
 
@@ -141,6 +141,8 @@ all nine land at -17.2 to -18.7. Normalized copies of the five quietest sent.
 normalize them a little lower, as playing music too loud is NOT good." Target moved to -23 LUFS
 (the EBU R128 broadcast level), true peak -2 dB: all nine at -22.2 to -23.7. Three sent to check.
 
+**2026-12-10, Nick on -23 LUFS:** "yep, this is right."
+
 ## Outcome
 
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better
@@ -150,3 +152,9 @@ tool for the build and one game built with it. `docs/experiments.md`, 2026-12-09
 Thinking off (2026-12-10): about the same quality on every model by Nick's ear, the one worse Muse
 song judged variance after a second run, at 10 to 20 times less time and money (Qwen4 music 7.6 s
 against 149 s). Thinking off is the choice for the sound tool.
+
+Five moods (2026-12-10): every piece fit the mood it was asked for, by Nick's ear ("we're already
+worlds ahead of where we were"). What the harness must do around the model, from this lab: check a
+piece's length against the ask and that its tracks end together (two programs ran clean and wrote
+57-minute and 4.6-hour files), and normalize every render to -23 LUFS, true peak -2 dB (as written,
+pieces ranged -24 to -60 LUFS). Next: `generate_sound` in the build harness.
