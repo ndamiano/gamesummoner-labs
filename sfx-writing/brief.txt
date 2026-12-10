@@ -1,0 +1,7 @@
+Sound effects for a top-down action adventure game with a cartoon look. Each is a one-shot.
+
+- `sword_slash`: the hero swings a sword through the air and misses. A quick, sharp whoosh with a metallic edge. About 0.3 s.
+- `sword_hit`: the sword strikes an enemy. A meaty impact with a short metallic ring after it. About 0.4 s.
+- `footstep_grass`: one footstep on grass. Soft, short, rustly. About 0.15 s.
+- `coin_pickup`: the hero picks up a coin. Bright, cheerful, two quick rising tones. About 0.3 s.
+- `explosion`: a bomb goes off nearby. A deep boom with crackle that rumbles away. About 1.5 s.

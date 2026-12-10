@@ -1,0 +1,9 @@
+You are the sound designer for a video game. Make the sound effects described in the brief below.
+
+Deliver them as one Python 3 program that synthesizes each sound and writes it as a WAV file named `<name>.wav` in the current directory, one file per sound, using the names given in the brief. You may use `numpy` and the standard library (including `wave`); nothing else is installed. There are no sample files to draw on: every sound is made from scratch in the program.
+
+Reply with the program in a single ```python block.
+
+Brief:
+
+{brief}
