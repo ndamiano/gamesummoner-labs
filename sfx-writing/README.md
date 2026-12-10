@@ -1,6 +1,6 @@
 # sfx-writing
 
-Status: single-run
+Status: done
 Control: `lib/audio.js` sound calls (`tone`, `noise`, `sound`), the only effects any game has had;
 `docs/experiments.md` "The audio candidates" for MOSS-SoundEffect, the diffusion route, not built.
 
@@ -73,3 +73,7 @@ did not run (Basalt out of host RAM, see music-writing). Sent with only the mode
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better
 than `lib/audio.js`, at about a cent per piece on an API model. Not shipped yet: next is a sound
 tool for the build and one game built with it. `docs/experiments.md`, 2026-12-09 to 12-10.
+
+Thinking off (2026-12-10): about the same quality on every model by Nick's ear, the one worse Muse
+song judged variance after a second run, at 10 to 20 times less time and money (Qwen4 music 7.6 s
+against 149 s). Thinking off is the choice for the sound tool.
