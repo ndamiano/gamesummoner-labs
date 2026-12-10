@@ -1,6 +1,6 @@
 # sound-deps
 
-Status: single-run
+Status: done
 Control: the lab render path (`labs/music-writing`): apt fluidsynth, FluidR3_GM, ffmpeg.
 
 ## Purpose
@@ -41,4 +41,11 @@ font. All nine at -22.2 to -23.5 LUFS. Sent blind to Nick.
 sound fine, with a *slight* bias against B." B is TimGM6mb (5.7 MB, GPL-2): out. A (FluidR3_GM,
 141 MB, MIT) and C (GeneralUser GS, 31 MB) were not told apart.
 
+**2026-12-10, Nick's pick.** "I could hear a difference, but I would say they were both fine. I think
+C is fine given this." GeneralUser GS it is.
+
 ## Outcome
+
+Sound on prod: fluidsynth built with no audio drivers (1 MB), pip `mido` and `soundfile` (6 MB),
+GeneralUser GS (31 MB), loudness measured by our own code. About 38 MB, against about 600 MB for apt
+fluidsynth, ffmpeg and FluidR3.
