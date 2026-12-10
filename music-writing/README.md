@@ -97,6 +97,11 @@ programs. Muse: 14.5 s, 3.2K tokens, $0.0017 (was $0.016), 142.2 s, 1,696 notes.
 run: Basalt refused to load (`--resident-budget-gib 28.0 too high: 21.7 GiB free`) with Minecraft
 holding 24 GB of host RAM; both requests got 503 twice. Sent to Nick with only the model named.
 
+**2026-12-10, Nick's ear on thinking off.** "Muse *song* is much worse with thinking off, every other
+sound / song are approximately the same quality. I think the muse might just be variance. The cost
+differential makes thinking off the choice though." Next: one more Muse `minimal` music run, to
+see whether that was variance.
+
 ## Outcome
 
 Works. Every model tried wrote something Nick judged good enough to put in a game and much better
