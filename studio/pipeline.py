@@ -64,6 +64,7 @@ ENGINE_EXITS = 2
 CUTS = 2
 CUT_SLACK = 64
 RETRY = 60
+SYNTH = "934b378"
 OUT_CHARS = 20_000
 BRIEF_CHARS = 120_000
 NAMED = re.compile(r"(?<![\w/.-])((?:[\w-]+/)*[\w.-]+\.(?:js|json|md|html|css|txt))\b")
@@ -635,9 +636,12 @@ def start(out):
     seed_vendor(RunState(run).run_dir)
     for name in lab.UNSEEDED:
         (game_dir(RunState(run).run_dir) / name).unlink(missing_ok=True)
+    (game_dir(RunState(run).run_dir) / "lib" / "audio.js").write_bytes(subprocess.run(
+        ["git", "show", f"{SYNTH}:runtime/vendor/lib/audio.js"], cwd=SRC, capture_output=True, check=True).stdout)
     shutil.copytree(lab.GUIDES, game_dir(RunState(run).run_dir) / "docs" / "guides")
     meta = {"run": run, "build": build, "elapsed": 0, "entry": entry, "usd": 0,
             "n_ctx": chosen.get("n_ctx") or build_steps._n_ctx(entry), "usd_cap": chosen.get("usd_cap"),
+            "captures": chosen.get("captures") or [],
             "hours_cap": chosen.get("hours_cap"),
             "reasoning": chosen.get("reasoning"), "max_tokens": chosen.get("max_tokens"),
             "harness": subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip(),
@@ -684,10 +688,22 @@ def resume(out):
         clock["last"] = now
         (out / "run.json").write_text(json.dumps(meta), encoding="utf-8")
         services.ensure()
+        while meta.get("captures") and meta["usd"] >= meta["captures"][0]:
+            capture(meta["captures"].pop(0))
+            (out / "run.json").write_text(json.dumps(meta), encoding="utf-8")
         if meta["usd_cap"] and meta["usd"] >= meta["usd_cap"]:
             raise Over(f"stopped where it stood at ${meta['usd']:.2f} spent")
         if meta["hours_cap"] and meta["elapsed"] >= meta["hours_cap"] * 3600:
             raise Over(f"stopped where it stood at {meta['elapsed'] / 3600:.1f} hours")
+
+    def capture(mark):
+        kept = OUTPUT / "studio" / f"{out.name}-usd{mark}"
+        shutil.copytree(game_dir(state.run_dir), Path(f"{kept}-wip"), dirs_exist_ok=True)
+        served = OUTPUT / "studio" / out.name
+        if served.exists():
+            shutil.copytree(served, kept, dirs_exist_ok=True)
+        tiers.log(f"captured at ${meta['usd']:.2f}: {kept}-wip as it stood, "
+                  + (f"{kept} as last served" if served.exists() else "nothing served yet"))
 
     def serve(tag):
         stage_for_play(state.run_dir, state.run_id)

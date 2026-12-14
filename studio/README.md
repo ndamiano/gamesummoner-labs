@@ -2627,3 +2627,31 @@ held about 100K tokens, and with each milestone the next trim came sooner (25 to
 whole-game checks passed anyway, as they do not look for a ticket's tests. Nick has not played it.
 
 Next: the trimmer, judged by turns between trims and tickets at the cap.
+
+### 2026-12-14: plan, `dragon-rpg-1214`: the studio on DeepSeek V4.1 Flash 1214
+
+DeepSeek replaced the model behind `deepseek-flash` today with V4.1-Flash-1214, at the same price.
+Nick: run the studio on it, keep the game at $3 and at $6 spent, cap at $15. The meter counts peak
+prices, so $3 is what a user's $3 buys at peak and $6 is what it buys off-peak.
+
+The ask is `dragon-rpg`'s. `dragon-rpg-ds` ran it on 1017 at high reasoning, with a build kept at $3
+and the end at $4.88. That run was on `studio.py`; this one is on `pipeline.py`, so a difference
+between them is the model and the harness together. `potion-shop-9` is the only 1017 run on
+`pipeline.py`, and it is a different game at low reasoning.
+
+Config: `n_ctx` 1,000,000, reasoning `high`, as `dragon-rpg-ds` had.
+
+Expected (Claude's draft): DeepSeek's own numbers at high effort go from about 33 to 51 on
+Terminal-Bench 4.1 and 76 to 83 on DeepSWE, so fewer engineering tickets at the 150-turn cap, fewer
+repairs, and at least milestone one closed by $3. It fails if milestone one is still open at $6.
+
+Measured: milestones closed at $3, $6 and the end; tickets at the turn cap; repair tickets; hours;
+cache hits; and how often a reply carried more than one tool call. DeepSeek credits 1214's speed to
+parallel calls, and the harness runs the first and drops the rest, so each such reply is output paid
+for and thrown away. The "Only the first tool call ran" message in `turns/` counts them.
+
+Harness: `captures` in a label's `config.json` lists dollar marks. At each one the tree as it stood
+goes to `~/output/studio/<label>-usd<mark>-wip`, and the game last served, if there is one, to
+`<label>-usd<mark>`. A new run takes `lib/audio.js` from commit `934b378`, the synthesiser the
+studio's prompts describe: the working tree's plays files from `generate_sound`, which the studio
+does not have yet.

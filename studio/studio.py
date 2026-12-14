@@ -80,7 +80,7 @@ AFTER = ("blind_test", "look_test")
 GUIDES = HERE / "prompts" / "guides"
 SHARED = ("list_files", "read_file", "write_file", "edit_file", "check_syntax", "play")
 OWNED_CALLS = {"generate_media": "creative"}
-UNSEEDED = ("world.js", "docs/compose_world.md")
+UNSEEDED = ("world.js", "docs/compose_world.md", "docs/generate_sound.md")
 SEEDED = ("three.module.js", "GLTFLoader.js", "BufferGeometryUtils.js")
 SCHEMAS = [json.loads((HERE / "tools.json").read_text(encoding="utf-8"))["python"]]
 BUDGET = 48 * 3600
