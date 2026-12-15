@@ -2655,3 +2655,41 @@ goes to `~/output/studio/<label>-usd<mark>-wip`, and the game last served, if th
 `<label>-usd<mark>`. A new run takes `lib/audio.js` from commit `934b378`, the synthesiser the
 studio's prompts describe: the working tree's plays files from `generate_sound`, which the studio
 does not have yet.
+
+### 2026-12-14 to 12-15: result, `dragon-rpg-1214`
+
+Stopped by the $15 cap at 9.82 h, inside milestone 3 of 9 ("The Sunken Wood", 24 of its 31
+tickets done). No faults, no guard resumes, no repairs beyond one per milestone.
+
+| | |
+|---|---|
+| at $3.00 (2.1 h) | nothing served; milestone 1's engineering tickets still running |
+| milestone 1 | built $3.64 (2.45 h), reviewed 14 found, closed $5.18 (3.52 h) |
+| at $6.01 (4.28 h) | milestone 1 closed, the same tree as its close |
+| milestone 2 | built $8.60 (5.6 h), reviewed 12 found, closed $9.93 (6.45 h) |
+| at $15.00 | milestone 2 served; milestone 3 as it stood in `dragon-rpg-1214-wip` |
+| spend at peak | $15.00: about $8.04 output (6.70M), $3.38 uncached input (11.26M), $3.32 cached (554M) |
+| cache | 98.0% of prompt tokens |
+| calls | 4,256; 86 tickets; longest 140 turns, none at the 150 cap |
+| replies over the 30K output limit | 7, each retried |
+| dropped parallel calls | 8 "Only the first tool call ran" in `turns/`, so at most 8 replies |
+| images | not metered; the image server was up 76 min in 74 windows (an upper bound, it idles warm) |
+
+Against the expectation: milestone 1 was not closed by $3 but was by $6, so the stated failure did
+not happen. A $3 user at peak gets nothing served; off-peak $3 buys milestone 1 closed. Each closed
+milestone cost $4.75 to $5.18 on the meter. The review caught real faults both times (a shop that
+could not sell, an invisible wall, Wren hidden behind buildings, ugly repeating ground) and the fix
+tickets reported them fixed. One was not: the north gate sign is still cut off by the warning
+after 0.13 s. UX could not edit `src/sim/speech.js`, the refusal told it to use `send_message`,
+which the pipeline does not have, and engineering's fix ticket missed it and said all was fixed.
+The refusal text in `prompts/events/not_yours.txt` is from `studio.py` and is wrong in the pipeline.
+
+Parallel calls, the thing DeepSeek credits for 1214's scores, barely happened here: 8 in 4,256.
+
+Claude's look at the town, not a play-through: building and character art strong and of one style;
+the town floats on a flat dark void with each building on its own grey rectangle, the cobble
+repeats, the spawn steps are a blank slab. Nick has not played it.
+
+Kept: `~/output/studio/dragon-rpg-1214-usd3-wip`, `-usd6`, `-usd6-wip`, `-m1-prereview`,
+`-m1-closed`, `-m2-prereview`, `-m2-closed`, the end as served (`dragon-rpg-1214`) and as it stood
+(`-wip`).
